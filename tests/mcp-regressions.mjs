@@ -10,6 +10,7 @@ import { collections } from '../scripts/catalog-source.mjs';
 const media = 'https://cdn.example/';
 const site = 'https://gallery.example/';
 const files = new Map();
+const manifests = {};
 const sample = {id:'look-one', ti:'蓝外套', zh:'蓝色外套', en:'blue jacket', cat:'春季',
   t:'c/t/coat.webp', m:'c/m/coat.webp', i:'c/i/coat.webp'};
 for (const [type,{file}] of Object.entries(collections)) {
@@ -23,10 +24,12 @@ for (const [type,{file}] of Object.entries(collections)) {
   const body = JSON.stringify(type === 'depth' ? {items} : items);
   const hash = createHash('sha256').update(body).digest('hex').slice(0,10);
   files.set('/assets/'+file+'.'+hash+'.json',body);
+  manifests[file]={url:'/assets/'+file+'.'+hash+'.json',sha256:createHash('sha256').update(body).digest('hex'),count:items.length};
 }
 const app = "const AH='"+media+"';\nconst urls="+JSON.stringify([...files.keys()])+';';
 files.set('/assets/app.1234567890.js',app);
 files.set('/','<link rel="canonical" href="'+site+'"><script src="/assets/app.1234567890.js" defer></script>');
+files.set('/catalog-manifest.json',JSON.stringify({version:'test',site,assetHost:media,files:manifests}));
 
 const web = http.createServer((req,res) => {
   const body = files.get(req.url);

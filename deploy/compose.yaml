@@ -1,0 +1,76 @@
+name: posewear
+x-runtime: &runtime
+  build:
+    context: ..
+    dockerfile: deploy/Dockerfile
+    target: runtime
+  env_file: .env
+  volumes:
+    - site-data:/data
+  networks: [posewear]
+services:
+  mysql:
+    image: mysql:8.4
+    restart: unless-stopped
+    env_file: .env
+    volumes: [mysql-data:/var/lib/mysql]
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 --silent"]
+      interval: 5s
+      retries: 30
+    networks: [posewear]
+  redis:
+    image: redis:8-alpine
+    restart: unless-stopped
+    env_file: .env
+    command: ["/bin/sh", "-c", "exec redis-server --appendonly yes --requirepass \"$$REDIS_PASSWORD\""]
+    volumes: [redis-data:/data]
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=$$REDIS_PASSWORD redis-cli ping"]
+      interval: 5s
+      retries: 20
+    networks: [posewear]
+  api:
+    <<: *runtime
+    restart: unless-stopped
+    depends_on:
+      mysql: {condition: service_healthy}
+      redis: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "http://127.0.0.1:8788/api/health"]
+      interval: 15s
+      retries: 5
+  publisher:
+    <<: *runtime
+    command: ["publish-worker"]
+    restart: unless-stopped
+    depends_on:
+      mysql: {condition: service_healthy}
+      redis: {condition: service_healthy}
+  tools:
+    <<: *runtime
+    profiles: [tools]
+    command: ["migrate"]
+    depends_on:
+      mysql: {condition: service_healthy}
+      redis: {condition: service_healthy}
+  web:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+      target: web
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    volumes:
+      - site-data:/data:ro
+      - ./tls:/etc/nginx/tls:ro
+    depends_on: [api]
+    networks: [posewear]
+volumes:
+  mysql-data:
+  redis-data:
+  site-data:
+networks:
+  posewear:
+    ipam:
+      config: [{subnet: 172.30.80.0/24}]

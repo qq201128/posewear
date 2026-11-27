@@ -22,8 +22,8 @@ async function run() {
     let allowApp;
     const gate = new Promise(resolve => { allowApp = resolve; });
     await first.route('**/app.js',async route => { await gate; await route.fallback(); });
-    const navigation = first.goto(origin);
-    await first.locator('#theme').waitFor();
+    const navigation = first.goto(origin+'/#account');
+    await first.locator('#theme').waitFor({state:'attached'});
     await expectTheme(first,'dark');
     assert.equal(await first.evaluate(() => window.APP), undefined);
     allowApp();
@@ -60,7 +60,7 @@ async function run() {
     await mobile.route('**/*',serveSite());
     await mobile.addInitScript(() => { localStorage.theme='light'; localStorage.pwUiLocale='ja'; });
     const phone = await mobile.newPage();
-    await phone.goto(origin);
+    await phone.goto(origin+'/#account');
     await expectTheme(phone,'light');
     await phone.getByLabel('外観',{exact:true}).filter({hasNot:phone.locator('button')}).tap();
     const dark = phone.getByRole('button',{name:'ダーク',exact:true});

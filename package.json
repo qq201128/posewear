@@ -1,21 +1,28 @@
 {
   "name": "posewear",
   "private": true,
-  "description": "衣姿 PoseWear：姿势、服装、人像参考图库与 AI 试穿工作台",
+  "description": "衣序 YIXU：视觉参考图库与 AI 创作工作台",
   "license": "MIT",
   "scripts": {
-    "build": "python3 build.py",
-    "serve": "python3 -m http.server 8787 -d dist",
+    "build": "node scripts/go.mjs build",
+    "serve": "node scripts/go.mjs serve",
     "test": "node tests/run.mjs",
-    "deploy": "python3 tests/check_csp.py \"${POSEWEAR_STAGING:?Set POSEWEAR_STAGING to a fresh staging copy}\" && cd \"$POSEWEAR_STAGING\" && wrangler pages deploy . --project-name posewear --branch main",
+    "deploy": "docker compose --env-file deploy/.env -f deploy/compose.yaml up -d --build",
     "start": "node scripts/preview.mjs",
+    "account:init": "node scripts/go.mjs migrate",
+    "dev:account": "node scripts/go.mjs api",
+    "backend:build": "go -C backend build -tags nodynamic -o ../.local/posewear.exe ./cmd/posewear",
+    "admin:build": "npm --prefix admin run build",
+    "test:go": "go -C backend test -tags nodynamic -timeout 60s ./internal/...",
+    "test:integration": "go -C backend test -tags nodynamic,integration -timeout 60s ./internal/integration",
+    "test:admin": "node tests/admin-browser-regressions.mjs",
+    "test:backup": "node tests/backup-restore.mjs",
     "mcp": "node mcp/server.mjs",
     "test:offline": "node tests/run.mjs --offline"
   },
   "devDependencies": {
     "@modelcontextprotocol/client": "^2.4.0",
-    "playwright": "^1.48.0",
-    "wrangler": "^4.0.0"
+    "playwright": "^1.48.0"
   },
   "dependencies": {
     "@modelcontextprotocol/server": "^2.4.0",

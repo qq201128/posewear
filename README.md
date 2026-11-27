@@ -2,21 +2,21 @@
 
 <br>
 
-<img src="docs/logo.svg" width="64" alt="衣姿 PoseWear">
+<img src="docs/logo.svg" width="64" alt="衣序 YIXU">
 
-# 衣姿 PoseWear
+# 衣序 YIXU
 
 **给绘画、摄影与 AI 生图准备的视觉参考库与浏览器创作台**
 
-12 个精选图库 · 5,700+ 条参考素材 · 中英双语提示词 · 打开即用，零账号、零订阅。
+12 个精选图库 · 5,700+ 条参考素材 · 中英双语提示词 · 游客即用，可选账号同步。
 
-[![在线体验](https://img.shields.io/badge/demo-posewear.pages.dev-ff2442?style=flat)](https://posewear.pages.dev/)
+[![上游演示](https://img.shields.io/badge/demo-posewear.pages.dev-ff2442?style=flat)](https://posewear.pages.dev/)
 [![12 个素材库](https://img.shields.io/badge/libraries-12%20%C2%B7%205%2C700%2B-111111?style=flat)](#12-个素材库一览)
 [![GitHub release](https://img.shields.io/github/v/release/atuizz/posewear?style=flat&color=111111)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/license-MIT-111111?style=flat)](LICENSE)
 [![GitHub stars](https://img.shields.io/github/stars/atuizz/posewear?style=flat&color=111111)](https://github.com/atuizz/posewear/stargazers)
 
-**[在线体验](https://posewear.pages.dev/)** · [核心亮点](#核心亮点) · [素材库一览](#12-个素材库一览) · [生图方式](#三种生图方式) · [本地运行](#本地运行) · [English](README.en.md) · [日本語](README.ja.md) · [Tiếng Việt](README.vi.md) · [更新日志](CHANGELOG.md)
+**[上游演示](https://posewear.pages.dev/)** · [核心亮点](#核心亮点) · [素材库一览](#12-个素材库一览) · [生图方式](#三种生图方式) · [本地运行](#本地运行) · [English](README.en.md) · [日本語](README.ja.md) · [Tiếng Việt](README.vi.md) · [更新日志](CHANGELOG.md)
 
 <br>
 
@@ -26,8 +26,18 @@
 
 </div>
 
-> [!CAUTION]
-> **谨防冒充**：官方入口只有 [posewear.pages.dev](https://posewear.pages.dev/) 和本仓库，免费、无需注册账号、没有收费套餐。PoseWear 没有 Windows / Android 客户端，也不在任何网盘分发安装包；以 `posewear.cn`、`posewear.art` 等域名冒充官网、提供 exe / apk 下载或要求登录付费的均为假冒，请勿下载、登录或付款，更不要在其中填写 API Key。
+> [!NOTE]
+> 衣序 YIXU 是基于 [PoseWear](https://github.com/atuizz/posewear) 的独立二开版本。下方原站链接仅为上游演示；本版本请使用 `npm start` 本地预览，尚未发布至新域名。
+
+## 衣序二开布局
+
+顶部导航与完整宽度图库，首页常驻显示「姿态、人物造型、服饰、环境与物件」四组分类，与素材菜单共用分类层级；分类、筛选和图片网格对齐。选材后只显示底部紧凑参考条。工作台采用全宽画布与底部创作输入区，详细选材与高级参数按需展开。示例默认收起，展开后完整平铺。手机可切换「创作设置／预览」。收藏、生成记录、API 配置及现有四语和主题偏好保持兼容。
+
+主流程：先在图库选择参考，加入参考篮，再点击「去创作」编辑和生成。「继续选参考」会保留上传照片、手写提示词和参数，并恢复浏览位置；快速生成在参考篮中折叠为可选项。
+
+[设计与兼容说明](DESIGN.md) · [YIXU preview](docs/yixu-workspace.png)
+
+![YIXU workspace](docs/yixu-workspace.png)
 
 ---
 
@@ -52,7 +62,7 @@
 ### 自由混搭创作工作台 · 序号画板与一键试穿
 
 <p align="center">
-  <img src="docs/studio.jpg" alt="完整创作工作台：带发送序号与视角标签的参考画板" width="900">
+  <img src="docs/yixu-studio.png" alt="衣序创作工作台：全宽画布与底部创作输入区" width="900">
 </p>
 
 <table>
@@ -130,7 +140,7 @@ codex mcp add posewear -- node "$PWD/mcp/server.mjs"
 
 ## 本地运行
 
-需要 **Node.js 22.12+**，无需打包器与数据库：
+需要 **Node.js 24、Go 1.27.4+**；游客预览无需数据库，账号和后台使用 MySQL + Redis：
 
 ```sh
 git clone https://github.com/atuizz/posewear.git
@@ -141,9 +151,11 @@ npm start
 
 启动后访问本地预览地址 `http://127.0.0.1:8787/`。浏览、收藏与复制均无需账号和密钥；首次打开自动加载公开目录，图片按需加载。
 
-- **零账号**：无注册、无追踪登录态
-- **纯本地持久化**：收藏、设置与 API Key 仅存浏览器 `localStorage`，生成记录仅存本机 IndexedDB
-- **一清即净**：清除站点数据即可完整删除全部本地状态
+- **可选账号**：用户名＋密码注册登录，无需邮箱；游客继续使用原有功能
+- **个人中心**：“我的”集中管理 API、18+、语言外观与个人内容；登录后同步收藏、参考组合和偏好，API Key 加密保存到账号
+- **本机图片**：浏览记录、生成记录与上传图片按账号分别保存在当前设备。清除浏览器数据不删除云端账号数据
+
+账号和后台需先配置 MySQL、Redis 与环境密钥，再运行迁移及初始化。见 [Go 自托管部署](docs/self-hosting.md) 和 [账号接口](docs/accounts.md)。
 
 <details>
 <summary><b>常用快捷键速查</b></summary>
@@ -168,7 +180,7 @@ npm start
 
 ## 开发与测试
 
-纯静态架构：**原生 JS + Python 构建 + Cloudflare Pages**（无框架、无前端打包器）。构建、素材准备、部署与架构约束详见 [AGENTS.md](AGENTS.md)。
+**原生 JS 前台 + Gin-Vue-Admin（Go / Vue 3）+ MySQL / Redis + R2**。构建、图片、SEO 与素材工具全部使用 Go，不依赖 Python。Linux Docker 同域自托管，后台编辑后手动发布。详见 [部署手册](docs/self-hosting.md)。新增 GVA 部分保留 [Apache-2.0 许可](backend/LICENSE.upstream)。
 
 ```sh
 # 离线回归（无需素材档案与外部网络）

@@ -1,0 +1,13 @@
+.git
+.local
+node_modules
+admin/node_modules
+admin/dist
+assets-raw
+dist
+dist-assets
+data/runtime
+**/*.log
+**/.env
+deploy/tls
+tests/screenshots

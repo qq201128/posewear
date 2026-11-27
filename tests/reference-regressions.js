@@ -1,3 +1,4 @@
+const {openQuick} = require('./fixtures/site');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -35,7 +36,8 @@ async function run() {
     });
     await page.goto('https://posewear.test/#pose');
     const card=page.locator('#grid .card').first();
-    const clipboard=()=>page.evaluate(()=>navigator.clipboard.readText());
+    // Windows exposes CRLF through the clipboard; compare canonical line breaks.
+    const clipboard=async()=>(await page.evaluate(()=>navigator.clipboard.readText())).replace(/\r\n/g,'\n');
     async function copied(button) {
       await page.evaluate(()=>navigator.clipboard.writeText(''));
       await button.click();
@@ -59,13 +61,14 @@ async function run() {
     await page.locator('#trayComboBox summary').click();
     const mixed=await copied(page.locator('#trayCopyEn'));
     assert.deepEqual(mixed.match(/https:\/\/\S+/g),[side,site+outfit.m]);
-    await page.locator('#tgPrompt').fill('Keep this exact wording.');
+    await openQuick(page); await page.locator('#tgPrompt').fill('Keep this exact wording.');
     await page.locator('#tgN').selectOption('3');
     await page.locator('#tgAR').selectOption('16:9');
     await page.reload();
     await page.locator('#trayFab').click();
     assert.equal(await page.locator('#tgN').inputValue(),'3');
     assert.equal(await page.locator('#tgAR').inputValue(),'16:9');
+    await openQuick(page);
     const edited=await copied(page.locator('#tgCopyDraft'));
     assert.ok(edited.startsWith('Keep this exact wording.\n\n'));
     assert.deepEqual(edited.match(/https:\/\/\S+/g),[site+outfit.m,side]);
@@ -75,6 +78,7 @@ async function run() {
     assert.ok((await copied(page.locator('[data-b=cp]'))).includes(site+outfit.m));
     await page.locator('[data-b=x]').click();
     await card.locator('[data-a=try]').click();
+    await page.locator('#composeFab:visible,#tgStudio:visible').click();
     await page.locator('#wbFile').setInputFiles(photo);
     await page.waitForFunction(()=>WB._W.persons.length===1);
     await page.locator('.adv summary').click();
@@ -85,18 +89,19 @@ async function run() {
     assert.match(studio,/(Image|图) 2 · /);
     assert.ok(studio.includes(site+outfit.m));
     assert.doesNotMatch(studio,/blob:|data:image|mk1\.png/);
+    await page.locator('.adv summary').click();
     await page.locator('#wbExtra').fill('Side lighting');
     await page.locator('#wbN').selectOption('2');
     await page.locator('#wbAR').selectOption('3:4');
     await page.reload();
-    await page.locator('#wbG .pick').waitFor();
+    await page.locator('#wbG .pick').waitFor({state:'attached'});
     assert.equal(await page.locator('#wbPrompt').inputValue(),'keep my edit');
     assert.equal(await page.locator('#wbN').inputValue(),'2');
     assert.equal(await page.locator('#wbAR').inputValue(),'3:4');
     assert.equal(await page.locator('#wbExtra').inputValue(),'Side lighting');
     await page.locator('#wbReP').click();
     await page.reload();
-    await page.locator('#wbG .pick').waitFor();
+    await page.locator('#wbG .pick').waitFor({state:'attached'});
     assert.match(await page.locator('#wbPrompt').inputValue(),/Side lighting/);
     assert.doesNotMatch(await page.locator('#wbPrompt').inputValue(),/keep my edit/);
     await page.evaluate(async()=>{
@@ -115,6 +120,7 @@ async function run() {
     assert.ok(original.startsWith('original draft\n\n'));
     assert.ok(original.includes(side));
     await page.keyboard.press('Escape');
+    await page.evaluate(()=>APP.setTab('account'));
     await page.locator('#languageMenu summary').click();
     await page.locator('#copyRefs').uncheck();
     await page.reload();
@@ -129,6 +135,7 @@ async function run() {
     });
     await page.reload();
     const other=page.locator('#wbOther');
+    await page.locator('#studioReferences > summary').click();
     await page.locator('#wbOtherCount').filter({hasText:'1'}).waitFor();
     assert.equal(await other.getAttribute('open'),null);
     assert.deepEqual(await page.locator('.primary-materials .sh b').allTextContents(),['人物','服装','姿势']);
@@ -138,11 +145,13 @@ async function run() {
     await other.locator('summary').click();
     await other.locator('[data-type=prop] select').selectOption('1');
     assert.ok((await copied(page.locator('#wbCopyP'))).includes(site+'t/i/side.webp'));
+    await page.locator('#studioReferences > summary').click();
     await other.locator('[data-pick=scene]').click();
     await page.locator('#pkG [data-k="s:room"]').click();
     await page.locator('#pkDone').click();
     assert.deepEqual(await page.locator('#wbBoardCards .board-card').evaluateAll(els=>els.map(el=>el.dataset.type)),['prop','scene']);
     await page.reload();
+    await page.locator('#studioReferences > summary').click();
     await other.locator('summary').click();
     await other.locator('.pick[data-type=scene] [data-rm]').click();
     assert.ok((await copied(page.locator('#wbCopyP'))).includes(site+'t/i/side.webp'));

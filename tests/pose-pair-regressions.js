@@ -40,7 +40,7 @@ async function checkGalleryFaces(browser, serve) {
     await context.route('**/*',serve);
     await context.addInitScript(dark=>{
       if(dark)localStorage.theme='dark';
-      Object.defineProperty(navigator,'clipboard',{value:{writeText:async text=>{window.lastCopied=text}}});
+      Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async text=>{window.lastCopied=text}}});
     },mobile);
     const page=await context.newPage(),errors=[];
     page.setDefaultTimeout(6000);
@@ -149,7 +149,8 @@ async function run(){
     };
     await ctx.route('**/*',serve);
     await ctx.addInitScript(()=>{
-      Object.defineProperty(navigator,'clipboard',{value:{
+      // History restoration can reinstall this init script in the same document.
+      Object.defineProperty(navigator,'clipboard',{configurable:true,value:{
         writeText:async text=>{window.lastCopied=text}
       }});
     });
@@ -243,12 +244,14 @@ async function run(){
     assert.equal(await page.evaluate(()=>document.activeElement.closest('.card')?.dataset.k),'p:'+partial);
     await page.locator('#libraryMenu summary').click();
     await page.locator('.tabs [data-tab=pose]').click();
+    await page.evaluate(()=>APP.setTab('account'));
     await page.locator('#adultSw').click();
     await page.locator('#ageY').click();
+    await page.evaluate(()=>APP.setTab('pose'));
     await card(page,'p:'+gated).click();
     await variant(page,'depth').click();
     const settings=await ctx.newPage();
-    await settings.goto(site+'#depth');
+    await settings.goto(site+'#account');
     await settings.locator('#adultSw').click();
     await page.locator('#lb').waitFor({state:'hidden'});
     assert.equal(await card(page,'p:'+gated).count(),0);

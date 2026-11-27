@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 
-export const publishedSite = 'https://posewear.pages.dev/';
+export const publishedSite = process.env.POSEWEAR_CATALOG_URL || process.env.POSEWEAR_SITE || '';
 export const collections = {
   pose:     { file:'poses',       names:['姿势','Poses','ポーズ'] },
   depth:    { file:'depths',      names:['深度姿势','Depth poses','深度ポーズ'] },
@@ -26,21 +26,21 @@ async function checkedText(url) {
 // Read the filenames that the actual SPA loads. Published builds carry a content hash;
 // the source preview serves the same catalogs without a hash.
 export async function catalogIndex(base) {
+  if (!base) throw new Error('Set POSEWEAR_CATALOG_URL or POSEWEAR_SITE to the self-hosted site');
   const home = new URL(base);
-  const html = await checkedText(home);
-  const app = html.match(/<script\b[^>]*\bsrc=["']((?:\/assets\/app\.[a-f0-9]+|\/?app)\.js)["']/);
-  if (!app) throw new Error('The site does not contain the PoseWear gallery script');
-  const script = await checkedText(new URL(app[1],home));
+  const manifest = JSON.parse(await checkedText(new URL('/catalog-manifest.json',home)));
+  if (!manifest.version || !manifest.files) throw new Error('Invalid published catalog manifest');
   const files = new Map();
-  for (const match of script.matchAll(/["']((?:\/assets\/)?([a-z]+)(?:\.([a-f0-9]+))?\.json)["']/g)) {
-    files.set(match[2], { url:new URL(match[1],home), digest:match[3] });
+  for (const [name,file] of Object.entries(manifest.files)) {
+    if (!file || !/^[a-f0-9]{64}$/.test(file.sha256)) throw new Error('Invalid catalog checksum: '+name);
+    const url = new URL(file.url,home);
+    if (url.origin !== home.origin) throw new Error('Catalog must be hosted on the configured site');
+    files.set(name,{url,digest:file.sha256,count:file.count});
   }
   const missing = catalogNames.filter(name => !files.has(name));
   if (missing.length) throw new Error('Missing catalog filenames: '+missing.join(', '));
-  const canonical = html.match(/<link\b[^>]*rel="canonical"[^>]*href="([^"]+)"/);
-  const site = new URL(canonical?.[1] || home,home).href;
-  const assetPath = script.match(/\bconst AH=['"]([^'"]*)['"]/);
-  return { files, site, assetHost:new URL(assetPath?.[1] || site,site).href };
+  const site = new URL(manifest.site || home,home).href;
+  return {files,site,version:manifest.version,assetHost:new URL(manifest.assetHost || site,site).href};
 }
 
 export async function readCatalog(index,name) {

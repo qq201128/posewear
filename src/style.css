@@ -543,8 +543,7 @@ body.scrolled #top {
   padding: 18px;
 }
 
-.library-menu h2,
-.notice-pop h2 {
+.library-menu h2 {
   font: 600 12px/1.4 var(--sans);
   color: var(--tx2);
   margin: 0 8px 5px;
@@ -809,7 +808,7 @@ body.scrolled #top {
   font-size: 12px;
 }
 
-/* Header tools: 18+ switch, language, theme, notices */
+/* Shared settings controls: 18+ switch, language and theme */
 .tools {
   grid-area: tools;
   justify-self: end;
@@ -1034,61 +1033,6 @@ body.studio .tools {
   border: solid var(--tx);
   border-width: 0 1.6px 1.6px 0;
   transform: rotate(45deg);
-}
-
-.notice-pop {
-  right: 0;
-  left: auto;
-  min-width: 234px;
-  width: 17rem;
-  padding: 16px;
-}
-
-.notice-pop h2 {
-  font-size: 15px;
-  color: var(--tx);
-  margin: 0 0 12px;
-}
-
-.notice-pop p {
-  margin: 4px 0;
-  font-size: 13px;
-  line-height: 1.55;
-  color: var(--tx2);
-}
-
-.notice-pop strong {
-  font-size: 12px;
-  font-weight: 600;
-}
-
-#noticeAction:not([hidden]),
-#noticeReload:not([hidden]) {
-  margin-bottom: 12px;
-}
-
-#noticeMenu:has(#noticeReload:not([hidden])) > summary::after {
-  content: "";
-  position: absolute;
-  top: 7px;
-  right: 7px;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--ac);
-}
-
-#help.notice-help {
-  display: block;
-  background: transparent;
-  padding: 8px 0 0;
-  margin-top: 10px;
-  border-top: 1px solid var(--line);
-  width: 100%;
-  border-radius: 0;
-  text-align: left;
-  font-size: 12px;
-  color: var(--tx2);
 }
 
 /* Body view visibility switches */
@@ -4517,29 +4461,6 @@ body.studio .top {
   flex-wrap: nowrap;
 }
 
-.board-cards.sample:not(.many) {
-  gap: 0;
-}
-
-.board-cards.sample:not(.many) .board-card {
-  width: 36%;
-}
-
-.board-cards.sample:not(.many) .board-card:first-child:not(:last-child) {
-  transform: rotate(-6deg) translateY(5%);
-  margin-right: -7%;
-}
-
-.board-cards.sample:not(.many) .board-card:nth-child(2) {
-  transform: translateY(-5%);
-  z-index: 1;
-}
-
-.board-cards.sample:not(.many) .board-card:nth-child(3) {
-  transform: rotate(6deg) translateY(8%);
-  margin-left: -7%;
-}
-
 .board-cards:not(.sample) .board-card {
   min-width: 0;
   border-color: var(--ref-edge, var(--line2));
@@ -7128,7 +7049,6 @@ a.hlb-ref:hover {
   .library-menu { gap: 10px 8px; }
   .library-menu button, .personal-menu button { min-height: 44px; }
   .personal-menu { max-width: 23rem; margin: auto; }
-  .notice-pop { max-width: calc(100vw - 20px); }
   .foot { padding: 16px 12px 24px; }
 
   .asw { position: relative; height: 34px; padding: 0 8px 0 5px; margin-right: 2px; font-size: 12px; gap: 5px; }

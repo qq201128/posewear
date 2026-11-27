@@ -1,0 +1,58 @@
+/* Personal settings share the same controls and state as the creation workspace. */
+.top > .tools > :is(#adultSw,#languageMenu,#themeMenu) { display: none; }
+body.accountview :is(.library-categories,.gallery-heading,.filters,#grid,#empty,#sentinel,.seoc,.top .search,#toTop,#composeFab,#trayFab,#workspaceDock) { display: none !important; }
+body.accountview { padding-bottom: 20px; }
+#accountSec { max-width: 1080px; margin: 0 auto; padding: 32px var(--gutter) 56px; }
+#accountSec[hidden] { display: none; }
+.account-heading { display: flex; align-items: baseline; gap: 16px; margin-bottom: 26px; }
+.account-heading h1 { margin: 0; font-size: 25px; letter-spacing: -.04em; }
+.account-heading p { margin: 0; color: var(--tx2); font-size: 13px; }
+.account-grid { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 24px; align-items: start; }
+.account-card { min-width: 0; padding: 24px; border: 1px solid var(--line2); border-radius: 12px; background: var(--bg2); }
+.account-card h2 { margin: 0 0 18px; font-size: 16px; font-weight: 650; }
+.account-card p { color: var(--tx2); line-height: 1.6; font-size: 13px; margin: 10px 0; overflow-wrap: anywhere; }
+.account-card label { display: grid; gap: 7px; font-size: 13px; color: var(--tx2); margin-bottom: 16px; }
+.account-card input:not([type=checkbox]), .account-card select { width: 100%; min-width: 0; min-height: 42px; border: 1px solid var(--line2); border-radius: 7px; padding: 10px 12px; background: var(--bg); color: var(--tx); font: inherit; }
+.account-card input:focus-visible { outline: 2px solid var(--ac); outline-offset: 2px; }
+.account-card button { white-space: normal; min-height: 38px; }
+.account-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 16px; }
+.account-actions button { padding: 9px 14px; border: 1px solid var(--line2); background: var(--bg); }
+.account-actions .pri { background: var(--ac); color: #fff; border-color: var(--ac); }
+.account-tabs { display: flex; border-bottom: 1px solid var(--line); margin: -4px 0 20px; gap: 20px; }
+.account-tabs button { padding: 9px 0; border-radius: 0; background: none; border-bottom: 2px solid transparent; color: var(--tx2); }
+.account-tabs button[aria-selected=true] { color: var(--ac); border-bottom-color: var(--ac); }
+.account-identity { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+.account-avatar { display: grid; place-items: center; width: 42px; height: 42px; flex: none; border-radius: 50%; background: var(--acs); color: var(--ac); font-size: 19px; }
+#accountUsername { overflow-wrap: anywhere; min-width: 0; }
+.account-message { min-height: 20px; color: var(--ac) !important; }
+.account-message:empty { display: none; }
+.account-sync { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--tx2); }
+.account-sync::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex: none; }
+.account-card .account-check { display: flex; align-items: center; gap: 8px; margin: 12px 0 0; font-size: 12px; }
+.account-row { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding-block: 14px; border-top: 1px solid var(--line); }
+.account-row > span { font-size: 13px; }
+#accountAdult .asw { display: flex; margin: 0; }
+#accountPreferences details { position: relative; }
+#accountPreferences summary { width: 100%; height: auto; min-height: 42px; display: flex; justify-content: flex-start; align-items: center; gap: 10px; padding: 10px 0; border-radius: 0; background: transparent; list-style: none; cursor: pointer; font-size: 13px; }
+#accountPreferences summary > svg { display: none; }
+#accountPreferences .lang-panel, #accountPreferences .theme-pop { position: static; width: 100%; max-width: none; margin: 0; padding: 12px; box-shadow: none; background: var(--sf); border: 0; animation: none; }
+#accountPreferences .copy-pref input { width: 16px; min-height: 16px; padding: 0; }
+#accountPreferences .theme-pop { min-width: 0; }
+#accountPreferences .theme-pop { display: flex; flex-wrap: wrap; gap: 5px; }
+#accountPreferences .theme-pop button { flex: 1; min-width: 100px; padding: 10px; }
+#accountPreferences .lang-panel .seg { display: flex; }
+#accountPreferences .lang-panel > label { margin-block: 8px; }
+#accountPreferences .copy-pref { display: flex; gap: 8px; align-items: center; }
+.account-links { display: grid; gap: 4px; }
+.account-links button { text-align: left; display: flex; justify-content: space-between; padding: 12px 0; background: none; border-bottom: 1px solid var(--line); }
+.personal-user { padding: 10px 9px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; color: var(--tx2); border-bottom: 1px solid var(--line); }
+#personalLabel { max-width: 100px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 760px) {
+  #accountSec { padding-top: 24px; }
+  .account-heading { display: block; }
+  .account-heading p { margin-top: 8px; }
+  .account-grid { grid-template-columns: minmax(0,1fr); gap: 16px; }
+  .account-card { padding: 20px; }
+  .account-card button { min-height: 44px; }
+  .account-row { gap: 8px; }
+}

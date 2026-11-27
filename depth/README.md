@@ -1,6 +1,6 @@
 # 深度姿势素材包
 
-每个子目录是一个包，里面要有 `manifest.json`。`depthpack.py` 在构建时读取这些包，生成前端用的 `depths.json`。页面只使用构建结果里的地址，不关心图片是热链还是本站文件。
+每个子目录是一个包，里面要有 `manifest.json`。Go assets 包在构建时读取这些包，生成前端用的 `depths.json`。页面只使用构建结果里的地址，不关心图片是热链还是本站文件。
 
 ## 现在：gia-depth（热链）
 
@@ -16,7 +16,7 @@
 
 1. 新建 `depth/packs/<名字>/`，或改现有包的 `manifest.json`。
 2. 把 `source` 改成 `local`，图片按条目里的相对路径放在包目录里。
-3. 再运行 `python3 build.py`。本地文件会复制到 `dist/d/<包名>/`，页面改为引用本站地址。
+3. 再运行 `node scripts/go.mjs build --raw /absolute/path/to/assets-raw`。本地文件会复制到 `dist/d/<包名>/`，页面改为引用本站地址。
 4. `gatedLines` 列出需要放在 18+ 开关后面的系列（日文原名）。
 
 换源时只改包，不必改前端。

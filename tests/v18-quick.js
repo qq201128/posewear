@@ -1,3 +1,4 @@
+const {openQuick} = require('./fixtures/site');
 // v18：托盘简易生图（悬浮工作台）——选组合 → 托盘内生成 → 存入记录 → 查看/下载；错误与未配置路径
 const { chromium } = require('playwright'); const path = require('path'), FX = path.join(__dirname, 'fixtures') + '/'; const fs = require('fs');
 (async () => {
@@ -23,7 +24,7 @@ const { chromium } = require('playwright'); const path = require('path'), FX = p
     const pv = await p.$eval('#tgPrompt', e => e.value);
     R.push(['prompt prefilled', pv.length > 30 && /outfit|pose|服装|姿势/i.test(pv), pv.slice(0, 80)]);
     R.push(['prov label', /OpenAI/.test(await p.$eval('#tgProv', e => e.textContent)), await p.$eval('#tgProv', e => e.textContent)]);
-    await p.click('#tgGo');
+    await openQuick(p); await p.click('#tgGo');
     await p.waitForFunction(() => document.querySelectorAll('#tgRes [data-tg]').length >= 1, null, { timeout: 20000 }).catch(() => {});
     const stat = await p.$eval('#tgStat', e => e.textContent);
     R.push(['quick gen result', await p.$$eval('#tgRes [data-tg]', es => es.length) >= 1 && /完成/.test(stat), stat + ' | api hits ' + hits.length]);
@@ -35,10 +36,10 @@ const { chromium } = require('playwright'); const path = require('path'), FX = p
     R.push(['viewer download', !!dl, dl && dl.suggestedFilename()]);
     await p.click('#tgViewX');
     // —— 错误路径
-    mode = '500'; await p.click('#tgGo'); await p.waitForFunction(() => /生成失败/.test(document.querySelector('#tgStat').textContent), null, { timeout: 20000 }).catch(() => {});
+    mode = '500'; await openQuick(p); await p.click('#tgGo'); await p.waitForFunction(() => /生成失败/.test(document.querySelector('#tgStat').textContent), null, { timeout: 20000 }).catch(() => {});
     R.push(['error shown', /生成失败/.test(await p.$eval('#tgStat', e => e.textContent)), await p.$eval('#tgStat', e => e.textContent)]);
     mode = 'ok';
-    await p.locator('#tgPrompt').fill('Use this edited draft.');
+    await openQuick(p); await p.locator('#tgPrompt').fill('Use this edited draft.');
     await p.selectOption('#tgN','2'); await p.selectOption('#tgAR','3:4');
     await p.click('#tgStudio'); await p.waitForSelector('#studio:not([hidden])');
     const draft=await p.evaluate(()=>[document.querySelector('#wbPrompt').value,document.querySelector('#wbN').value,
@@ -49,7 +50,7 @@ const { chromium } = require('playwright'); const path = require('path'), FX = p
   { const { c, p } = await setup(false);
     await sel(p, 'costume');
     await p.click('#trayFab');
-    await p.click('#tgGo'); await p.waitForTimeout(600);
+    await openQuick(p); await p.click('#tgGo'); await p.waitForTimeout(600);
     R.push(['nokey opens cfg', await p.$eval('#cfg', e => !e.hidden), '']);
     await p.locator('#cfKey').fill('sk-ui-test'); await p.locator('#cfSave').click();
     R.push(['saved provider updates in open tray', await p.locator('#tgProv').innerText() !== '未配置 API' && await p.locator('#tgCfg .dot.on').count() === 1, '']);
@@ -81,12 +82,14 @@ const { chromium } = require('playwright'); const path = require('path'), FX = p
       R.push(['global workspace in '+tab, await p.locator('#tray').isVisible(), '']);
       await p.keyboard.press('Escape');
     }
+    await p.locator('#wbExamples > summary').click();
+    await p.locator('#wbExampleCards img').first().waitFor();
     await p.locator('#wbExample').click();
     await p.waitForFunction(()=>WB._W.persons.length && WB._W.garments.length && WB._W.poses.length);
     R.push(['reference board applies real inputs', await p.locator('#wbBoardCards .board-card').count() === 3, '']);
     await c.close() }
   { const {c,p}=await setup(true); hits=[];
-    await p.locator('#trayFab').click(); await p.locator('#tgPrompt').fill('Draw a blue linen scarf.');
+    await p.locator('#trayFab').click(); await openQuick(p); await p.locator('#tgPrompt').fill('Draw a blue linen scarf.');
     await p.locator('#tgStudio').click(); await p.locator('details.adv summary').click();
     await p.locator('#wbReP').click();
     R.push(['reset text-only draft updates generate state', await p.locator('#wbGo').isDisabled(), '']);

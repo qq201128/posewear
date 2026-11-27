@@ -16,4 +16,17 @@ function serveSite(catalogs = {}) {
   };
 }
 
-module.exports = {origin, serveSite};
+async function openQuick(page) {
+  if (await page.locator('#quickGeneration').getAttribute('open') === null) {
+    await page.locator('#quickGeneration > summary').click();
+  }
+}
+
+async function withPersonalSettings(page, run) {
+  const tab = await page.evaluate(() => APP.st.tab || 'pose');
+  await page.evaluate(() => APP.setTab('account'));
+  try {return await run();}
+  finally {await page.evaluate(value => APP.setTab(value), tab);}
+}
+
+module.exports = {origin, serveSite, openQuick, withPersonalSettings};

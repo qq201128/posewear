@@ -9,6 +9,7 @@ import { Readable } from 'node:stream';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { catalogNames } from '../scripts/catalog-source.mjs';
+import { openQuick } from './fixtures/site.js';
 
 const input = fileURLToPath(new URL('./fixtures/person.png', import.meta.url));
 const output = await readFile(new URL('./fixtures/mk1.png', import.meta.url));
@@ -30,6 +31,16 @@ async function check(browser, profile) {
     const url = new URL(req.url, 'http://'+req.headers.host);
     const imageURL = url.origin + '/sample.png';
     const route = url.pathname;
+    if (route === '/catalog-manifest.json') {
+      const files={};
+      for (const file of catalogNames) {
+        const item={id:'fixture',cat:'春季',ti:'蓝色外套',zh:'蓝色外套',en:'blue coat',line:'单人',lineEn:'solo',t:imageURL,m:imageURL,i:imageURL,o:imageURL};
+        if(file==='poses')item.angles=[{...item,zh:'正面',en:'front'}];
+        const text=JSON.stringify([item]);
+        files[file]={url:'/'+file+'.json',sha256:createHash('sha256').update(text).digest('hex'),count:1};
+      }
+      return json({version:'fixture',site:url.origin,assetHost:url.origin,files});
+    }
     if (route === '/') return res.end('<script src="/app.js"></script>');
     if (route === '/app.js') return res.end(JSON.stringify(catalogNames.map(n => n+'.json')));
     if (route.endsWith('.json')) {
@@ -106,6 +117,7 @@ async function check(browser, profile) {
       await page.evaluate(()=>localStorage.setItem('wbCfg',JSON.stringify({prov:'local',model:'',key:''})));
       await page.reload();
       await page.locator('#trayFab').click();
+      await openQuick(page);
       await page.locator('#tgPrompt').fill('Missing checkpoint');
       await page.locator('#tgGo').click();
       await checkpoint.waitFor();
@@ -150,6 +162,7 @@ async function check(browser, profile) {
     if (comfy) {
       await page.locator('[data-mode=gen]').click();
       await page.locator('#wbGFile').setInputFiles(input);
+      await page.locator('#studioReferences > summary').click();
       await page.locator('#wbG .pick').waitFor();
       expectedReference = await page.evaluate(async()=>{
         const bytes = await crypto.subtle.digest('SHA-256',await WB._W.garments[0].blob.arrayBuffer());
@@ -168,6 +181,7 @@ async function check(browser, profile) {
       await page.locator('#tray [data-add=costume]').click();
       await page.locator('#pkG [data-k]').click();
       await page.locator('#pkDone').click();
+      await openQuick(page);
       await page.locator('#tgPrompt').fill(prompt);
       await page.locator('#tgGo').click();
       await page.locator('#tgRes button').click();

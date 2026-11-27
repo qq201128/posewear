@@ -171,6 +171,7 @@
     { id: 'fav', title: '我的收藏', cmdLabel: '我的收藏', keywords: 'favorite saved 收藏 お気に入り' },
     { id: 'recent', title: '最近浏览', cmdLabel: '最近浏览', keywords: 'recent history 最近 履歴' },
     { id: 'history', title: '生成记录', cmdLabel: '生成记录', keywords: 'generation history 记录 生成履歴' },
+    { id: 'account', title: '个人中心', cmdLabel: '个人中心', keywords: 'account settings profile 我的 账号 设置' },
   ];
 
   const TABS = [...COLLECTIONS.map(c => c.id), ...UTILITY_TABS.map(t => t.id)];
@@ -243,7 +244,10 @@
   const $$ = (sel, root = document) => root.querySelectorAll(sel);
   const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const readLS = key => { try { return JSON.parse(localStorage[key] || 'null'); } catch { return null; } };
-  const writeLS = (key, value) => { try { localStorage[key] = JSON.stringify(value); } catch {} };
+  const writeLS = (key, value) => {
+    try { localStorage[key] = JSON.stringify(value); window.PoseWearAccountStorage?.changed(key); }
+    catch (error) { console.error('Unable to save browser setting:', key, error.name); }
+  };
   const shuffle = list => {
     for (let i = list.length - 1; i > 0; i--) {
       const j = (Math.random() * (i + 1)) | 0;

@@ -1,3 +1,4 @@
+const {openQuick} = require('./fixtures/site');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -53,7 +54,7 @@ async function check(browser,width) {
     const galleryCard=page.locator('#grid .card[data-k="'+sketchKey+'"]');
     await galleryCard.locator('[data-a=ang][data-i="1"]').click();
     await page.locator('#trayFab').click();
-    await page.locator('#tgPrompt').fill('保留我的提示词');
+    await openQuick(page); await page.locator('#tgPrompt').fill('保留我的提示词');
     const opener=page.locator('#tgAddRow [data-add=pose]');
     await opener.click();
     await card(page,sketchKey).waitFor();
@@ -95,8 +96,12 @@ async function check(browser,width) {
     assert.equal(await page.locator('#tgPrompt').inputValue(),'保留我的提示词');
     await page.locator('#trayMin').click();
     await page.locator('.tabs [data-tab=studio]').click();
+    await page.waitForFunction(()=>WB._W.poses.length===2);
+    await page.locator('#wbClearAll').click();
 
     const studioOpener=page.locator('#studio .sh [data-pick=pose]');
+    if(mobile)await page.locator('#studioEditTab').click();
+    await page.locator('#studioReferences > summary').click();
     await page.locator('#wbPo .empty0').click();
     assert.equal(await page.locator('#pkT').innerText(),mobile?'ポーズ参考画像を選択（最大6枚）':'Choose up to 6 pose reference images');
     await variant(page,'depth').click();
@@ -120,6 +125,8 @@ async function check(browser,width) {
     assert.deepEqual(selection.poses,[[depthKey,1],[sketchKey,2],...[1,2,3,4].map(n=>['d:'+id(n),0])]);
     assert.deepEqual(selection.garments,[]);
     assert.equal(await page.locator('#wbPo .pick').count(),6);
+    await page.locator('#studioRefsClose').click();
+    if(mobile)await page.locator('#studioPreviewTab').click();
     await page.locator('#wbBoardCards [data-pick=depth]').first().click();
     assert.equal(await variant(page,'depth').getAttribute('aria-pressed'),'true');
     await search(page,'unmatched term');
@@ -128,6 +135,8 @@ async function check(browser,width) {
     assert.equal(await page.locator('#pkG [data-k]').count(),0);
     await page.locator('#pkX').click();
 
+    if(mobile)await page.locator('#studioEditTab').click();
+    if(await page.locator('#studioReferences').getAttribute('open')===null)await page.locator('#studioReferences > summary').click();
     await page.locator('#wbG .empty0').click();
     assert.ok(await page.locator('#pkPoseTypes').isHidden());
     await card(page,'c:outfit').click();

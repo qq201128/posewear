@@ -2,21 +2,21 @@
 
 <br>
 
-<img src="docs/logo.svg" width="64" alt="PoseWear">
+<img src="docs/logo.svg" width="64" alt="YIXU">
 
-# PoseWear
+# YIXU
 
 **Thư viện ảnh tham chiếu & studio sáng tạo trên trình duyệt cho vẽ, nhiếp ảnh và tạo ảnh AI**
 
-12 thư viện chọn lọc · Hơn 5.700 tư liệu tham chiếu · Prompt song ngữ Trung & Anh · Mở là dùng, không tài khoản, không gói trả phí.
+12 thư viện chọn lọc · Hơn 5.700 tư liệu tham chiếu · Prompt song ngữ Trung & Anh · Dùng với tư cách khách, tùy chọn đồng bộ tài khoản.
 
-[![Dùng trực tuyến](https://img.shields.io/badge/demo-posewear.pages.dev-ff2442?style=flat)](https://posewear.pages.dev/)
+[![Demo dự án gốc](https://img.shields.io/badge/demo-posewear.pages.dev-ff2442?style=flat)](https://posewear.pages.dev/)
 [![12 thư viện](https://img.shields.io/badge/libraries-12%20%C2%B7%205%2C700%2B-111111?style=flat)](#tổng-quan-12-thư-viện)
 [![GitHub release](https://img.shields.io/github/v/release/atuizz/posewear?style=flat&color=111111)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/license-MIT-111111?style=flat)](LICENSE)
 [![GitHub stars](https://img.shields.io/github/stars/atuizz/posewear?style=flat&color=111111)](https://github.com/atuizz/posewear/stargazers)
 
-**[Dùng trực tuyến](https://posewear.pages.dev/)** · [Điểm nổi bật](#điểm-nổi-bật) · [12 thư viện](#tổng-quan-12-thư-viện) · [Cách tạo ảnh](#ba-cách-tạo-ảnh) · [Chạy cục bộ](#chạy-cục-bộ) · [简体中文](README.md) · [English](README.en.md) · [日本語](README.ja.md) · [Nhật ký thay đổi](CHANGELOG.md)
+**[Demo dự án gốc](https://posewear.pages.dev/)** · [Điểm nổi bật](#điểm-nổi-bật) · [12 thư viện](#tổng-quan-12-thư-viện) · [Cách tạo ảnh](#ba-cách-tạo-ảnh) · [Chạy cục bộ](#chạy-cục-bộ) · [简体中文](README.md) · [English](README.en.md) · [日本語](README.ja.md) · [Nhật ký thay đổi](CHANGELOG.md)
 
 <br>
 
@@ -26,8 +26,18 @@
 
 </div>
 
-> [!CAUTION]
-> **Cẩn thận với trang mạo danh**: kênh chính thức duy nhất là [posewear.pages.dev](https://posewear.pages.dev/) và kho mã nguồn này — hoàn toàn miễn phí, không cần tài khoản và không có gói trả phí. PoseWear không có ứng dụng Windows hay Android, và không bao giờ phân phối tệp exe/apk qua bất kỳ dịch vụ chia sẻ tệp nào. Các trang như `posewear.cn` hay `posewear.art` tự xưng chính thức, cung cấp tải exe/apk hoặc yêu cầu đăng nhập, trả tiền đều là giả mạo — tuyệt đối không tải xuống, đăng nhập, thanh toán hay nhập API Key tại đó.
+> [!NOTE]
+> YIXU là bản tùy biến độc lập từ [PoseWear](https://github.com/atuizz/posewear). Các liên kết trang web bên dưới trỏ đến bản demo gốc. Xem bản này cục bộ bằng `npm start`; chưa triển khai tên miền sản xuất mới.
+
+## Không gian YIXU
+
+Điều hướng trên cùng và thư viện toàn chiều rộng. Trang chủ hiển thị bốn nhóm danh mục giống menu thư viện, căn cùng bộ lọc và lưới ảnh. Tư liệu đã chọn xuất hiện trong thanh gọn phía dưới. Studio có vùng vẽ toàn chiều rộng và khu vực nhập ở dưới, gom lối chọn tư liệu, prompt và điều khiển tạo ảnh. Chi tiết tư liệu và cài đặt nâng cao chỉ mở khi cần. Bộ mẫu hiển thị ảnh đầy đủ. Điện thoại chuyển giữa chỉnh sửa và xem trước. Giữ tương thích yêu thích, lịch sử, cấu hình API, ngôn ngữ và giao diện.
+
+Luồng chính: chọn tư liệu trong thư viện, thêm vào bảng tư liệu rồi chọn Tạo ảnh để chỉnh và tạo. Chọn thêm tư liệu giữ ảnh tải lên, prompt tự nhập, cài đặt và vị trí duyệt. Tạo nhanh là mục tùy chọn được thu gọn trong bảng tư liệu.
+
+[Thiết kế và tương thích](DESIGN.md) · [YIXU preview](docs/yixu-workspace.png)
+
+![YIXU workspace](docs/yixu-workspace.png)
 
 ---
 
@@ -52,7 +62,7 @@ Mỗi tư thế đều có cặp **phác thảo nét vẽ** và **bản đồ đ
 ### Studio sáng tạo · Bảng tham chiếu đánh số & Thử đồ ảo
 
 <p align="center">
-  <img src="docs/studio-en.jpg" alt="Studio sáng tạo với bảng tham chiếu đánh số thứ tự gửi và nhãn góc chụp" width="900">
+  <img src="docs/yixu-studio.png" alt="YIXU Studio với vùng vẽ toàn chiều rộng và khu vực nhập bên dưới" width="900">
 </p>
 
 <table>
@@ -130,7 +140,7 @@ codex mcp add posewear -- node "$PWD/mcp/server.mjs"
 
 ## Chạy cục bộ
 
-Yêu cầu **Node.js 22.12+** — không cần bundler, không cần cơ sở dữ liệu:
+Yêu cầu **Node.js 24 và Go 1.27.4+**. Xem trước khách không cần cơ sở dữ liệu; tài khoản và quản trị dùng MySQL cùng Redis:
 
 ```sh
 git clone https://github.com/atuizz/posewear.git
@@ -141,9 +151,11 @@ npm start
 
 Mở `http://127.0.0.1:8787/`. Duyệt thư viện, lưu yêu thích và sao chép prompt đều không cần tài khoản hay API Key; danh mục công khai được nạp ở lần mở đầu và hình ảnh tải theo nhu cầu.
 
-- **Không tài khoản**: không đăng ký, không theo dõi phía máy chủ
-- **Lưu hoàn toàn trên máy**: yêu thích, cài đặt và API Key chỉ nằm trong `localStorage`; lịch sử tạo ảnh nằm trong IndexedDB
-- **Xóa sạch tức thì**: xóa dữ liệu trang web trên trình duyệt là dọn hết mọi trạng thái cục bộ
+- **Tài khoản tùy chọn**: đăng ký và đăng nhập bằng tên người dùng và mật khẩu, không cần email. Khách vẫn dùng được các tính năng cũ.
+- **Trang cá nhân**: quản lý API, 18+, ngôn ngữ và giao diện. Đồng bộ mục yêu thích, tư liệu và tùy chọn; khóa API được mã hóa trong tài khoản.
+- **Ảnh trên thiết bị**: lịch sử duyệt, ảnh đã tạo và ảnh tải lên lưu riêng theo tài khoản trên thiết bị hiện tại. Xóa dữ liệu trình duyệt không xóa dữ liệu tài khoản đám mây.
+
+Cấu hình MySQL, Redis và các biến bí mật trước khi chạy migration và khởi tạo quản trị viên. Xem [tự triển khai](docs/self-hosting.md) và [API tài khoản](docs/accounts.md).
 
 <details>
 <summary><b>Phím tắt thường dùng</b></summary>
@@ -168,7 +180,7 @@ Mở `http://127.0.0.1:8787/`. Duyệt thư viện, lưu yêu thích và sao ch�
 
 ## Phát triển & Kiểm thử
 
-Kiến trúc thuần tĩnh: **JS thuần + kịch bản dựng Python + Cloudflare Pages** (không framework, không bundler). Giao diện hỗ trợ bốn ngôn ngữ: Tiếng Trung giản thể, Tiếng Anh, Tiếng Nhật và Tiếng Việt. Xem [AGENTS.md](AGENTS.md) để biết chi tiết dựng bản phát hành và triển khai.
+**JS thuần + Gin-Vue-Admin (Go / Vue 3) + MySQL / Redis + R2**. Dựng trang, xử lý ảnh, SEO và công cụ tư liệu đều dùng Go, không cần Python. Triển khai cùng miền bằng Linux Docker; xuất bản bản nháp từ trang quản trị. Xem [hướng dẫn](docs/self-hosting.md). GVA giữ giấy phép [Apache-2.0](backend/LICENSE.upstream).
 
 ```sh
 # Bộ kiểm thử hồi quy ngoại tuyến (không cần kho ảnh gốc)

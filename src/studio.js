@@ -100,6 +100,7 @@
   };
 
   const g0 = LS('wbSel') || {};
+  let hadReferences = false;
   const savedDraft = LS('wbDraft');
   if (savedDraft) {
     $('#wbExtra').value = savedDraft.extra;
@@ -355,7 +356,8 @@
 
   function reprompt(force) {
     if (force || !W.dirty) {
-      $('#wbPrompt').value = compose();
+      const intent = allSelectedCount() || $('#wbExtra').value.trim() || (W.char === 'custom' && W.charTxt.trim());
+      $('#wbPrompt').value = intent ? compose() : '';
       W.dirty = false;
     }
   }
@@ -395,6 +397,7 @@
   }
 
   let exampleRefs = [];
+  let exampleLoading = false;
 
   function syncCanvasView() {
     const hasOut = W.results.length > 0;
@@ -432,16 +435,15 @@
     const hasOut = W.results.length > 0;
     const output = hasOut && W.view === 'result';
     const chosen = chosenBoardRefs();
-    const example = !chosen.length;
+    $('#studioReferenceCount').textContent = String(chosen.length);
     syncCanvasView();
-    $('#wbCanvasTitle').textContent = output ? '生成结果' : example && exampleRefs.length ? '搭配示例' : '参考画板';
+    $('#wbCanvasTitle').textContent = output ? '生成结果' : chosen.length ? '参考画板' : '预览';
     const ratio = $('#wbAR').value;
     $('#wbCanvasRatio').textContent = !output && ratio !== 'auto' ? ratio : '';
     if (output) return;
 
-    const refs = example ? exampleRefs.map(it => [it.type, libItem(it)]) : chosen;
+    const refs = chosen;
     const cards = $('#wbBoardCards');
-    cards.classList.toggle('sample', example);
     cards.classList.toggle('many', refs.length > 3);
     cards.innerHTML = refs
       .map(([type, ref], idx) => {
@@ -449,17 +451,14 @@
         const source = thumbnail(ref, item);
         const material = item?.type || type;
         const label = item ? A.title(item) : ref.name || boardLabels[type];
-        const angle = !example && item?.angles?.[ref.ai ?? item.ai]?.zh;
-        const idxBadge = example ? '' : `<i class="board-idx" aria-hidden="true">${idx + 1}</i>`;
+        const angle = item?.angles?.[ref.ai ?? item.ai]?.zh;
+        const idxBadge = `<i class="board-idx" aria-hidden="true">${idx + 1}</i>`;
         const angBadge = angle ? `<em class="board-ang">${esc(angle)}</em>` : '';
-        return `<button class="board-card" data-pick="${material}" data-type="${material}"${item ? ` data-pk-key="${esc(item.k)}"` : ''} title="${esc(label)}">${idxBadge}<img src="${esc(source)}" alt="${esc(label)}"${item?.ref ? ` referrerpolicy="${esc(item.ref)}"` : ''}>${angBadge}<span>${boardLabels[material]}</span></button>`;
+        return `<button class="board-card" data-pick="${material}" data-type="${material}"${item ? ` data-pk-key="${esc(item.k)}"` : ''} title="${esc(label)}"><img src="${esc(source)}" alt="${esc(label)}"${item?.ref ? ` referrerpolicy="${esc(item.ref)}"` : ''}><span>${idxBadge}<b class="board-label">${boardLabels[material]}</b>${angBadge}</span></button>`;
       })
       .join('');
 
-    const showActions = example && refs.length > 0;
-    if ($('#wbBoardActions')) $('#wbBoardActions').hidden = !showActions;
-    $('#wbExample').hidden = !showActions;
-    if ($('#wbShuffle')) $('#wbShuffle').hidden = !showActions;
+    $('#wbExamples').hidden = chosen.length > 0;
   }
 
   async function exportBoardPng(opts = {}) {
@@ -475,7 +474,7 @@
       });
       if (!blob) throw Error('PNG 导出失败');
       if (opts.download !== false && window.X?.dl) {
-        window.X.dl(blob, `posewear-board-${stamp(now)}.png`);
+        window.X.dl(blob, `yixu-board-${stamp(now)}.png`);
         toast(extSkipped ? '已导出参考拼图 PNG（外链图已标出）' : '已导出参考拼图 PNG');
       }
       return blob;
@@ -489,38 +488,55 @@
   $('#wbExportBoard')?.addEventListener('click', () => exportBoardPng());
 
   async function loadExample(randomize = false) {
-    if (!randomize && exampleRefs.length) return;
-    const types = ['portrait', 'costume', 'pose'];
-    const groups = await Promise.allSettled(types.map(A.load));
-    const prevKeys = new Set(exampleRefs.map(it => it.k));
-    exampleRefs = groups.flatMap(result => {
-      if (result.status !== 'fulfilled') return [];
-      const pool = result.value.filter(it => !it.a);
-      if (!pool.length) return [];
-      if (!randomize) return [pool[0]];
-      const fresh = pool.filter(it => !prevKeys.has(it.k));
-      const pickFrom = fresh.length ? fresh : pool;
-      return [pickFrom[(Math.random() * pickFrom.length) | 0]];
-    });
-    paintBoard();
-    if (randomize && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      $$('#wbBoardCards .board-card').forEach((card, i) =>
-        card.animate([{ opacity: 0, transform: 'translateY(14px) scale(.94)' }, { opacity: 1 }], {
-          duration: 360,
-          delay: i * 55,
-          easing: 'cubic-bezier(.16,1,.3,1)',
-        })
-      );
+    if (exampleLoading || (!randomize && exampleRefs.length)) return;
+    exampleLoading = true;
+    const status = $('#wbExampleStatus');
+    status.hidden = false;
+    status.textContent = '正在加载示例…';
+    $('#wbShuffle').disabled = $('#wbExample').disabled = true;
+    try {
+      const groups = await Promise.all(['portrait', 'costume', 'pose'].map(A.load));
+      const prevKeys = new Set(exampleRefs.map(it => it.k));
+      exampleRefs = groups.flatMap(items => {
+        const pool = items.filter(it => !it.a);
+        if (!pool.length) return [];
+        if (!randomize) return [pool[0]];
+        const fresh = pool.filter(it => !prevKeys.has(it.k));
+        const candidates = fresh.length ? fresh : pool;
+        return [candidates[(Math.random() * candidates.length) | 0]];
+      });
+      if (!exampleRefs.length) throw Error('No example references available');
+      $('#wbExampleCards').innerHTML = exampleRefs.map(it =>
+        `<figure class="example-card"><img src="${esc(thumbnail(libItem(it), it))}" alt="${esc(A.title(it))}"${it.ref ? ` referrerpolicy="${esc(it.ref)}"` : ''}><figcaption>${boardLabels[it.type]}</figcaption></figure>`
+      ).join('');
+      $('#wbBoardActions').hidden = false;
+      status.hidden = true;
+    } catch (error) {
+      console.error('Example references could not be loaded', error);
+      status.textContent = '示例加载失败，请点击换一组重试';
+      $('#wbBoardActions').hidden = false;
+    } finally {
+      exampleLoading = false;
+      $('#wbShuffle').disabled = false;
+      $('#wbExample').disabled = !exampleRefs.length;
     }
   }
 
+  $('#wbExamples').addEventListener('toggle', () => { if ($('#wbExamples').open) loadExample(); });
+  async function showExamples(randomize = false) {
+    W.view = 'board';
+    paintBoard();
+    $('#wbExamples').hidden = false;
+    $('#wbExamples').open = true;
+    await loadExample(randomize);
+    document.dispatchEvent(new Event('posewear:studio-preview'));
+  }
   $('#wbShuffle')?.addEventListener('click', () => loadExample(true));
   $('#wbCanvasSwitch')?.addEventListener('click', e => {
     const b = e.target.closest('[data-cv]');
     if (!b || !W.results.length) return;
     W.view = b.dataset.cv;
     paintBoard();
-    if (W.view === 'board' && !allSelectedCount()) loadExample();
   });
   $('#wbClearAll')?.addEventListener('click', () => {
     if (!allSelectedCount()) return;
@@ -543,7 +559,7 @@
     W.view = 'board';
     saveDraft();
     render();
-    loadExample();
+    $('#wbExamples').open = false;
     toast('已清空素材', () => {
       W.persons = snap.persons;
       W.garments = snap.garments;
@@ -566,6 +582,7 @@
         garment: exampleRefs.filter(it => it.type === 'costume'),
         pose: exampleRefs.filter(it => it.type === 'pose'),
       });
+      $('#wbExamples').open = false;
     } catch {
       toast('素材未能载入，请重试');
     } finally {
@@ -580,6 +597,7 @@
       (W.dirty && $('#wbPrompt').value.trim()) ||
       (isGen() && W.char === 'custom' && W.charTxt.trim());
     const need = ready ? [] : ['选择素材或输入提示词'];
+    $('#studioStart').hidden = allSelectedCount() > 0;
     const button = $('#wbGo');
     if (!W.busy) {
       button.disabled = !!need.length;
@@ -599,6 +617,9 @@
   const nJobs = () => (W.bm === 'each' ? Math.max(1, poseGroups(W.poses).length) : 1) * (+$('#wbN').value || 1);
 
   function render() {
+    const hasReferences = allSelectedCount() > 0;
+    if (hadReferences && !hasReferences && A.st.tab === 'studio') A.clearReferenceSelection();
+    hadReferences = hasReferences;
     if (autoMode) W.mode = hasPerson() && W.garments.length ? 'tryon' : 'gen';
     const G = isGen();
     $$('[data-mode]').forEach(b => {
@@ -627,6 +648,7 @@
     $$('[data-bm]').forEach(b => b.classList.toggle('on', b.dataset.bm === W.bm));
     $('#wbAllAng').hidden = W.poses.length !== 1 || !A.ITEMS[(W.poses[0] || {}).k];
     $('#wbStyles').innerHTML = STYLES.map(s => `<button class="chip ${W.style === s[0] ? 'on' : ''}" data-style="${s[0]}">${s[1]}</button>`).join('');
+    $('#wbStyleLabel').textContent = STYLES.find(s => s[0] === W.style)?.[1] || '';
     $('#wbKeepBg').checked = W.keepBg;
     $('#wbKeepBg').closest('label').hidden = G || !hasPerson();
     $$('[data-pl]').forEach(b => b.classList.toggle('on', b.dataset.pl === W.pl));
@@ -645,7 +667,7 @@
     }
 
     const jobs = nJobs();
-    if (!W.busy) $('#wbGo').textContent = '生成';
+    if (!W.busy) $('#wbGo').textContent = configured() ? '生成' : '配置生图服务';
     $('#wbEst').textContent = `将生成 ${jobs} 张`;
     updateStart();
     paintBoard();
@@ -1288,30 +1310,47 @@
     k.type = k.type === 'password' ? 'text' : 'password';
     $('#cfEye').textContent = k.type === 'password' ? '显示' : '隐藏';
   };
-  $('#cfSave').onclick = () => {
+  async function persistConfig(next) {
+    if (window.PoseWearAccount) return window.PoseWearAccount.saveConfig(next);
+    localStorage.setItem('wbCfg', JSON.stringify(next));
+    window.PoseWearAccountStorage?.changed('wbCfg');
+    applyConfig(next);
+  }
+  function applyConfig(next) {
+    for (const key of Object.keys(cfg)) delete cfg[key];
+    Object.assign(cfg, defaultConfig, next);
+    delete cfg.hasKey;
+    render();
+    dispatchEvent(new Event('pw:config-change'));
+  }
+  $('#cfSave').onclick = async () => {
     const next = cfgRead();
     const error = configError(next);
     if (error) return msg(error, 1);
     try {
-      localStorage.setItem('wbCfg', JSON.stringify(next));
-    } catch {
-      return msg('无法保存设置，请检查浏览器存储权限', 1);
+      $('#cfSave').disabled = true;
+      await persistConfig(next);
+    } catch (failure) {
+      return msg(failure.message || '无法保存设置，请检查浏览器存储权限', 1);
+    } finally {
+      $('#cfSave').disabled = false;
     }
     Object.assign(cfg, next);
     render();
     cfgClose();
-    toast('API 设置已保存在本机');
+    toast(window.PoseWearAccount?.getSnapshot().user ? 'API 设置已保存到账号' : 'API 设置已保存在本机');
   };
-  $('#cfClr').onclick = () => {
+  $('#cfClr').onclick = async () => {
     cancelConnectionCheck();
-    cfg.key = '';
-    $('#cfKey').value = '';
-    render();
     try {
-      localStorage.setItem('wbCfg', JSON.stringify(cfg));
+      $('#cfClr').disabled = true;
+      await persistConfig({...cfg, key: ''});
+      $('#cfKey').value = '';
       msg('已从本机清除密钥');
-    } catch {
-      msg('当前页面已清除密钥，浏览器存储未能更新', 1);
+    } catch (failure) {
+      msg(failure.message, 1);
+    } finally {
+      $('#cfClr').disabled = false;
     }
   };
 
@@ -1380,6 +1419,7 @@
     clearInterval(tick);
     if (!on) { render(); return; }
     go.textContent = '生成中…';
+    document.dispatchEvent(new Event('posewear:studio-preview'));
     const started = Date.now();
     const update = () => {
       progress.max = total;
@@ -1449,6 +1489,7 @@
   }
 
   async function run(opts = {}) {
+    const generationOwner = window.PoseWearAccountStorage?.owner();
     const outcome = { got: [], errs: [], warns: [], unsaved: 0, cancelled: false };
     if (W.busy) { outcome.errs.push(Error('已有生成任务正在进行')); return outcome; }
     if (!opts.quick && !opts.retry) {
@@ -1536,6 +1577,7 @@
             after: result.blob,
             inputs: recordInputs(batch, job, imgs),
           };
+          if (window.PoseWearAccountStorage?.owner() !== generationOwner) throw new DOMException('账号已切换', 'AbortError');
           outcome.got.push(rec);
           try { await save(rec); } catch { outcome.unsaved++; }
           if (!opts.quick) {
@@ -1710,6 +1752,7 @@
     $('#wbRes').innerHTML = W.results
       .map((x, j) => `<button data-ri="${j}" class="${j === i ? 'on' : ''}"><img src="${U(x.after)}" alt="结果 ${j + 1}"></button>`)
       .join('');
+    document.dispatchEvent(new Event('posewear:studio-preview'));
     const rect = $('#wbStage').getBoundingClientRect();
     if (rect.bottom < 0 || rect.top > innerHeight) {
       $('#wbStage').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'nearest' });
@@ -1725,7 +1768,7 @@
       name: `posewear-${r.mode === 'gen' ? 'gen' : 'tryon'}-${ts}-${String(i + 1).padStart(2, '0')}.png`,
       blob: r.after,
     }));
-    window.X.dl(await makeZip(files), `posewear-tryon-${ts}.zip`);
+    window.X.dl(await makeZip(files), `yixu-tryon-${ts}.zip`);
     toast(`已打包 ${files.length} 张`);
   };
   $('#cfExp').onclick = () => {
@@ -1734,8 +1777,8 @@
     const copyCfg = cfgRead();
     if (!withKey) delete copyCfg.key;
     window.X.dl(
-      new Blob([JSON.stringify({ app: '衣姿 PoseWear', type: 'api-config', cfg: copyCfg }, null, 2)], { type: 'application/json' }),
-      '衣姿-API设置.json'
+      new Blob([JSON.stringify({ app: '衣序 YIXU', type: 'api-config', cfg: copyCfg }, null, 2)], { type: 'application/json' }),
+      '衣序-API设置.json'
     );
     msg('已导出设置' + (withKey ? '（含密钥，请妥善保管）' : '（不含密钥）'));
   };
@@ -1774,6 +1817,7 @@
   // ---------- IndexedDB Local History ----------
   let dbPromise;
   const openDB = () =>
+    window.PoseWearAccountStorage ? window.PoseWearAccountStorage.openHistory() :
     (dbPromise ||= new Promise((resolve, reject) => {
       const req = indexedDB.open('lk-studio', 1);
       req.onupgradeneeded = () => req.result.createObjectStore('h', { keyPath: 't' });
@@ -1802,9 +1846,11 @@
 
   let histUrls = [];
   async function hist() {
+    const owner = window.PoseWearAccountStorage?.owner();
     let list;
     try {
       list = await tx('readonly', s => s.getAll());
+      if (owner !== window.PoseWearAccountStorage?.owner()) return;
     } catch {
       $('#wbHist').textContent = '无法读取生成记录，请检查浏览器存储权限';
       return;
@@ -1929,30 +1975,34 @@
     await init();
     if (version !== importVersion) return;
     const state = selectionState(sel);
+    const keepDraft = !!draft?.keepDraft;
+    const uploadedGarments = keepDraft ? W.garments.filter(ref => !ref.k) : [];
     W.extraRefs = state.extraRefs;
-    W.garments = state.garments;
+    W.garments = state.garments.length ? state.garments : uploadedGarments;
     W.poses = state.poses;
     W.exprs = state.exprs;
-    if (state.persons.length || draft) W.persons = state.persons;
+    if (state.persons.length || (draft && !keepDraft)) W.persons = state.persons;
     else W.persons = W.persons.filter(p => !p.k);
     if (draft) {
-      setMode(state.mode);
-      W.pl = draft.lang;
-      W.bm = state.bm;
+      if (!keepDraft) setMode(state.mode);
+      W.pl = draft.lang || W.pl;
+      if (!keepDraft) W.bm = state.bm;
       SV('wbPl', W.pl);
       SV('wbBm', W.bm);
-      $('#wbN').value = draft.count;
-      $('#wbAR').value = draft.ratio;
-      $('#wbExtra').value = extraText || '';
+      if (draft.count != null) $('#wbN').value = draft.count;
+      if (draft.ratio != null) $('#wbAR').value = draft.ratio;
+      if (!keepDraft) $('#wbExtra').value = extraText || '';
+      else appendExtra(extraText);
     } else {
       appendExtra(extraText);
     }
-    reprompt(true);
+    reprompt(!keepDraft);
     if (draft?.prompt) {
       $('#wbPrompt').value = draft.prompt;
       W.dirty = true;
     }
     saveDraft();
+    if (keepDraft) W.view = 'board';
     render();
     return $('#wbPrompt').value;
   }
@@ -2074,12 +2124,39 @@
   }
 
   window.WB = {
+    applyConfig,
+    resetAccount() {
+      cfgClose(); pkClose();
+      W.persons.forEach(ref => {if (ref.url?.startsWith('blob:')) URL.revokeObjectURL(ref.url);});
+      for (const key of ['persons','garments','poses','exprs','extraRefs','results','hist']) W[key] = [];
+      W.dirty = false;
+      W.char = LS('wbChar') || 'asia'; W.charTxt = LS('wbCharTxt') || '';
+      W.style = LS('wbStyle') || 'keep'; W.bm = LS('wbBm') || 'each'; W.pl = LS('wbPl') || 'en';
+      W.mode = LS('wbMode') || 'gen'; W.keepBg = LS('wbKeepBg') ?? true; W.view = 'board';
+      const draft = LS('wbDraft');
+      W.dirty = draft?.prompt != null;
+      $('#wbPrompt').value = draft?.prompt || ''; $('#wbExtra').value = draft?.extra || '';
+      $('#wbN').value = draft?.count || '1'; $('#wbAR').value = draft?.ratio || 'auto';
+      render(); hist();
+    },
+    showExamples,
+    async referenceDraft() {
+      await init();
+      const refs = chosenBoardRefs().map(([, ref]) => ref);
+      return {
+        refs: refs.filter(ref => ref.k).map(ref => ({k: ref.k, ai: ref.ai ?? 0})),
+        hasUploads: refs.some(ref => !ref.k),
+        prompt: W.dirty ? $('#wbPrompt').value : null,
+        lang: W.pl,
+        count: $('#wbN').value,
+        ratio: $('#wbAR').value,
+      };
+    },
     copyStudioBrief,
     async show() {
       try {
         await init();
         render();
-        if (!W.results.length) loadExample();
       } catch {
         toast('试穿台选材加载失败，请重新打开后再试');
       }

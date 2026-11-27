@@ -2,21 +2,21 @@
 
 <br>
 
-<img src="docs/logo.svg" width="64" alt="衣姿 PoseWear">
+<img src="docs/logo.svg" width="64" alt="衣序 YIXU">
 
-# 衣姿 PoseWear
+# 衣序 YIXU
 
 **イラスト・写真・AI 画像生成のためのビジュアルリファレンス集＆ブラウザ創作スタジオ**
 
-12 の厳選素材集 · 5,700 件以上の参考素材 · 中英バイリンガルプロンプト · アカウント不要・完全無料。
+12 の厳選素材集 · 5,700 件以上の参考素材 · 中英バイリンガルプロンプト · ゲスト利用・任意のアカウント同期。
 
-[![オンライン版](https://img.shields.io/badge/demo-posewear.pages.dev-ff2442?style=flat)](https://posewear.pages.dev/)
+[![上流版デモ](https://img.shields.io/badge/demo-posewear.pages.dev-ff2442?style=flat)](https://posewear.pages.dev/)
 [![12 の素材集](https://img.shields.io/badge/libraries-12%20%C2%B7%205%2C700%2B-111111?style=flat)](#12-の素材集一覧)
 [![GitHub release](https://img.shields.io/github/v/release/atuizz/posewear?style=flat&color=111111)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/license-MIT-111111?style=flat)](LICENSE)
 [![GitHub stars](https://img.shields.io/github/stars/atuizz/posewear?style=flat&color=111111)](https://github.com/atuizz/posewear/stargazers)
 
-**[オンライン版](https://posewear.pages.dev/)** · [主な特徴](#主な特徴) · [素材集一覧](#12-の素材集一覧) · [生成方法](#選べる-3-つの生成方法) · [ローカル起動](#ローカルで動かす) · [简体中文](README.md) · [English](README.en.md) · [Tiếng Việt](README.vi.md) · [更新履歴](CHANGELOG.md)
+**[上流版デモ](https://posewear.pages.dev/)** · [主な特徴](#主な特徴) · [素材集一覧](#12-の素材集一覧) · [生成方法](#選べる-3-つの生成方法) · [ローカル起動](#ローカルで動かす) · [简体中文](README.md) · [English](README.en.md) · [Tiếng Việt](README.vi.md) · [更新履歴](CHANGELOG.md)
 
 <br>
 
@@ -26,8 +26,18 @@
 
 </div>
 
-> [!CAUTION]
-> **偽サイトにご注意**：公式の入口は [posewear.pages.dev](https://posewear.pages.dev/) と本リポジトリのみです。無料で、アカウント登録も有料プランもありません。PoseWear に Windows / Android アプリはなく、ネットドライブ等でインストールパッケージを配布することもありません。`posewear.cn` や `posewear.art` など公式を名乗り、exe / apk のダウンロード提供やログイン・支払いを求めるサイトはすべて偽物です。ダウンロード、ログイン、支払いをせず、API キーを入力しないでください。
+> [!NOTE]
+> YIXU は [PoseWear](https://github.com/atuizz/posewear) を基にした独立したカスタマイズ版です。以下の既存サイトリンクは上流版のデモです。本版は `npm start` でローカル確認でき、新しい本番ドメインには未公開です。
+
+## YIXU のワークスペース
+
+上部ナビと全幅の素材集を採用。ホームにも素材メニューと同じ四つの分類グループを表示し、フィルターと画像の位置を揃えます。選択した参考は下部のコンパクトなバーに表示します。スタジオは全幅のキャンバスと下部の入力エリアで、参考・プロンプト・設定・生成をまとめて操作。参考の詳細と高度な設定は必要に応じて開きます。サンプルは画像全体を並べて表示。スマートフォンは作成設定とプレビューを切り替えます。お気に入り、履歴、API 設定、四言語と外観設定は引き継がれます。
+
+基本の流れ：素材集で参考を選び、参考パネルから「作成」へ進んで編集・生成します。「参考を追加」で写真、手書きプロンプトと設定を保持し、元の閲覧位置に戻ります。クイック生成は参考パネル内の任意機能です。
+
+[設計と互換性](DESIGN.md) · [YIXU preview](docs/yixu-workspace.png)
+
+![YIXU workspace](docs/yixu-workspace.png)
 
 ---
 
@@ -52,7 +62,7 @@
 ### 創作スタジオ · 送信番号付きリファレンスボード＆バーチャル試着
 
 <p align="center">
-  <img src="docs/studio-ja.jpg" alt="送信番号とアングルバッジ付きのリファレンスボードを備えた創作スタジオ" width="900">
+  <img src="docs/yixu-studio.png" alt="全幅のキャンバスと下部の入力エリアを備えた YIXU スタジオ" width="900">
 </p>
 
 <table>
@@ -130,7 +140,7 @@ codex mcp add posewear -- node "$PWD/mcp/server.mjs"
 
 ## ローカルで動かす
 
-**Node.js 22.12 以上** が必要です（バンドラー・DB 不要）：
+**Node.js 24、Go 1.27.4 以上** が必要です。ゲストプレビューはDB不要、アカウントと管理画面は MySQL と Redis を使用します：
 
 ```sh
 git clone https://github.com/atuizz/posewear.git
@@ -141,9 +151,11 @@ npm start
 
 起動後 `http://127.0.0.1:8787/` を開きます。閲覧・お気に入り・コピーにアカウントや API キーは不要です。初回起動時に公開目録を読み込み、画像は必要に応じて取得します。
 
-- **アカウント不要**：登録・ログイン・サーバー側追跡なし
-- **端末内のみ保存**：お気に入り・設定・API キーは `localStorage`、生成履歴は IndexedDB に保存
-- **完全消去**：ブラウザのサイトデータを削除すればすべて消えます
+- **任意のアカウント**：ユーザー名とパスワードで登録・ログイン。メール不要で、ゲストも従来の機能を利用できます。
+- **マイページ**：API、18+、言語、外観をまとめて管理。お気に入り・参考素材・設定を同期し、APIキーは暗号化して保存します。
+- **端末内の画像**：閲覧履歴・生成記録・アップロードはアカウント別で端末内に保存。ブラウザデータの削除ではクラウドのアカウントデータは消えません。
+
+MySQL、Redis と環境変数を設定し、移行と管理者の初期化を実行してください。[自前ホスティング](docs/self-hosting.md)・[アカウントAPI](docs/accounts.md)。
 
 <details>
 <summary><b>キーボードショートカット一覧</b></summary>
@@ -168,7 +180,7 @@ npm start
 
 ## 開発・テスト
 
-フレームワークなしの純静的構成：**素の JS + Python ビルド + Cloudflare Pages**。ビルド・素材管理・デプロイ手順は [AGENTS.md](AGENTS.md) を参照してください。
+**素の JS フロント + Gin-Vue-Admin（Go / Vue 3）+ MySQL / Redis + R2**。ビルド、画像処理、SEO と素材ツールは Go に統一し、Python は不要です。Linux Docker で同一オリジンに配置し、素材の下書きを手動公開します。[手順](docs/self-hosting.md)。GVA は [Apache-2.0](backend/LICENSE.upstream) です。
 
 ```sh
 # オフライン回帰テスト（素材アーカイブ不要）

@@ -19,6 +19,7 @@
     selected = preference(value);
     apply();
     try { localStorage.setItem('theme', selected); } catch { /* Keep the choice for this visit. */ }
+    window.PoseWearAccountStorage?.changed('theme');
   }
 
   apply();

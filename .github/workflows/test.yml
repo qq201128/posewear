@@ -11,6 +11,43 @@ jobs:
         with:
           node-version: 24
           cache: npm
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.27.4'
+          cache-dependency-path: backend/go.sum
       - run: npm ci
+      - run: node tests/no-python.mjs
+      - run: npm run test:go
+      - run: go run golang.org/x/vuln/cmd/govulncheck@v1.10.0 -tags nodynamic ./cmd/posewear
+        working-directory: backend
       - run: npx playwright install --with-deps chromium
       - run: npm run test:offline
+      - run: npm --prefix admin ci
+      - run: npm run admin:build
+  integration:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ALLOW_EMPTY_PASSWORD: 'yes'
+          MYSQL_DATABASE: posewear_test
+        ports: ['3306:3306']
+        options: --health-cmd="mysqladmin ping --silent" --health-interval=5s --health-retries=30
+      redis:
+        image: redis:8-alpine
+        ports: ['6379:6379']
+        options: --health-cmd="redis-cli ping" --health-interval=5s --health-retries=20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.27.4'
+          cache-dependency-path: backend/go.sum
+      - run: go test -tags nodynamic,integration -timeout 60s ./internal/integration
+        working-directory: backend
+        env:
+          POSEWEAR_TEST_MYSQL_DSN: root@tcp(127.0.0.1:3306)/posewear_test?charset=utf8mb4&parseTime=true&loc=UTC
+          POSEWEAR_TEST_REDIS_ADDR: 127.0.0.1:6379
+      - run: docker build --target runtime -f deploy/Dockerfile -t posewear-runtime .
+      - run: docker build --target web -f deploy/Dockerfile -t posewear-web .

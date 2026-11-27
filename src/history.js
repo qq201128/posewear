@@ -50,7 +50,7 @@
 
   // Database access
   let dbp;
-  const getDB = () => dbp || (dbp = new Promise((res, rej) => {
+  const getDB = () => window.PoseWearAccountStorage ? window.PoseWearAccountStorage.openHistory() : dbp || (dbp = new Promise((res, rej) => {
     const q = indexedDB.open('lk-studio', 1);
     q.onupgradeneeded = () => q.result.createObjectStore('h', { keyPath: 't' });
     q.onsuccess = () => res(q.result);
@@ -607,7 +607,7 @@
         blob: r.after
       }));
       const zipBlob = await window.makeZip(files);
-      window.X.dl(zipBlob, `posewear-history-${ts}.zip`);
+      window.X.dl(zipBlob, `yixu-history-${ts}.zip`);
       toast(`已打包下载 ${files.length} 张图片`);
     } catch (err) {
       toast('打包失败，请重试');
@@ -645,7 +645,7 @@
         });
       });
       const metaBlob = new Blob([JSON.stringify({
-        app: '衣姿 PoseWear',
+        app: '衣序 YIXU',
         type: 'generation-history',
         exportTime: new Date().toISOString(),
         totalCount: selected.length,
@@ -681,8 +681,11 @@
   });
 
   async function refresh() {
+    const owner = window.PoseWearAccountStorage?.owner();
     try {
-      L = await getRecords();
+      const records = await getRecords();
+      if (owner !== window.PoseWearAccountStorage?.owner()) return;
+      L = records;
     } catch {
       $('#histEmpty').hidden = true;
       $('#histBar').hidden = true;
@@ -711,7 +714,9 @@
     }
     opener = null;
   }
-  window.HIS = { show, refresh, closed, getList: () => L };
+  window.HIS = { show, refresh, closed, getList: () => L, resetAccount() {
+    L = []; sel.clear(); cleanupUrls(); cleanupLbUrls(); refresh();
+  }};
 
   // Init badge count on load
   getRecords().then(list => {

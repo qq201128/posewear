@@ -119,23 +119,24 @@
 
     ctx.fillStyle = ac;
     ctx.beginPath();
-    ctx.arc(padX + 14, 35, 4.2, 0, Math.PI * 2);
+    ctx.roundRect(padX, 30, 30, 30, 7);
     ctx.fill();
-    ctx.strokeStyle = ac;
+    ctx.strokeStyle = '#ffffff';
     ctx.lineWidth = 3.2;
-    ctx.lineJoin = 'round';
+    ctx.lineJoin = 'miter';
     ctx.beginPath();
-    ctx.moveTo(padX + 14, 42);
-    ctx.lineTo(padX + 3, 55);
-    ctx.lineTo(padX + 25, 55);
-    ctx.closePath();
+    ctx.moveTo(padX + 7, 37);
+    ctx.lineTo(padX + 15, 47);
+    ctx.lineTo(padX + 23, 37);
+    ctx.moveTo(padX + 15, 47);
+    ctx.lineTo(padX + 15, 55);
     ctx.stroke();
 
     ctx.fillStyle = ink;
     ctx.font = `700 22px ${sans}`;
     ctx.textBaseline = 'middle';
-    ctx.fillText('PoseWear', padX + 36, 46);
-    const brandW = ctx.measureText('PoseWear').width;
+    ctx.fillText('YIXU', padX + 36, 46);
+    const brandW = ctx.measureText('YIXU').width;
     ctx.fillStyle = mu;
     ctx.font = `500 16px ${sans}`;
     ctx.fillText('·  ' + t('参考画板'), padX + 48 + brandW, 47);

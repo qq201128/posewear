@@ -1,3 +1,4 @@
+const {openQuick, withPersonalSettings} = require('./fixtures/site');
 const assert = require('node:assert/strict');
 const {serveSite} = require('./fixtures/site');
 const { chromium } = require('playwright');
@@ -24,9 +25,11 @@ async function tapVisible(page, selector) {
 }
 
 async function chooseLocale(page, value) {
+  return withPersonalSettings(page, async () => {
   await page.locator('#languageMenu summary').tap();
   await page.locator('#uiLocale').selectOption(value);
   await page.locator('#languageMenu summary').tap();
+  });
 }
 
 async function run() {
@@ -42,6 +45,7 @@ async function run() {
       await page.goto('http://posewear.test/#costume');
       const description = page.locator('.card .sub').first();
       await description.waitFor();
+      assert.ok(await page.locator('#rand svg').isVisible(), 'Icon-only random control must retain its icon');
       assert.equal(await description.textContent(),sample.zh);
       assert.equal(await page.locator('#libraryMenu section').count(),4);
       assert.equal(await page.locator('#libraryMenu button[data-tab]').count(),12);
@@ -55,13 +59,13 @@ async function run() {
       await tapVisible(page,'#q');
       assert.ok((await page.locator('.top .search').boundingBox()).width >= width - 24);
       await tapVisible(page,'#qDone');
-      // Switch directly between the library and notifications.
+      // Switching menus still closes the library after removing notifications.
       await page.locator('#libraryMenu summary').tap();
-      await tapVisible(page,'#noticeMenu summary');
-      assert.ok(await page.locator('#releaseNotice').isVisible());
+      await tapVisible(page,'#personalMenu summary');
+      assert.ok(await page.locator('#personalMenu [data-tab=account]').isVisible());
       assert.ok(await page.locator('#libraryMenu [data-tab=pose]').isHidden());
-      await tapVisible(page,'#noticeMenu summary');
-      assert.ok(await page.locator('#releaseNotice').isHidden());
+      await tapVisible(page,'#personalMenu summary');
+      assert.equal(await page.locator('#noticeMenu').count(),0);
       assert.equal(await page.locator('footer #credits').count(),1);
       assert.ok(await page.locator('.credit-list').isHidden());
       const nav = page.locator('.tabs [data-tab=studio]');
@@ -69,15 +73,24 @@ async function run() {
         await chooseLocale(page,locale);
         assert.equal(await nav.innerText(),label);
         assert.equal(await description.textContent(),sample.zh);
+        await page.locator('#libraryMenu summary').tap();
+        assert.ok(await page.locator('#libraryMenu button > span').evaluateAll(labels => labels.every(element => {
+          const label = element.getBoundingClientRect();
+          const button = element.parentElement.getBoundingClientRect();
+          return label.right <= button.right && element.scrollWidth <= element.clientWidth+1;
+        })), 'Translated category labels must fit their buttons');
+        await page.locator('#libraryMenu summary').tap();
         await page.reload();
         await description.waitFor();
         assert.equal(await page.locator('html').getAttribute('lang'),lang);
         assert.equal(await nav.innerText(),label);
         assert.equal(await description.textContent(),sample.zh);
       }
-      await page.locator('#languageMenu summary').tap();
-      await page.locator('[data-lang=en]').tap();
-      await page.locator('#languageMenu summary').tap();
+      await withPersonalSettings(page, async () => {
+        await page.locator('#languageMenu summary').tap();
+        await page.locator('[data-lang=en]').tap();
+        await page.locator('#languageMenu summary').tap();
+      });
       await chooseLocale(page,'ja');
       assert.equal(await description.textContent(),sample.en);
       assert.equal(await page.locator('.card h3').first().textContent(),sample.ti);
@@ -85,7 +98,7 @@ async function run() {
 
       await chooseLocale(page,'en');
       await page.locator('#trayFab').tap();
-      await page.locator('#tgPrompt').fill('保存 / 自分のプロンプト');
+      await openQuick(page); await page.locator('#tgPrompt').fill('保存 / 自分のプロンプト');
       await page.locator('#tgCfg').tap();
       await tapVisible(page,'#cfSave');
       await page.locator('#cfg').waitFor({state:'hidden'});
@@ -96,6 +109,7 @@ async function run() {
       assert.equal(await page.locator('#tgPrompt').inputValue(),'保存 / 自分のプロンプト');
       await page.locator('#trayMin').tap();
       await nav.tap();
+      await page.locator('#studioEditTab').tap();
       await page.locator('details.adv > summary').tap();
       await page.locator('#wbExtra').fill('衣装 / 保持原文');
       await chooseLocale(page,'ja');

@@ -1,3 +1,4 @@
+const {openQuick} = require('./fixtures/site');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -183,7 +184,7 @@ async function run() {
     const autoPrompt = await page.locator('#tgPrompt').inputValue();
     assert.ok(autoPrompt.length > 0);
     assert.ok(await page.locator('#tgResetPrompt').isHidden());
-    await page.locator('#tgPrompt').fill('自定义测试提示词');
+    await openQuick(page); await page.locator('#tgPrompt').fill('自定义测试提示词');
     assert.ok(await page.locator('#tgResetPrompt').isVisible());
     await page.locator('#tgResetPrompt').click();
     assert.equal(await page.locator('#tgPrompt').inputValue(), autoPrompt);
@@ -193,7 +194,7 @@ async function run() {
     // 4. Studio: Custom http:// URL validation + official https:// enforcement, shuffle, board badges, board PNG export, clear-all + undo, board/result toggle, picker filters
     await page.locator('.tabs [data-tab=studio]').click();
     await page.waitForFunction(() => window.WB && APP.st.tab === 'studio');
-    assert.ok(await page.locator('#wbExportBoard').isHidden(), 'Export PNG button should stay hidden on sample board');
+    assert.ok(await page.locator('#wbExportBoard').isVisible(), 'Collected references are carried into the studio');
 
     await page.locator('#wbCfg').click();
     await page.locator('[name=prov][value=custom]').check();
@@ -212,6 +213,9 @@ async function run() {
     await page.click('#cfgX');
 
     // Shuffle + apply example -> numbered .board-idx badges + export PNG -> Clear all + Undo
+    await page.locator('#wbClearAll').click();
+    await page.locator('#wbExamples > summary').click();
+    await page.locator('#wbExampleCards img').first().waitFor();
     await page.locator('#wbShuffle').click();
     await page.locator('#wbExample').click();
     await page.waitForFunction(() => document.querySelectorAll('#wbBoardCards .board-idx').length >= 2);
@@ -235,7 +239,7 @@ async function run() {
     await page.waitForFunction(() => WB._W.garments.length >= 1 && WB._W.poses.length >= 1);
 
     // Picker category & favorites filter
-    await page.locator('.garment-step [data-pick=costume]').click();
+    await page.locator('.composer-add [data-pick=costume]').click();
     await page.locator('#pkBar').waitFor({ state: 'visible' });
     assert.equal(await page.locator('#pkG button').count(), 2);
     await page.locator('#pkCats [data-pk-cat="制服"]').click();
@@ -255,6 +259,7 @@ async function run() {
       await WB.db.put(rec2);
       await WB.db.refreshHist();
     });
+    await page.locator('#studioRecent > summary').click();
     await page.locator('#wbHist button').first().click();
     assert.ok(await page.locator('#wbCanvasSwitch').isVisible());
     assert.ok(await page.locator('#wbCmp').isVisible());
@@ -290,6 +295,7 @@ async function run() {
     await page.keyboard.press('Escape');
 
     // 6. Trilingual UI parity check (en / ja) on new controls
+    await page.evaluate(()=>APP.setTab('account'));
     await page.locator('#languageMenu summary').click();
     await page.selectOption('#uiLocale', 'en');
     await page.waitForFunction(() => document.documentElement.lang === 'en');
@@ -303,6 +309,7 @@ async function run() {
     assert.equal(await page.locator('#histFilter [data-hf=all]').textContent(), 'すべて');
     assert.equal(await page.locator('#histQ').getAttribute('placeholder'), 'プロンプトやモデルを検索…');
     assert.equal(await page.locator('#sketchBtn span').textContent(), 'クロッキー');
+    await page.evaluate(()=>APP.setTab('history'));
 
     assert.deepEqual(errors, []);
     assert.ok(beforeCmpReqs > 0);

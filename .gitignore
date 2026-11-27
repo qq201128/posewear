@@ -1,12 +1,21 @@
-# 构建产物与素材（素材不随仓库分发，见 scripts/fetch-assets.py）
+# 构建产物与素材（素材不随仓库分发，见 docs/self-hosting.md）
 dist/
 dist-assets/
 assets-raw/
 raw/
 # 依赖与本地状态
 node_modules/
+.local/
+data/runtime/
+admin/dist/
+backend/log/
+backend/uploads/
+backend/posewear
+backend/posewear.exe
+deploy/.env
 .wrangler/
 .dev.vars
+!.dev.vars.example
 .env*
 __pycache__/
 *.pyc

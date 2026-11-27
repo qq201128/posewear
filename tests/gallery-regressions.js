@@ -1,3 +1,4 @@
+const {openQuick} = require('./fixtures/site');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -47,13 +48,14 @@ async function run() {
     await page.keyboard.press('End');
     assert.equal(await page.evaluate(() => document.activeElement.dataset.tab),'furn');
     await page.keyboard.press('Escape');
-    assert.ok(await library.evaluate(el => el === document.activeElement && !el.parentElement.open));
+    assert.ok(await library.evaluate(el => el === document.activeElement && !el.parentElement.open), 'Escape closes the category menu and returns focus');
     await page.locator('.skip').press('Enter');
     assert.equal(await page.evaluate(() => location.hash), '#costume');
     assert.equal(await page.evaluate(() => document.activeElement.id), 'grid');
 
     await card.locator('.phk').press('Enter');
     await page.locator('#lbSide .acts [data-x=try]').press('Enter');
+    await page.locator('#composeFab').click();
     await page.waitForFunction(() => APP.st.tab === 'studio' && WB._W.garments.length === 1);
     await page.locator('#libraryMenu summary').click();
     await page.locator('.tabs [data-tab=costume]').click();
@@ -82,19 +84,21 @@ async function run() {
     await page.locator('#batchBtn').click();
     await card.locator('.phk').press('Enter');
     await page.locator('#bbar [data-b=stu]').click();
+    await page.locator('#composeFab').click();
     await page.waitForFunction(() => APP.st.tab === 'studio' && WB._W.exprs.length === 1);
     assert.equal(await page.evaluate(() => WB._W.garments[0].k), 'c:dress0');
 
     await page.locator('#libraryMenu summary').click();
     await page.locator('.tabs [data-tab=prop]').click();
     await card.locator('[data-a=try]').press('Enter');
+    await page.locator('#trayFab').click();
     await page.locator('#trayComboBox summary').click();
     assert.match(await page.locator('#trayText').innerText(), /木吉他/);
     await page.locator('[data-tl=en]').click();
     assert.match(await page.locator('#trayText').innerText(), /wooden guitar/);
     assert.equal(await page.evaluate(() => WB._W.garments[0].k), 'c:dress0');
     await page.getByRole('button', {name:'移除 木吉他'}).press('Enter');
-    assert.equal(await page.locator('#trayItems button').count(), 0);
+    assert.deepEqual(await page.evaluate(()=>APP.st.sel.slice().sort()), ['c:dress0','e:sample']);
     await page.locator('#trayMin').click();
     await page.locator('#libraryMenu summary').click();
     await page.locator('.tabs [data-tab=pose]').click();
@@ -102,18 +106,20 @@ async function run() {
     await card.locator('[data-a=ang][data-i="1"]').press('Enter');
     await page.locator('#trayFab').click();
     assert.match(await page.locator('#tgPrompt').inputValue(), /side profile|side view/);
-    await page.locator('#tgPrompt').fill('手写描述');
+    await openQuick(page); await page.locator('#tgPrompt').fill('手写描述');
     await page.locator('#trayMin').click();
     await card.locator('[data-a=ang][data-i="0"]').press('Enter');
     await page.locator('#trayFab').click();
     assert.equal(await page.locator('#tgPrompt').inputValue(), '手写描述');
     await page.locator('#trayMin').click();
-    await page.locator('#noticeMenu summary').click();
-    await page.locator('#help').click();
+    assert.equal(await page.locator('#noticeMenu').count(), 0);
+    await page.locator('#rand').focus();
+    await page.keyboard.press('?');
+    await page.locator('#helpBox').waitFor();
     await page.keyboard.press('r');
     assert.ok(await page.locator('#lb').isHidden());
     await page.keyboard.press('Escape');
-    assert.equal(await page.evaluate(() => document.activeElement.parentNode.id), 'noticeMenu');
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'rand');
 
     await page.evaluate(async () => {
       const pic = await (await fetch('icon-192.png')).blob();
@@ -136,9 +142,11 @@ async function run() {
     assert.match(await page.locator('#lbSide .mu').first().innerText(), /第 2 \/ 2 项/);
     assert.equal(await page.evaluate(() => location.hash), '#history');
     await page.keyboard.press('Escape');
+    await page.evaluate(()=>APP.setTab('account'));
     await page.locator('#adultSw').click();
     await page.locator('#ageY').click();
     assert.equal(await page.locator('#adultSw').getAttribute('aria-checked'), 'true');
+    await page.evaluate(()=>APP.setTab('history'));
 
     await page.evaluate(() => {
       localStorage.sel = JSON.stringify(['c:dress3']);
@@ -156,6 +164,9 @@ async function run() {
     }
     await page.goto('http://posewear.test/#costume');
     await card.waitFor();
+    await page.locator('#trayFab').click();
+    await page.locator('#trayClear').click();
+    await page.locator('#trayMin').click();
     await page.locator('#q').fill('dress');
     await page.waitForFunction(()=>APP.st.q==='dress');
     await page.locator('#sort').selectOption('shuf');
@@ -165,6 +176,7 @@ async function run() {
     const order=await page.locator('#grid .card').evaluateAll(cards=>cards.slice(0,30).map(c=>c.dataset.k));
     const scroll=await page.evaluate(()=>scrollY);
     await deepCard.locator('[data-a=try]').click();
+    await page.locator('#composeFab').click();
     await page.waitForURL('**/#studio');
     await page.goBack();
     await page.waitForFunction(()=>APP.st.tab==='costume'&&!document.querySelector('#grid').classList.contains('gbusy'));

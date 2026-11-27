@@ -1,6 +1,6 @@
 'use strict';
 // Gallery enhancements: micro-interactions, batch selection, search suggestions,
-// lightbox similar recommendations, image download/copy, and PWA update notice.
+// lightbox similar recommendations and image download/copy.
 (() => {
   const A = window.APP;
   const C = window.PoseWearCatalog;
@@ -150,7 +150,7 @@
     '<button data-b="fav">收藏</button>' +
     '<button data-b="unfav">取消收藏</button>' +
     '<button data-b="zip">打包下载</button>' +
-    '<button data-b="stu">去试穿</button>' +
+    '<button data-b="stu">加入参考篮</button>' +
     '<button data-b="cp">复制</button>' +
     '<button data-b="x" class="pri">完成</button>';
   document.body.append(batchBar);
@@ -253,7 +253,7 @@
       return;
     }
     if (mode === 'stu') {
-      if (await A.sendToStudio(items, true)) setBatchMode(false);
+      if (A.collectReferences(items)) setBatchMode(false);
     }
   };
 
@@ -441,11 +441,4 @@
     }, true);
   }
 
-  // ---------- Service Worker Update Notice ----------
-  if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
-    navigator.serviceWorker.addEventListener('controllerchange', () => {
-      $('#noticeReload').hidden = false;
-    });
-    $('#noticeReload').onclick = () => location.reload();
-  }
 })();

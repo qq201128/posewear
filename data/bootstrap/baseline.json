@@ -1,0 +1,67 @@
+{
+  "source": "https://posewear.pages.dev/",
+  "site": "https://posewear.pages.dev/",
+  "assetHost": "https://pwimg.0vo.pro/",
+  "counts": {
+    "pose": {
+      "count": 288,
+      "file": "poses.json",
+      "sha256": "2383bf449fa8ddf42ecac8654aa67f679a0778ad49c28ebd26c215c1435ec0ad"
+    },
+    "depth": {
+      "count": 288,
+      "file": "depths.json",
+      "sha256": "3dbb4fd419a5e5e8b27204e70681cac6d408a91b22ef815c7a28808836f5a2e2"
+    },
+    "costume": {
+      "count": 1407,
+      "file": "costumes.json",
+      "sha256": "2cee954fb7007efe5335a98496235b9a50de5ec956c174276ca9208a9ec8d3a2"
+    },
+    "anime": {
+      "count": 1760,
+      "file": "anime.json",
+      "sha256": "2770014860ee5d61e18796e0ceb085a000f1b1c303d355762b50c7c1606cfd58"
+    },
+    "portrait": {
+      "count": 1499,
+      "file": "portraits.json",
+      "sha256": "0b8834f90f214fdec97bcc498aed4174a4e0c84240a4499029bcbfc72db4e9d7"
+    },
+    "expr": {
+      "count": 95,
+      "file": "expressions.json",
+      "sha256": "4d8c9281d027bf0f17595a7a2aa8c38dc30343356cc686a3dcc1b6f066a882b9"
+    },
+    "hair": {
+      "count": 122,
+      "file": "hair.json",
+      "sha256": "ed804ff71c5ff6c9a2a79d4943fbbc7a24b055286de6e9e6691ee065b7f5064f"
+    },
+    "dyn": {
+      "count": 57,
+      "file": "dynasties.json",
+      "sha256": "fa96efe0ca6eb324456221a9ebb0cfb81f9f5bff5007e4f3ccb871c8860dc93c"
+    },
+    "scene": {
+      "count": 64,
+      "file": "scenes.json",
+      "sha256": "4cdb0b2a29293c74d618ff8995082253be264d94dec0f528b67980591c87a0a9"
+    },
+    "light": {
+      "count": 50,
+      "file": "lights.json",
+      "sha256": "13b0832a4659e3e53be77b036097d7ac32be82942c56c04635258f86dc9e585e"
+    },
+    "prop": {
+      "count": 32,
+      "file": "props.json",
+      "sha256": "d704387f9f9ee5901384a116cd40ce478e1507a050d108a1276a64ae16a63fe8"
+    },
+    "furn": {
+      "count": 41,
+      "file": "furniture.json",
+      "sha256": "b4c3296b802bc83b1bfe9ad8211cb9e1c92dd155e7a3bca43c43c5ae81edace2"
+    }
+  }
+}

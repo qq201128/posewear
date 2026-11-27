@@ -26,15 +26,14 @@
         label: '工作台 · 随机一组参考搭配',
         kw: 'studio shuffle random 工作台 灵感 随机 シャッフル スタジオ',
         run: async () => {
-          app.setTab('studio');
-          await new Promise(r => setTimeout(r, 80));
-          $('#wbShuffle')?.click();
+          await app.setTab('studio');
+          await window.WB.showExamples(true);
         },
       },
       {
         g: '快捷操作',
         id: 'act:dock',
-        label: app.isTrayOpen() ? '收起悬浮创作台' : '展开悬浮创作台',
+        label: app.isTrayOpen() ? '收起参考篮' : '查看已选参考',
         kw: 'dock tray workspace 悬浮 创作台 パネル',
         run: () => (app.isTrayOpen() ? app.closeTray() : app.openTray()),
       },
@@ -101,7 +100,7 @@
         label: tab.cmdLabel,
         kw: `${tab.keywords} ${tab.cmdLabel}`,
         hint: count ? String(count) : '',
-        run: () => app.setTab(tab.id),
+        run: () => tab.id === 'studio' ? app.continueCreation() : app.setTab(tab.id),
       });
     }
 

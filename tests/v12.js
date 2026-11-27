@@ -2,7 +2,7 @@ const {chromium}=require('playwright');const path=require('path'),FX=path.join(_
 const ok=(n,v)=>{R.push((v?'PASS ':'FAIL ')+n)};
 const W=(pg,f,a)=>pg.waitForFunction(f,a,{timeout:T}).then(()=>true).catch(()=>false);
 const ctx=await b.newContext({viewport:{width:1440,height:900}});const pg=await ctx.newPage();pg.on('pageerror',e=>errs.push(''+e));pg.on('console',m=>m.type()=='error'&&!/404/.test(m.text())&&errs.push(m.text()));
-await pg.goto(U+'/');ok('home grid',await W(pg,()=>document.querySelectorAll('#grid .card img.ld').length>=5));ok('one closed notice center',await pg.isVisible('#noticeMenu summary')&&!(await pg.isVisible('#releaseNotice')));await pg.screenshot({path:S+'d-home.png'});
+await pg.goto(U+'/');ok('home grid',await W(pg,()=>document.querySelectorAll('#grid .card img.ld').length>=5));ok('notice menu removed',await pg.locator('#noticeMenu').count()===0);await pg.screenshot({path:S+'d-home.png'});
 // tab switch timing
 const tt=await pg.evaluate(async()=>{const o=[];for(const t of ['costume','portrait','pose']){const t0=performance.now();document.querySelector(`[data-tab=${t}]`).click();await new Promise(r=>{const f=()=>APP.st.tab==t&&document.querySelector('#grid .card')&&!document.querySelector('#grid .skel')?r():requestAnimationFrame(f);f()});o.push(Math.round(performance.now()-t0))}return o});ok('tab switch ms '+tt,Math.max(...tt)<400);
 // back behaviour
@@ -19,9 +19,8 @@ await pg.evaluate(()=>document.querySelector('#grid .card .phk').click());await 
 ok('unfav in lb removes card',await W(pg,n=>document.querySelector('#lb').hidden&&document.querySelectorAll('#grid .card').length==n-1,nf));
 // refresh restore
 await pg.goto(U+'/#portrait');ok('refresh restore portrait',await W(pg,()=>APP.st.tab=='portrait'&&document.querySelector('#grid .card img')));
-// Release notices stay behind the bell when switching or refreshing the gallery.
-await pg.click('#noticeMenu summary');await pg.locator('#releaseNotice').waitFor();await pg.keyboard.press('Escape');
-await pg.reload();await W(pg,()=>document.querySelector('#grid .card'));ok('notices stay closed on refresh',!(await pg.isVisible('#releaseNotice')));
+// Removed announcements must not return on refresh.
+await pg.reload();await W(pg,()=>document.querySelector('#grid .card'));ok('notices absent after refresh',await pg.locator('#noticeMenu,#officialNotice,#releaseNotice').count()===0);
 // studio + settings
 await pg.click('[data-tab=studio]');await W(pg,()=>APP.st.tab=='studio');await pg.waitForTimeout(800);await pg.screenshot({path:S+'d-studio.png'});ok('studio fits',(await pg.evaluate(()=>document.documentElement.scrollHeight))<=900);
 // dark lb
@@ -30,7 +29,8 @@ await pg.evaluate(()=>{localStorage.theme='light'});
 // mobile
 const m=await (await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true})).newPage();m.on('pageerror',e=>errs.push('m '+e));
 await m.goto(U+'/');await W(m,()=>document.querySelectorAll('#grid .card img.ld').length>=2);await m.waitForTimeout(400);await m.screenshot({path:S+'m-home.png'});
-let small=await m.evaluate(()=>[...document.querySelectorAll('.tabs button,.cbtns button,#adultSw,#theme')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&r.height<34}).map(e=>e.id||e.className||e.textContent));console.log(small);small=small.length;ok('mobile small targets '+small,small==0);
+// Transformed cards can report 33.99997px for a 34px control; compare CSS pixel sizes.
+let small=await m.evaluate(()=>[...document.querySelectorAll('.tabs button,.cbtns button,#adultSw,#theme')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&Math.round(r.height)<34}).map(e=>e.id||e.className||e.textContent));console.log(small);small=small.length;ok('mobile small targets '+small,small==0);
 await m.evaluate(()=>document.querySelector('#grid .card .phk').click());await W(m,()=>!document.querySelector('#lb').hidden);await m.waitForTimeout(900);ok('mobile sticky actions',await m.isVisible('.mact'));await m.screenshot({path:S+'m-lb.png'});
 await m.goto(U+'/#studio');await W(m,()=>APP.st.tab=='studio');await m.waitForTimeout(700);await m.screenshot({path:S+'m-studio.png'});
 await m.goto(U+'/#fav');await W(m,()=>APP.st.tab=='fav');await m.waitForTimeout(800);await m.screenshot({path:S+'m-fav.png'});

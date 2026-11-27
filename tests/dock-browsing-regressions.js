@@ -1,23 +1,27 @@
 const assert = require('node:assert/strict');
 const {chromium} = require('playwright');
+const {openQuick} = require('./fixtures/site');
 
 async function scrollGallery(page, mobile) {
   const tray = await page.locator('#tray').boundingBox();
-  const y = Math.min(360, tray.y - 12);
+  const grid = await page.locator('#grid').boundingBox();
+  const x = Math.max(24, grid.x+24);
+  const y = mobile ? 300 : Math.min(360, innerHeightFor(page)-80);
   await page.evaluate(() => window.scrollTo({top:0,behavior:'instant'}));
   if (mobile) {
     const cdp = await page.context().newCDPSession(page);
     const touch = (type, points) => cdp.send('Input.dispatchTouchEvent',{type,touchPoints:points});
-    await touch('touchStart',[{x:24,y}]);
-    for (let offset=20; offset<=100; offset+=20) await touch('touchMove',[{x:24,y:y-offset}]);
+    await touch('touchStart',[{x,y}]);
+    for (let offset=20; offset<=100; offset+=20) await touch('touchMove',[{x,y:y-offset}]);
     await touch('touchEnd',[]);
     await cdp.detach();
   } else {
-    await page.mouse.move(24,y);
+    await page.mouse.move(x,y);
     await page.mouse.wheel(0,170);
   }
   await page.waitForFunction(() => scrollY > 10, null, {timeout:4000});
 }
+const innerHeightFor = page => page.viewportSize().height;
 
 // Put the target in the part of the gallery above or beside the dock. A normal
 // click/tap still has to pass hit-testing, including for photo and angle buttons.
@@ -26,27 +30,15 @@ async function reveal(control) {
     const r = el.getBoundingClientRect(), dock = document.querySelector('#tray').getBoundingClientRect();
     const x = r.left + r.width/2, y = r.top + r.height/2;
     const top = document.querySelector('#bar').getBoundingClientRect().bottom + 6;
-    const bottom = (x > dock.left && x < dock.right ? dock.top : innerHeight) - 6;
+    const bottom = (dock.height && x > dock.left && x < dock.right ? dock.top : innerHeight-140) - 6;
     if (y < top || y > bottom) window.scrollBy({top:y-(top+bottom)/2,behavior:'instant'});
   });
 }
 
 async function checkTwoReferenceLayout(panel,mobile) {
-  const layout = await panel.evaluate(el => {
-    const rect = selector => el.querySelector(selector).getBoundingClientRect();
-    const left = rect('.dock-materials'), prompt = rect('#tgPrompt'), row = rect('.tgen-row');
-    return {
-      sideBySide:left.right<=prompt.left, stacked:left.bottom<=prompt.top,
-      belowRow:left.bottom-row.bottom, aboveRow:row.top-prompt.bottom,
-      promptHeight:prompt.height, viewportFraction:el.getBoundingClientRect().height/innerHeight
-    };
-  });
-  const measured = JSON.stringify(layout);
-  if (mobile) {
-    assert.ok(layout.stacked && layout.promptHeight<=96 && layout.viewportFraction<=0.5,measured);
-  } else {
-    assert.ok(layout.sideBySide && layout.belowRow<=16 && layout.aboveRow<=16,measured);
-  }
+  assert.equal(await panel.locator('#quickGeneration').getAttribute('open'),null);
+  const action=await panel.locator('#tgStudio').boundingBox();
+  assert.ok(action && action.y>=0 && action.y+action.height<=await panel.evaluate(()=>innerHeight));
 }
 
 async function check(browser, width, height, deviceScaleFactor) {
@@ -63,32 +55,40 @@ async function check(browser, width, height, deviceScaleFactor) {
   try {
     await page.goto((process.env.U || 'http://127.0.0.1:8787')+'/#costume',{waitUntil:'domcontentloaded'});
     const outfits = page.locator('#grid .card[data-k^="c:"]');
+    const overlay = width < 1280;
     await outfits.first().waitFor();
     await launcher.waitFor();
     await activate(launcher);
     await panel.waitFor();
     assert.notEqual(await panel.getAttribute('aria-modal'),'true','the open dock hides the gallery from assistive technology');
+    if(overlay)await activate(page.locator('#trayMin'));
     await scrollGallery(page,mobile);
     for (const index of [0,1,2]) {
       const primary = !mobile && index === 1;
       const pick = outfits.nth(index).locator(primary ? '[data-a=try]' : '[data-a=sel]');
       await reveal(pick);
       if (!mobile) await pick.hover();
-      if (primary) assert.equal(await pick.innerText(),'加入工作台');
+      if (primary) assert.equal(await pick.innerText(),'选作参考');
       await activate(pick);
       if (primary) {
         assert.equal(new URL(page.url()).hash,'#costume','the primary action left the current gallery');
-        assert.equal(await pick.innerText(),'移出工作台');
+        assert.equal(await pick.innerText(),'查看已选参考');
       }
-      if (index===1) await checkTwoReferenceLayout(panel,mobile);
+      if (index===1) {
+        if(!await panel.isVisible())await activate(launcher);
+        await checkTwoReferenceLayout(panel,mobile);
+      }
+      if(overlay && await panel.isVisible())await activate(page.locator('#trayMin'));
     }
+    if(!await panel.isVisible())await activate(launcher);
     assert.equal(await page.locator('#trayItems [data-k^="c:"]').count(),3);
+    await openQuick(page);
     await page.locator('#tgPrompt').fill('Keep this edited studio draft.');
     await activate(page.locator('#libraryMenu summary'));
     await activate(page.locator('#libraryMenu [data-tab=pose]'));
     const pose = page.locator('#grid .card[data-k^="p:"]').first();
     await pose.waitFor();
-    assert.ok(await panel.isVisible(),'switching collections closed the dock');
+    assert.equal(await panel.isVisible(),!overlay,'narrow browsing must close the overlay');
     const addPose = pose.locator('[data-a=sel]');
     await reveal(addPose);
     if (!mobile) await addPose.hover();
@@ -97,10 +97,12 @@ async function check(browser, width, height, deviceScaleFactor) {
     await reveal(angle);
     await activate(angle);
     assert.equal(await angle.getAttribute('aria-pressed'),'true');
+    if(overlay)await activate(launcher);
     const selected = await page.locator('#trayItems img').evaluateAll(imgs => imgs.map(img => img.src));
     assert.equal(selected.length,4);
     assert.equal(selected.at(-1),await pose.locator('img').evaluate(el => el.src),'the dock kept the previous angle');
 
+    if(overlay)await activate(page.locator('#trayMin'));
     const photo = pose.locator('.phk');
     await reveal(photo);
     await activate(photo);
@@ -110,13 +112,14 @@ async function check(browser, width, height, deviceScaleFactor) {
     else await page.keyboard.press('Escape');
     await page.locator('#lb').waitFor({state:'hidden'});
     assert.ok(await photo.evaluate(el => el === document.activeElement),'lightbox did not return focus to the card');
-    assert.ok(await panel.isVisible(),'closing the lightbox also closed the dock');
+    if(overlay)await activate(launcher);
+    assert.ok(await panel.isVisible(),'reference review remains available after closing the lightbox');
     assert.equal(await page.locator('#tgPrompt').inputValue(),'Keep this edited studio draft.');
     await page.keyboard.press('/');
     assert.equal(await page.evaluate(() => document.activeElement.id),'q');
     await page.keyboard.press('Escape');
     assert.ok(await panel.isVisible(),'a gallery keyboard shortcut closed the dock');
-    await page.locator('#tgGo').focus();
+    await page.locator('#tgStudio').focus();
     await page.keyboard.press('Tab');
     assert.ok(await panel.evaluate(el => !el.contains(document.activeElement)),'Tab stayed trapped in the dock');
     await page.locator('#trayMin').focus();

@@ -1,4 +1,34 @@
-# PoseWear · 版本记录 · Release notes · 更新履歴
+# 衣序 YIXU · 版本记录 · Release notes · 更新履歴
+
+## 2026-11-27 · Go / Gin-Vue-Admin 完整迁移（未发布）
+
+- 验证：本机 Go/真实 MySQL/Redis、管理端、账号、发布回滚、31,861 文件备份恢复及离线 20/20 通过。Go 1.27.4；管理端 npm 漏洞 0、Go 可达漏洞 0。Linux 容器、HTTPS 与生产切换待部署环境验收，详见 [验证记录](docs/migration-validation.md)。
+
+- 中文：后台改为固定版本 GVA，网站成员与管理员隔离，MySQL + Redis 提供账号及同步，保留 R2；11 个 Python 文件替换为 Go 构建、图片、素材、SEO 和校验工具。新增手动发布、版本回滚和 Docker 同域部署。
+- English: pinned GVA administration, separate website members, MySQL/Redis, retained R2, Go-only asset/build/SEO tooling, immutable releases and Docker self-hosting.
+- 日本語：GVA 管理画面、独立したサイト利用者、MySQL/Redis、R2 維持、全ツールの Go 移行、手動公開・ロールバック・Docker 自前配置。
+- Tiếng Việt: quản trị GVA, tài khoản thành viên riêng, MySQL/Redis, giữ R2, chuyển công cụ sang Go, xuất bản phiên bản và tự triển khai Docker.
+
+## 2026-11-27 · 账号与个人中心（未发布）
+
+- 中文：增加用户名密码注册登录、修改密码和退出，无邮箱依赖；“我的”整合 API、18+ 与个人偏好。收藏、参考组合和设置云同步，API Key 加密保存；生成图片继续按账号留在本机。
+- English: username/password accounts without email; centralized API, 18+ and preferences; cloud sync for favorites and references, encrypted API keys, and local images separated by account.
+- 日本語：メール不要のユーザー名・パスワード認証。API・18+・設定をマイページへ集約し、お気に入りと参考素材を同期。APIキーは暗号化、画像はアカウント別に端末内保存。
+- Tiếng Việt: tài khoản tên người dùng/mật khẩu không cần email; quản lý API, 18+ và tùy chọn; đồng bộ mục yêu thích và tư liệu, mã hóa khóa API, ảnh lưu riêng trên thiết bị.
+
+## 2026-11-26 · YIXU 二开版（未发布 / Unreleased）
+
+- 修正素材分类：首页常驻四组分类，与全站素材菜单保持同一层级；移除首页菜单固定展开和隐藏分组标题的规则。分类、标题、筛选和图库对齐，宽屏减少拥挤列数，窄屏保留分组并自动换行。
+- 修正「查看已选参考」的位置：顶部入口在页头下方对齐展开，窄屏与窗口变化时限制在视口内；再次点击入口或点击外部可收起。底部参考条保持原有展开位置。
+- 动线调整：以「先选参考，再组合生成」为主线，统一参考篮和「去创作」入口；批量与单条选材保持在图库，快速生成降为可选项。往返选材保留上传图、手写提示词及生成设置，超量参考明确提示。
+- 独立品牌「衣序 YIXU」：更新站点字标、应用图标、分享图、SEO 与安装名称；保留 PoseWear 上游说明及素材许可。
+- 布局收敛为顶部导航、分组分类和完整宽度图库，撤去常驻左右侧栏和手机底部导航。选材仅更新底部紧凑条；参考检查面板按需展开，图库不再随选材重排。
+- 工作台采用全宽画布与底部创作输入区，参考入口、提示词、参数和生成集中操作；详细选材、高级参数与最近生成按需展开。手机通过「创作设置／预览」切换，生成时自动展示结果。
+- 移除默认叠卡示例和顶部引导条；示例需主动展开，以完整缩略图平铺展示，不重叠、不旋转、不裁切，加载失败可重试。
+- 新增 320–1920px 布局回归；同步四语文案、缓存清单和二开设计说明。尚未发布至新域名。
+- English: independent YIXU branding, top navigation, a full-width library and a compact reference strip. The studio has a full-width canvas and a bottom creation composer, with edit/preview tabs on mobile. Examples are optional, uncropped and arranged side by side. Existing generation protocols and browser storage are preserved.
+- 日本語：YIXU ブランド、上部ナビ、全幅の素材集とコンパクトな参考バー。スタジオは全幅キャンバスと下部の入力エリアを採用し、スマートフォンはタブで切り替え。サンプルは任意で展開し、画像を切り取らず横並びで表示。生成プロトコルとブラウザー保存を維持。
+- Tiếng Việt: thương hiệu YIXU độc lập, điều hướng trên cùng, thư viện toàn chiều rộng và thanh tư liệu gọn. Studio có vùng vẽ toàn chiều rộng và khu vực nhập bên dưới; trên điện thoại chuyển bằng tab. Mẫu chỉ mở khi cần, ảnh đặt cạnh nhau và không bị cắt. Giữ nguyên giao thức tạo ảnh và dữ liệu trình duyệt.
 
 [简体中文](#zh) · [English](#en) · [日本語](#ja)
 

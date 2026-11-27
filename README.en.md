@@ -2,21 +2,21 @@
 
 <br>
 
-<img src="docs/logo.svg" width="64" alt="PoseWear">
+<img src="docs/logo.svg" width="64" alt="YIXU">
 
-# PoseWear
+# YIXU
 
 **Visual reference library & browser creative studio for drawing, photography, and AI image generation**
 
-12 curated libraries · 5,700+ references · Bilingual Chinese & English prompts · Zero accounts, zero subscriptions.
+12 curated libraries · 5,700+ references · Bilingual Chinese & English prompts · Guest access with optional account sync.
 
-[![Live demo](https://img.shields.io/badge/demo-posewear.pages.dev-ff2442?style=flat)](https://posewear.pages.dev/)
+[![Upstream demo](https://img.shields.io/badge/demo-posewear.pages.dev-ff2442?style=flat)](https://posewear.pages.dev/)
 [![12 libraries](https://img.shields.io/badge/libraries-12%20%C2%B7%205%2C700%2B-111111?style=flat)](#twelve-libraries-at-a-glance)
 [![GitHub release](https://img.shields.io/github/v/release/atuizz/posewear?style=flat&color=111111)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/license-MIT-111111?style=flat)](LICENSE)
 [![GitHub stars](https://img.shields.io/github/stars/atuizz/posewear?style=flat&color=111111)](https://github.com/atuizz/posewear/stargazers)
 
-**[Live Site](https://posewear.pages.dev/)** · [Highlights](#highlights) · [Libraries](#twelve-libraries-at-a-glance) · [Generation Modes](#three-ways-to-generate) · [Run Locally](#run-locally) · [简体中文](README.md) · [日本語](README.ja.md) · [Tiếng Việt](README.vi.md) · [Changelog](CHANGELOG.md)
+**[Upstream demo](https://posewear.pages.dev/)** · [Highlights](#highlights) · [Libraries](#twelve-libraries-at-a-glance) · [Generation Modes](#three-ways-to-generate) · [Run Locally](#run-locally) · [简体中文](README.md) · [日本語](README.ja.md) · [Tiếng Việt](README.vi.md) · [Changelog](CHANGELOG.md)
 
 <br>
 
@@ -26,8 +26,18 @@
 
 </div>
 
-> [!CAUTION]
-> **Beware of impostors**: official access is only via [posewear.pages.dev](https://posewear.pages.dev/) and this repository — free, with no accounts and no paid plans. PoseWear has no Windows or Android app, and is never distributed as an exe/apk through any file-sharing service. Sites such as `posewear.cn` and `posewear.art` claiming to be official, offering exe/apk downloads, or asking you to sign in or pay are impersonators — do not download, sign in, pay, or enter an API key there.
+> [!NOTE]
+> YIXU is an independent customization of [PoseWear](https://github.com/atuizz/posewear). Existing website links below refer to the upstream demo. Preview this version locally with `npm start`; no new production domain has been deployed.
+
+## YIXU workspace
+
+Top navigation and a full-width library keep references in focus. The home page shows the same four category groups as the library menu, aligned with filters and images. Selected references appear in a compact bottom strip. The studio uses a full-width canvas and a bottom composer containing reference shortcuts, a prompt and generation controls. Detailed references and advanced settings open on demand. Optional samples load as uncropped thumbnails. Phones switch between editor and preview. Existing favorites, history, API settings, languages and appearance preferences remain compatible.
+
+Main flow: pick references in the library, collect them in the basket, then choose Create to edit and generate. More references preserves uploads, handwritten prompts and settings while restoring browsing position. Quick generation is optional and collapsed in the basket.
+
+[Design and compatibility](DESIGN.md) · [YIXU preview](docs/yixu-workspace.png)
+
+![YIXU workspace](docs/yixu-workspace.png)
 
 ---
 
@@ -52,7 +62,7 @@ Every pose comes paired with a **line sketch** and a **matching depth map** from
 ### Creative Studio · Numbered Reference Board & Try-On
 
 <p align="center">
-  <img src="docs/studio-en.jpg" alt="Creative studio with numbered reference board cards and camera angle badges" width="900">
+  <img src="docs/yixu-studio.png" alt="YIXU studio with a full-width canvas and a bottom creation composer" width="900">
 </p>
 
 <table>
@@ -130,7 +140,7 @@ codex mcp add posewear -- node "$PWD/mcp/server.mjs"
 
 ## Run Locally
 
-Requires **Node.js 22.12+** — no bundler, no database:
+Requires **Node.js 24 and Go 1.27.4+**. Guest preview needs no database; accounts and administration use MySQL and Redis:
 
 ```sh
 git clone https://github.com/atuizz/posewear.git
@@ -141,9 +151,11 @@ npm start
 
 Open `http://127.0.0.1:8787/`. Browsing, favorites, and copying require no account or API key; catalogs load from the public site on first open and images load on demand.
 
-- **No accounts**: zero sign-ups, zero server-side tracking
-- **Browser-local state**: favorites, settings, and API keys stay in `localStorage`; history stays in IndexedDB
-- **Clean removal**: clearing site data removes all local data immediately
+- **Optional accounts**: register and sign in with username and password; no email required. Guest features remain available.
+- **Account settings**: manage API services, 18+, languages and appearance under My account. Favorites, reference selections and preferences sync; API keys are encrypted in the account.
+- **Local images**: browsing history, generated images and uploads stay on the current device, separated by account. Clearing browser data does not delete cloud account data.
+
+Configure MySQL, Redis and environment secrets before running migrations and initializing the administrator. See [self-hosting](docs/self-hosting.md) and [account APIs](docs/accounts.md).
 
 <details>
 <summary><b>Keyboard Shortcuts</b></summary>
@@ -168,7 +180,7 @@ Open `http://127.0.0.1:8787/`. Browsing, favorites, and copying require no accou
 
 ## Development & Tests
 
-Pure static architecture: **vanilla JS + Python build + Cloudflare Pages** (no framework, no bundler). See [AGENTS.md](AGENTS.md) for asset setup, build steps, and deployment checks.
+**Vanilla JS frontend + Gin-Vue-Admin (Go / Vue 3) + MySQL / Redis + R2**. Builds, images, SEO and asset tools use Go without Python. Deploy under one origin using Linux Docker; publish catalog drafts explicitly. See [self-hosting](docs/self-hosting.md). GVA retains its [Apache-2.0 license](backend/LICENSE.upstream).
 
 ```sh
 # Offline regression suite (works cleanly from source with no asset archive)

@@ -6,6 +6,20 @@
 
 # YIXU
 
+Kết quả Studio dùng bố cục gọn ở giữa, hiện rõ sửa tiếp, tạo lại và tải xuống. Ảnh đã tạo, ảnh gốc và tư liệu có nhóm riêng; mặc định hiện ảnh đầy đủ, tùy chọn so sánh từ giữa và luôn có lối xem mô tả. Kiểm tra: `node tests/studio-result-regressions.js`.
+
+Mô tả trong Studio có hàng riêng toàn chiều rộng, tự xuống dòng, tăng chiều cao và mở rộng để sửa. Tư liệu và tham số ở hàng dưới; bản nháp và tạo ảnh dùng cùng văn bản. Kiểm tra: `node tests/studio-composer-regressions.js`.
+
+Tài khoản chỉ hỗ trợ đăng nhập và đăng ký bằng tên người dùng/mật khẩu; không hiển thị nút Google và Apple chưa được tích hợp.
+
+Trang tài khoản khách trên máy tính dùng hai cột gọn ở giữa: đăng nhập/đăng ký bên trái, API, tùy chọn nội dung và liên kết cá nhân xếp dọc bên phải; nhãn nhập luôn hiện, hình minh họa và công tắc nhỏ hơn. Kiểm tra: `node tests/account-guest-regressions.js`.
+
+“Của tôi” mở trực tiếp trang cá nhân. Mục yêu thích, đã xem gần đây và lịch sử tạo ảnh luôn có trong điều hướng nội bộ của khu vực cá nhân; hỗ trợ bốn ngôn ngữ, điện thoại, bàn phím và lịch sử trình duyệt. Kiểm tra: `node tests/personal-navigation-regressions.js`.
+
+Tư liệu 18+ mặc định bị ẩn và không thể sử dụng. Cần đăng nhập, xác nhận tuổi, được quản trị viên phê duyệt và chủ động bật. Cờ cục bộ và lịch sử không cấp quyền. Quản trị viên có thể duyệt, từ chối, thu hồi. Nâng cấp cần di chuyển DB và xuất bản lại; xem [tài khoản](docs/accounts.md).
+
+Tư thế và tư thế chiều sâu dùng chung phân loại nhạy cảm, kể cả dữ liệu cũ thiếu cờ. Mỗi thư viện có 98 tư liệu công khai; 190 tư liệu cần được duyệt và chủ động bật. Triển khai bản sửa phải xuất bản lại danh mục và chỉ mục quyền ảnh.
+
 **Thư viện ảnh tham chiếu & studio sáng tạo trên trình duyệt cho vẽ, nhiếp ảnh và tạo ảnh AI**
 
 12 thư viện chọn lọc · Hơn 5.700 tư liệu tham chiếu · Prompt song ngữ Trung & Anh · Dùng với tư cách khách, tùy chọn đồng bộ tài khoản.
@@ -31,7 +45,39 @@
 
 ## Không gian YIXU
 
-Điều hướng trên cùng và thư viện toàn chiều rộng. Trang chủ hiển thị bốn nhóm danh mục giống menu thư viện, căn cùng bộ lọc và lưới ảnh. Tư liệu đã chọn xuất hiện trong thanh gọn phía dưới. Studio có vùng vẽ toàn chiều rộng và khu vực nhập ở dưới, gom lối chọn tư liệu, prompt và điều khiển tạo ảnh. Chi tiết tư liệu và cài đặt nâng cao chỉ mở khi cần. Bộ mẫu hiển thị ảnh đầy đủ. Điện thoại chuyển giữa chỉnh sửa và xem trước. Giữ tương thích yêu thích, lịch sử, cấu hình API, ngôn ngữ và giao diện.
+Phong cách, tỷ lệ và số lượng trong Studio dùng chung giao diện hộp chọn của ứng dụng. Tỷ lệ/số lượng hỗ trợ phím mũi tên, đầu/cuối, xác nhận, hủy và nhấp ngoài; thích ứng ngôn ngữ, giao diện và màn hình. Giá trị hiện có vẫn dùng cho bản nháp và tạo ảnh. Chạy `node tests/studio-choices-regressions.js`, thêm `--preview` để chụp trang thật.
+
+Mười hai liên kết thư viện nằm dưới đầu trang, đánh dấu trang hiện tại và cuộn ngang trên điện thoại; menu phân nhóm vẫn có sẵn. Bỏ tab gây nhầm nhóm với trang. Bộ lọc chân dung và sắp xếp thư viện dùng hộp chọn của ứng dụng với màu thương hiệu, góc bo, giao diện sáng/tối, bàn phím, hủy, nhấp ngoài và đồng bộ dữ liệu thật. Kiểm tra: `tests/library-navigation-regressions.js`, `tests/library-controls-regressions.js`.
+
+Các trang dùng chung điều hướng Thư viện, Studio và Tài khoản, đầu trang 78px từ 1024px và tên thư viện hiện tại trên điện thoại. Trở lại từ Studio khôi phục tìm kiếm, bộ lọc, sắp xếp và vị trí cuộn. Tìm kiếm ở trang làm việc/tài khoản mở bảng lệnh; hộp thoại giữ quyền bàn phím, ảnh xem trước khớp ảnh tải xuống và thoát toàn màn hình khi chuyển trang hoặc về máy tính. Xem [kiểm tra luồng giao diện](docs/ui-flow-audit.md); chạy `node tests/ui-flow-regressions.js`.
+
+Ở màn hình tối đa 1023px, bản `22`–`24` định hình thư viện hai cột với bộ lọc thật và thanh tư liệu cố định, Studio với cài đặt/xem trước điện thoại/bảng tham chiếu, cùng thẻ tài khoản, số liệu thật và cài đặt mở rộng. Giữ bản nháp, ảnh tải lên, kết quả và cùng bộ điều khiển tài khoản/API/ngôn ngữ/giao diện/18+ khi đổi chế độ hoặc về máy tính. Thành viên và thông báo chưa mở, được ghi rõ và vô hiệu hóa. Chạy `node tests/mobile-ui-regressions.js` cho sáu kích thước, bốn ngôn ngữ, điều hướng, tạo ảnh và phục hồi lỗi; `--preview` chụp danh mục thật.
+
+Hộp xem ảnh lớn, cài đặt API, bảng lệnh, luyện phác họa, tìm kiếm rỗng và xác nhận tuổi/quyền riêng tư theo bản `16`–`21`. Giữ góc ảnh thật, công cụ thu gọn và bản nháp; buổi luyện đầu mặc định hai phút mỗi ảnh; gợi ý tìm kiếm lấy từ danh mục đang được phép xem. Hai hộp tuổi và quyền riêng tư mở riêng, chính sách đầy đủ mở rộng ngay trong hộp, giữ quy tắc lưu tài khoản/cục bộ. Chạy `node tests/ui-16-21-regressions.js` cho chín kích thước, bốn ngôn ngữ và giao diện (`--preview` chụp danh mục thật); `node tests/ui-16-21-state-regressions.js` kiểm tra bộ đếm, lỗi, hủy và khôi phục trạng thái.
+
+Giỏ tham chiếu và bộ chọn theo `14-tray.png`, `15-picker.png`: giỏ toàn chiều rộng phía dưới, ảnh thu nhỏ và công cụ thu gọn; hộp chọn giữa màn hình với sáu cột, lọc trang phục, xóa ảnh đã chọn và nút hoàn tất ở trên/dưới. Giữ danh mục thật, chuyển thư viện và giới hạn Studio, hỗ trợ bốn ngôn ngữ, giao diện và điện thoại. Chạy `node tests/reference-overlays-regressions.js`; thêm `--preview` để chụp trang cục bộ.
+
+Studio trống tại `#studio` khớp `07-studio-empty.png`: khung nền nhạt, hình minh họa gốc, hai nút chọn tư liệu và thanh soạn một dòng trên máy tính. Menu phong cách mở cài đặt đầy đủ; thêm tư liệu chuyển về bảng với cùng điều khiển và bản nháp. Chạy `node tests/studio-empty-regressions.js` để kiểm tra tám độ rộng, bốn ngôn ngữ và chuyển trạng thái; thêm `--preview` để chụp trang cục bộ.
+
+Bảng Studio dùng thẻ gọn hiện tên/danh mục thật, căn giữa khi ít ảnh và xếp bốn cột khi nhiều ảnh (hai cột trên điện thoại). Nút thêm luôn hiện phía trên, ô bên cạnh ảnh dẫn trực tiếp tới người/trang phục/tư thế/tư liệu khác; thanh nhập cũng hiện nhãn và số lượng. Thêm tư liệu giữ prompt, góc nhìn, bản nháp, xuất PNG và tạo ảnh; màn hình thấp có thể cuộn tới ô nhập nhiều dòng. Chạy `node tests/studio-board-regressions.js` cho tám độ rộng, bốn ngôn ngữ, thêm liên tiếp và tập trung; dùng `--preview` để chụp trang thật.
+
+Kết quả studio theo `09-studio-result.png`: thanh thao tác trên cùng, ảnh so sánh ở giữa, dải ảnh gốc/kết quả/tham chiếu và nút trở lại chỉnh sửa. Một kết quả vẫn có dải ảnh. Hỗ trợ bốn ngôn ngữ, giao diện sáng/tối và di động. Chạy `node tests/studio-result-regressions.js` để kiểm tra tám kích thước và thao tác; `--preview` kiểm tra trang cục bộ bằng ảnh thử nghiệm.
+
+Trang đã xem `#recent` theo `06-recent.png`, gồm đầu trang, nút xóa, bốn cột ảnh ngang và chân thẻ ảnh tham chiếu/thời gian/menu. Giữ thứ tự xem thật, tìm kiếm, chi tiết, yêu thích, thêm giỏ, xóa và hoàn tác. Hỗ trợ bốn ngôn ngữ, giao diện tối và hai cột di động. Chạy `node tests/recent-regressions.js` để kiểm tra tám độ rộng và đồng bộ lưu trữ; `--preview` chụp lịch sử xem thật cục bộ.
+
+Trang yêu thích căn giữa tối đa 1280px, thao tác gọn và bốn cột ảnh (ba trên máy tính bảng, hai trên điện thoại). Lọc theo người, trang phục, tư thế, bối cảnh/đồ vật đã lưu thật và ẩn danh mục trống. Khi chưa lưu, hiện hai lối duyệt thư viện/nhập yêu thích, vô hiệu xuất/xóa. Giữ tìm kiếm, chi tiết, sao chép, giỏ, sao lưu, hoàn tác, tách tài khoản và quyền 18+. Chạy `node tests/favorites-regressions.js` cho tám độ rộng/bốn ngôn ngữ; thêm `--preview` để chụp trang thật.
+
+Thư viện bối cảnh `#scene` theo `04-library-scene.png`, với đầu trang gọn, bộ lọc danh mục, thứ tự đề xuất và năm cột ảnh ngang. Thẻ hiển thị số ảnh thật; “Khác” giữ bộ lọc phân loại gốc, bộ ảnh và góc máy. Giữ chi tiết, yêu thích, sao chép và thêm giỏ; hỗ trợ bốn ngôn ngữ, giao diện sáng/tối và hai cột trên điện thoại. Chạy `node tests/scene-library-regressions.js` để kiểm tra tám độ rộng và thao tác; thêm `--preview` để chụp trang thật cục bộ.
+
+Thư viện chân dung `#portrait` theo `03-library-portrait.png`, gồm sáu cột ảnh dọc, bộ lọc thả xuống, chế độ lưới/danh sách và thanh chọn nổi. Ảnh đã đánh dấu chỉ vào giỏ sau khi xác nhận; bộ lọc dùng dữ liệu và prompt thật, ghi rõ thông tin chưa gắn nhãn. Chạy `node tests/portrait-library-regressions.js` để kiểm tra tám độ rộng, bốn ngôn ngữ và thao tác; thêm `--preview` để chụp trang thật cục bộ.
+
+Thư viện tư thế trên máy tính theo `01-library-pose.png`, gồm sáu cột ảnh và cài đặt trên thanh đầu trang; đã bỏ thẻ phân loại cũ trong nội dung. Mở bộ lọc để chọn hàng loạt; ảnh và số lượng dùng dữ liệu thật. Chạy `node tests/pose-library-regressions.js` để kiểm tra tám độ rộng; thêm `--preview` để chụp trang cục bộ đang chạy.
+
+Thẻ tư thế và tư thế chiều sâu đều luôn hiện tên cùng mô tả thật; điện thoại giữ tên và danh mục. Tên dài được rút gọn để không chồng lên thẻ bên cạnh.
+
+Thư viện trang phục `#costume` theo `02-library-costume.png`: năm cột ảnh vuông, danh mục, bộ lọc màu và loại trang phục, ngôi sao yêu thích ở cuối thẻ. Ảnh và tên dùng dữ liệu thật; giữ chọn ngẫu nhiên, sao chép, chọn tư liệu, thử đồ và bộ lọc nâng cao. Chạy `node tests/costume-library-regressions.js` để kiểm tra tám độ rộng, bốn ngôn ngữ và thao tác; thêm `--preview` để chụp trang cục bộ.
+
+Điều hướng trên cùng và thư viện toàn chiều rộng. Chuyển mười hai thư viện qua liên kết trực tiếp hoặc menu đầu trang, căn tiêu đề, bộ lọc và lưới ảnh trong nội dung. Tư liệu đã chọn xuất hiện trong thanh gọn phía dưới. Studio có vùng vẽ toàn chiều rộng và khu vực nhập ở dưới, gom lối chọn tư liệu, prompt và điều khiển tạo ảnh. Chi tiết tư liệu và cài đặt nâng cao chỉ mở khi cần. Bộ mẫu hiển thị ảnh đầy đủ. Điện thoại chuyển giữa chỉnh sửa và xem trước. Giao diện công khai đã làm đẹp theo bản thiết kế (đỏ thương hiệu, bo góc thẻ, lớp phủ), vẫn giữ yêu thích, lịch sử, API, ngôn ngữ và giao diện.
 
 Luồng chính: chọn tư liệu trong thư viện, thêm vào bảng tư liệu rồi chọn Tạo ảnh để chỉnh và tạo. Chọn thêm tư liệu giữ ảnh tải lên, prompt tự nhập, cài đặt và vị trí duyệt. Tạo nhanh là mục tùy chọn được thu gọn trong bảng tư liệu.
 
@@ -40,6 +86,8 @@ Luồng chính: chọn tư liệu trong thư viện, thêm vào bảng tư liệ
 ![YIXU workspace](docs/yixu-workspace.png)
 
 ---
+
+Lịch sử tạo ảnh `#history` theo `10-history.png`, gồm năm cột ảnh ngang, thống kê thật trên thiết bị và thao tác hàng loạt. Giữ lọc, tải xuống, sao chép, chi tiết, tạo lại, xóa và hoàn tác, giới hạn 200 bản ghi, bốn ngôn ngữ, giao diện sáng/tối và hai cột di động. Khi trống, trang theo `11-history-empty.png` với hình gốc, lời nhắc ở giữa và nút mở Studio, ẩn công cụ danh sách; lỗi đọc dữ liệu vẫn hiện thông báo và nút thử lại. Chạy `node tests/history-regressions.js` để kiểm tra tám độ rộng và thao tác; `--preview` chụp bản ghi thử trong phiên riêng để đối chiếu thiết kế.
 
 ## Điểm nổi bật
 
@@ -152,7 +200,7 @@ npm start
 Mở `http://127.0.0.1:8787/`. Duyệt thư viện, lưu yêu thích và sao chép prompt đều không cần tài khoản hay API Key; danh mục công khai được nạp ở lần mở đầu và hình ảnh tải theo nhu cầu.
 
 - **Tài khoản tùy chọn**: đăng ký và đăng nhập bằng tên người dùng và mật khẩu, không cần email. Khách vẫn dùng được các tính năng cũ.
-- **Trang cá nhân**: quản lý API, 18+, ngôn ngữ và giao diện. Đồng bộ mục yêu thích, tư liệu và tùy chọn; khóa API được mã hóa trong tài khoản.
+- **Trang cá nhân**: trang khách theo bản 12; trang đăng nhập theo bản 13 với thanh bên, thông tin tài khoản thật, trạng thái đồng bộ/API, giao diện và ngôn ngữ dùng chung, liên kết cá nhân. Giữ đổi mật khẩu, đăng xuất, nhập dữ liệu và thử lại lỗi đồng bộ. API đã cấu hình không đồng nghĩa kết nối đã được kiểm tra. Đồng bộ mục yêu thích, tư liệu và tùy chọn sau đăng nhập; mã hóa khóa API. Nút Google/Apple được ghi rõ chưa hỗ trợ và vô hiệu hóa.
 - **Ảnh trên thiết bị**: lịch sử duyệt, ảnh đã tạo và ảnh tải lên lưu riêng theo tài khoản trên thiết bị hiện tại. Xóa dữ liệu trình duyệt không xóa dữ liệu tài khoản đám mây.
 
 Cấu hình MySQL, Redis và các biến bí mật trước khi chạy migration và khởi tạo quản trị viên. Xem [tự triển khai](docs/self-hosting.md) và [API tài khoản](docs/accounts.md).

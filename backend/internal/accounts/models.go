@@ -6,13 +6,19 @@ import (
 )
 
 type Member struct {
-	ID             string    `json:"id" gorm:"type:char(36);primaryKey"`
-	Username       string    `json:"username" gorm:"size:30;uniqueIndex"`
-	Name           string    `json:"name" gorm:"size:80"`
-	PasswordHash   string    `json:"-" gorm:"size:256"`
-	Enabled        bool      `json:"enabled"`
-	SessionVersion uint64    `json:"-"`
-	CreatedAt      time.Time `json:"createdAt"`
+	ID               string     `json:"id" gorm:"type:char(36);primaryKey"`
+	Username         string     `json:"username" gorm:"size:30;uniqueIndex"`
+	Name             string     `json:"name" gorm:"size:80"`
+	PasswordHash     string     `json:"-" gorm:"size:256"`
+	Enabled          bool       `json:"enabled"`
+	SessionVersion   uint64     `json:"-"`
+	CreatedAt        time.Time  `json:"createdAt"`
+	AdultStatus      string     `json:"adultStatus" gorm:"size:16;not null;default:none"`
+	AdultRequestedAt *time.Time `json:"adultRequestedAt"`
+	AdultConfirmedAt *time.Time `json:"-"`
+	AdultReviewedAt  *time.Time `json:"adultReviewedAt"`
+	AdultReviewedBy  uint       `json:"adultReviewedBy"`
+	AdultReviewNote  string     `json:"adultReviewNote" gorm:"size:500"`
 }
 
 func (Member) TableName() string { return "pw_members" }
@@ -67,6 +73,7 @@ func DefaultState() State {
 }
 func DefaultProvider() Provider { return Provider{Prov: "openai", Field: "image[]", Proto: "edits"} }
 func safeMember(m Member) map[string]any {
-	return map[string]any{"id": m.ID, "username": m.Username, "name": m.Name, "createdAt": m.CreatedAt}
+	return map[string]any{"id": m.ID, "username": m.Username, "name": m.Name, "createdAt": m.CreatedAt,
+		"adultAccess": map[string]any{"status": adultStatus(m), "requestedAt": m.AdultRequestedAt, "reviewedAt": m.AdultReviewedAt}}
 }
 func marshal(v any) string { b, _ := json.Marshal(v); return string(b) }

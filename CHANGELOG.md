@@ -1,5 +1,229 @@
 # 衣序 YIXU · 版本记录 · Release notes · 更新履歴
 
+## 2026-12-01 · 工作台生成结果布局（未发布）
+
+- 中文：收紧结果页宽度、标题与操作；“继续编辑”常显，设为原图/对比拆分，提示词入口不再悬停才出现。结果、原图和参考素材分别标注，默认完整预览；对比从中间开始并贴合实际图片，去除自动摆动。保留真实下载/打包、生成重试、草稿、权限和手机预览。
+- English: compacted the result workspace with visible editing and prompt actions, separate original/comparison controls and labeled result/source/reference groups. Images open complete; optional comparison starts centered and fits the actual image, without automatic motion. Preserved downloads, ZIP, retries, drafts, access checks and mobile preview.
+- 日本語：結果画面を縮小・中央配置し、編集とプロンプト入口を明示。元画像設定と比較を分離し、結果・元画像・参考素材を区分。全体表示を初期状態にし、比較は画像内の中央から開始、自動移動を廃止。保存・再試行・下書き・権限・スマホ表示を維持。
+- Tiếng Việt: thu gọn màn hình kết quả, hiện rõ sửa tiếp và mô tả; tách đặt ảnh gốc/so sánh và các nhóm ảnh. Mặc định xem đầy đủ, so sánh từ giữa trong khung ảnh, bỏ chuyển động tự động. Giữ tải/ZIP, thử lại, bản nháp, quyền truy cập và xem trên điện thoại.
+
+## 2026-12-01 · 收藏页布局与空态（未发布）
+
+- 中文：收藏页改为限制宽度的居中布局，缩小标题/操作/卡片文字。占位分类改为真实素材类型和计数；空收藏隐藏分类，仅提供浏览素材库、导入收藏，禁用无内容的导出/清空。保留搜索、菜单、备份格式、撤销、账号和18+边界，验证真实分类与空态导入流程。
+- English: compacted favorites into a centered bounded layout with real reference categories/counts. Empty favorites offers browse/import actions and disables export/clear. Preserved search, menus, backup format, undo and account/adult boundaries; verified filtering and empty import flows.
+- 日本語：お気に入りを幅制限の中央配置に変更し、操作・文字を縮小。実素材分類/件数で絞り込み、空状態は素材集/読込の二入口を表示。検索・メニュー・形式・取消・アカウント/18+境界を維持し操作を検証。
+- Tiếng Việt: thu gọn trang yêu thích, căn giữa và lọc theo tư liệu thật. Khi trống hiện duyệt/nhập và khóa xuất/xóa. Giữ tìm kiếm, menu, sao lưu, hoàn tác, quyền tài khoản/18+; kiểm tra lọc và nhập từ trạng thái trống.
+
+## 2026-12-01 · 工作台画板与连续添加（未发布）
+
+- 中文：参考卡片改为紧凑等高并显示真实名称/类别，少量参考居中；顶部常显添加按钮、卡片旁新增四类直达入口、底部参考控件显示文字与数量。新增复用原选择器，完成后恢复焦点并保留手写提示词；清理旧单行编辑样式覆盖，修复窄屏画板被挤压和中等屏示例滚动，保留导出/草稿/生成/权限。
+- English: made reference cards compact with real names/categories and centered small selections. Added visible header/adjacent additions and a labeled composer control. Reused actual pickers with restored focus and preserved prompts; removed obsolete single-line overrides and fixed narrow-screen overlap/sample scrolling while retaining export, drafts, generation and access checks.
+- 日本語：参考カードを実名・分類付きのコンパクトな等高配置に変更し、少数は中央表示。上部・画像横・入力部に追加入口を明示。既存選択UI・フォーカス復帰・手入力を維持し、古い一行入力の上書きと狭幅の重なりを修正。書出し・下書き・生成・権限を維持。
+- Tiếng Việt: thu gọn thẻ, hiện tên/danh mục thật và căn giữa khi ít tư liệu. Thêm lối chọn rõ ở đầu, cạnh ảnh và thanh nhập; dùng bộ chọn thật, giữ prompt và khôi phục tập trung. Bỏ kiểu nhập một dòng cũ, sửa chồng lấp màn hình hẹp, giữ xuất ảnh, bản nháp, tạo ảnh và quyền truy cập.
+
+## 2026-12-01 · 页脚入口简化（未发布）
+
+- 中文：移除页脚“上游项目 PoseWear”链接及其闲置翻译，保留隐私说明入口。
+- English: removed the upstream-project footer link and unused translations; kept the privacy entry.
+- 日本語：フッターの上流プロジェクトリンクと未使用の翻訳を削除し、プライバシー案内を維持。
+- Tiếng Việt: bỏ liên kết dự án gốc và bản dịch không dùng ở chân trang, giữ mục quyền riêng tư.
+
+## 2026-12-01 · 个人中心布局收紧（未发布）
+
+- 中文：游客桌面个人中心由通栏对称大卡片改为居中且限制宽度的两栏，左侧登录/注册，右侧纵排API、内容偏好与个人内容；收紧标题、插画、开关和间距，常显字段标签，用户名改用人物图标，修正命令搜索对齐。保留手机、会员布局和实际功能，补充宽度、四语及注册错误布局验证。
+- English: replaced oversized guest account cards with a centered bounded desktop layout: authentication left, API/preferences/personal links stacked right. Reduced typography/artwork/switch sizes, restored visible field labels, corrected the username icon and command-search alignment. Preserved mobile/member layouts and functionality, with responsive/localized/error coverage.
+- 日本語：ゲストの個人ページを全幅の大きなカードから中央配置・幅制限の二列に変更。左に認証、右にAPI・設定・個人リンクを配置。見出し・画像・スイッチを縮小し、入力ラベル・人物アイコン・検索位置を修正。スマホ・会員画面と機能を維持し、四言語・画面幅・登録エラーを検証。
+- Tiếng Việt: thay thẻ tài khoản khách quá rộng bằng bố cục hai cột gọn ở giữa: xác thực bên trái, API/tùy chọn/liên kết cá nhân bên phải. Thu nhỏ chữ, hình, công tắc; hiện nhãn nhập, sửa biểu tượng tên người dùng và căn tìm kiếm. Giữ giao diện điện thoại/thành viên cùng chức năng, kiểm tra kích thước/ngôn ngữ/lỗi đăng ký.
+
+## 2026-12-01 · 深度姿势18+漏标修复（未发布）
+
+- 中文：修复135个敏感深度姿势缺少18+标记而公开的问题，线稿/深度统一敏感系列与分类判定；两库各98条普通、190条受限。原始生成、Go发布/旧指纹/媒体索引及前台/预览/MCP均覆盖历史漏标，受限输出补标，关闭后清理引用。冻结数据保留原始校验和；部署需重新发布目录及媒体索引。
+- English: fixed 135 sensitive depth poses missing adult flags. Line-art and depth use the same classification, with 98 public and 190 restricted references each. Covered raw generation, Go publishing/legacy fingerprints/media indexes and browser/preview/MCP; preserved frozen checksums. Deployment requires republishing catalogs and media permissions.
+- 日本語：135件の深度ポーズの制限フラグ欠落を修正。線画と深度の判定を共通化し、各98件を公開、190件を制限。素材生成、Go公開処理・旧指紋・画像索引、前台・プレビュー・MCPで旧データにも適用。凍結データのチェックサムを維持し、素材集・画像権限索引の再公開が必要。
+- Tiếng Việt: sửa 135 tư thế chiều sâu thiếu cờ 18+. Thống nhất phân loại với tư thế nét, mỗi thư viện có 98 mục công khai và 190 mục giới hạn. Bao phủ tạo dữ liệu, xuất bản Go, tài nguyên cũ, chỉ mục ảnh, giao diện, xem trước và MCP; giữ nguyên checksum dữ liệu đóng băng. Cần xuất bản lại danh mục và quyền ảnh.
+
+## 2026-12-01 · 姿势卡片文字统一（未发布）
+
+- 中文：移除姿势库宽屏下隐藏名称、描述和文字容器的样式，和深度姿势库一样常显真实文字；保留手机名称/分类。新增八档尺寸、两库、四语及长名称不重叠回归。
+- English: restored visible pose-card names and descriptions on desktop, matching depth-pose cards while retaining mobile names/categories. Added coverage for both libraries, eight widths, four locales and long-name layout.
+- 日本語：デスクトップのポーズ名・説明を非表示にする指定を削除し、深度ポーズと同様に常時表示。スマホの名称・分類を維持し、二素材集・八画面幅・四言語・長文の配置を検証。
+- Tiếng Việt: bỏ kiểu ẩn tên/mô tả tư thế trên máy tính để luôn hiện như tư thế chiều sâu, giữ tên/danh mục trên điện thoại. Thêm kiểm tra hai thư viện, tám độ rộng, bốn ngôn ngữ và tên dài.
+
+## 2026-12-01 · 图库直达导航与筛选弹层（未发布）
+
+- 中文：十二库使用可点击的直达链接，当前项高亮，手机横向切库；移除分组与页面混合的假页签。统一各库当前页菜单入口，人像五项筛选、两项排序及其他图库排序改用站内主题下拉框；保留实际筛选值、键盘、取消、焦点、重绘同步和四语。更新资源指纹、离线缓存与交互回归。
+- English: added twelve direct library links with current-route highlighting and mobile scrolling. Unified current-library controls and themed portrait filters/library sorting, preserving real values, keyboard, cancellation, focus, redraw synchronization and four locales. Updated fingerprinted resources, offline cache and interaction coverage.
+- 日本語：十二素材集の直接リンク・現在位置・スマホ横スクロールを追加。現在ページの入口を共通化し、人像の絞り込みと素材集の並べ替えをテーマ対応の選択UIに変更。実値・キー操作・取消・フォーカス・再描画同期・四言語を維持し、ビルド・キャッシュ・操作検証を更新。
+- Tiếng Việt: thêm mười hai liên kết thư viện, đánh dấu trang hiện tại và cuộn ngang trên điện thoại. Đồng nhất lối vào trang, hộp lọc chân dung và sắp xếp theo giao diện; giữ dữ liệu thật, bàn phím, hủy, tập trung, đồng bộ khi vẽ lại và bốn ngôn ngữ. Cập nhật tài nguyên, bộ nhớ đệm và kiểm thử.
+
+## 2026-12-01 · 工作台长提示词布局（未发布）
+
+- 中文：提示词与参考/参数分层，空台及画板使用全宽多行输入，支持换行、自适应高度、字符计数及展开编辑。弹窗复用原输入和草稿，关闭恢复焦点，离页清理；中等宽度和手机分行，新增长文本实际生成/历史无截断、四语与布局回归。
+- English: separated prompts from reference/parameter controls with full-width wrapping, automatic height, character counts and expanded editing. Reused the original field/draft, preserved focus and route cleanup, and verified responsive layouts plus full prompt generation/history.
+- 日本語：入力と参考/設定を分離し、全幅・折り返し・自動高さ・文字数・拡大編集を実装。同じ入力と下書きを再利用し、フォーカス復帰・離頁清理・各画面幅と全文生成/履歴を検証。
+- Tiếng Việt: tách mô tả khỏi tư liệu/tham số, thêm toàn chiều rộng, xuống dòng, tự tăng chiều cao, đếm ký tự và sửa mở rộng. Dùng cùng ô/bản nháp, khôi phục tập trung, đóng khi chuyển trang và kiểm tra tạo ảnh/lịch sử không cắt văn bản.
+
+## 2026-12-01 · 移除未接入的第三方登录（未发布）
+
+- 中文：删除Google、Apple入口及“其他方式登录”分隔区，清理相关样式与翻译并收紧游客卡片留白；保留用户名密码登录、注册、密码显隐和真实错误提示。
+- English: removed unsupported Google/Apple sign-in buttons, divider, styles and translations; tightened guest-card spacing while retaining username/password authentication and errors.
+- 日本語：未対応のGoogle・Apple入口と区切り、関連スタイル・翻訳を削除。カード余白を調整し、ユーザー名認証とエラー表示を維持。
+- Tiếng Việt: bỏ nút Google/Apple chưa hỗ trợ, phần phân cách, kiểu dáng và bản dịch; thu gọn thẻ khách, giữ xác thực tên người dùng và thông báo lỗi.
+
+## 2026-12-01 · 个人区域导航动线（未发布）
+
+- 中文：移除“我的”主导航下拉菜单，点击直接进入个人中心；收藏、最近浏览、生成记录改为个人区域内持续可见的二级导航，保留真实计数、四语、手机横向滚动、深链、键盘、新标签页及前进后退。参考Firefly文件页与Primer关联视图导航，清理旧菜单样式和测试入口。
+- English: replaced the “My” dropdown with a direct personal-center link and persistent local navigation for favorites, recent views and generation history. Preserved real counts, localization, mobile scrolling, native links, keyboard and browser history; followed Firefly Files and Primer navigation principles.
+- 日本語：「マイページ」のメニューを直接リンクと個人エリアの共通ナビに変更。お気に入り・最近の閲覧・生成履歴、実件数・四言語・スマホ・リンク操作・ブラウザー履歴を維持。
+- Tiếng Việt: thay menu “Của tôi” bằng liên kết trực tiếp và điều hướng nội bộ cho mục yêu thích, gần đây, lịch sử tạo ảnh. Giữ số liệu thật, bản dịch, cuộn điện thoại, bàn phím, liên kết và lịch sử trình duyệt.
+
+## 2026-12-01 · 18+登录与管理员审批（未发布）
+
+- 中文：18+需登录、成年申请、管理员批准后主动开启；新增审核记录、拒绝/撤销及服务端偏好、目录、媒体鉴权。公开目录/MCP排除受限条目，防止本机设置和历史素材绕过，关闭时清理引用并中止生成。
+- English: require sign-in, adult declaration, administrator approval and explicit activation. Added review records, rejection/revocation and server authorization. Public catalogs/MCP exclude restricted records; local flags and history cannot bypass access.
+- 日本語：ログイン・年齢確認申請・管理者承認後の明示的な有効化を必須化。審査記録・拒否・取消・サーバー認可を追加。公開素材集/MCPから対象素材を除外し、端末設定や履歴の迂回を防止。
+- Tiếng Việt: yêu cầu đăng nhập, xác nhận tuổi, quản trị viên duyệt và chủ động bật. Thêm xét duyệt, từ chối/thu hồi và kiểm tra quyền. Danh mục công khai/MCP loại tư liệu giới hạn; cờ cục bộ và lịch sử không thể vượt quyền.
+
+## 2026-12-01 · 工作台参数浮层统一（未发布）
+
+- 中文：将比例/数量从系统原生下拉框改为应用内浮层，与风格面板统一边框、圆角、阴影和选中态。保留草稿与生成参数，补齐键盘、取消、定位、父子面板与命令的焦点处理，适配四语/主题/窄屏；修复界面/描述语言混用导致的重绘循环及横屏预览遮挡参数入口，增加实际选择流程和构建资源检查。
+- English: replaced native ratio/count dropdowns with application popovers matching the style panel. Preserved draft/generation values and added keyboard, cancellation, placement and parent/command focus handling. Fixed UI/description language redraw loops and short landscape overlap, with localized responsive/theme and build coverage.
+- 日本語：比率/枚数をOSの選択UIからスタイル面板と共通の外観に変更。下書き/生成値を維持し、キー操作・取消・配置・親面板/コマンドのフォーカスに対応。界面/説明言語の再描画ループと横画面の重なりを修正し、四言語・テーマ・狭幅とビルド検証を追加。
+- Tiếng Việt: thay hộp chọn tỷ lệ/số lượng của hệ thống bằng hộp ứng dụng đồng nhất với phong cách; giữ giá trị bản nháp/tạo ảnh, thêm bàn phím, hủy, định vị và tập trung giữa hộp cha/lệnh. Sửa vòng lặp ngôn ngữ và chồng lấp màn hình ngang, bổ sung kiểm tra ngôn ngữ/giao diện/màn hình/tài nguyên.
+
+## 2026-11-30 · 图库导航简化与标题统一（未发布）
+
+- 中文：移除图库正文四组分类导航及人像重复页签，十二库统一使用顶栏素材库菜单；保留各库独立筛选、排序和详情。统一姿势/深度等九页标题与四语说明，清理旧导航逻辑、样式和分类图预缓存。新增十二库切换、刷新/前进后退、键盘与六档尺寸回归。
+- English: removed body category navigation and duplicate portrait tabs; all twelve libraries use the header menu while retaining their own filters, sorting and details. Unified headings and translated descriptions across nine pages, removed obsolete navigation code/styles and image precaching, and added routing/history/keyboard/responsive regressions.
+- 日本語：本文の分類ナビと人像の重複タブを削除し、十二素材集をヘッダーメニューに統一。各素材集の絞り込み・並び順・詳細を維持。九ページの見出しと四言語説明、不要な処理・スタイル・画像キャッシュの整理、経路/履歴/キーボード/六画面幅の検証を追加。
+- Tiếng Việt: bỏ điều hướng phân loại trong nội dung và tab chân dung trùng lặp; dùng menu đầu trang cho mười hai thư viện, giữ bộ lọc, sắp xếp và chi tiết. Thống nhất tiêu đề/mô tả chín trang, dọn mã/style/cache ảnh cũ và thêm kiểm tra tuyến, lịch sử, bàn phím và sáu độ rộng.
+
+## 2026-11-30 · 全站动线与布局统筹（未发布）
+
+- 中文：统一全站三项导航、78px桌面顶栏及设置入口，手机标识当前库；修复跨库排序串用、工作台返回丢失排序、非图库搜索入口、手机翻面入口与未翻译排序文案。补齐弹窗键盘互斥、灯箱深链切换和离页清理；手机结果选择与下载同步，离页/桌面缩放关闭全屏，菜单支持外部关闭与Escape。同步问题清单、四语文档及浏览器回归。
+- English: unified navigation, desktop headers and preferences; fixed library sort leakage, return sorting, workspace search, mobile pose/depth switching and missing translations. Added modal keyboard ownership, lightbox route cleanup and synchronized phone previews/downloads, with fullscreen/menu cleanup, audit notes and regression coverage.
+- 日本語：ナビ・デスクトップヘッダー・設定を統一し、素材集の並び順漏れ、復帰時の順序、作業画面検索、スマホの線画/深度切替と翻訳を修正。ダイアログのキー操作・深いリンク・画面退出処理、スマホ表示とダウンロードの同期、全画面とメニューの終了を検証対象に追加。
+- Tiếng Việt: thống nhất điều hướng, đầu trang và tùy chọn; sửa sắp xếp xuyên thư viện, khôi phục thứ tự, tìm kiếm trang làm việc, đổi nét/độ sâu và bản dịch trên điện thoại. Bổ sung quyền bàn phím hộp thoại, dọn trạng thái khi đổi liên kết/trang, đồng bộ xem trước/tải xuống và đóng toàn màn hình/menu, cùng ghi chép và kiểm thử.
+
+## 2026-11-30 · 手机图库、工作台与个人中心设计稿还原（未发布）
+
+- 中文：按22–24稿实现紧凑顶栏、双列图库、真实筛选/卡片菜单/常驻选材栏，工作台手机预览、真实缩略图切换、大图与下载，以及个人中心登录摘要、实际内容计数和展开设置。保留四语、主题、18+、草稿、生成与账号隔离；会员与通知明确未开放，禁用入口。补齐六档尺寸、触屏、错误恢复、桌面归位、Go指纹与预缓存验证。
+- English: implemented mobile mockups 22–24 with compact shared navigation, a two-column library and persistent reference bar, studio phone previews with real thumbnails/fullscreen/downloads, and account cards with real counts and expandable settings. Preserved languages, themes, age controls, drafts, generation and account isolation; membership/notifications remain explicitly unavailable. Added responsive, touch, error recovery, desktop restoration and Go asset/cache checks.
+- 日本語：22–24稿に沿い、共通ヘッダー、二列素材集・常設参考バー、実画像のスマホプレビュー・全画面・ダウンロード、ログイン・実件数・展開式設定を実装。四言語・テーマ・18+・下書き・生成・アカウント分離を維持。メンバーと通知は準備中と明示し、六画面幅・タッチ・復旧・デスクトップ復帰・Go資産/キャッシュを検証。
+- Tiếng Việt: triển khai bản di động 22–24 với điều hướng chung, thư viện hai cột/thanh tư liệu cố định, xem trước điện thoại với ảnh thật/toàn màn hình/tải xuống và thẻ tài khoản/số liệu thật/cài đặt mở rộng. Giữ ngôn ngữ, giao diện, 18+, bản nháp, tạo ảnh và tách tài khoản; ghi rõ thành viên/thông báo chưa mở. Bổ sung kiểm tra kích thước, cảm ứng, phục hồi lỗi, trở lại máy tính và tài nguyên/cache Go.
+
+## 2026-11-30 · 灯箱至年龄与隐私弹窗设计稿还原（未发布）
+
+- 中文：按16–21稿实现灯箱、API设置、命令面板、速写、搜索空态及年龄/隐私弹窗。保留真实角度、草稿、配置协议和账号隔离；新增折叠工具、模型选择、2分钟默认练习、真实搜索建议和可展开隐私政策，补齐加载失败、取消回调与练习返回状态。同步四语、主题、九档视口、Go指纹与预缓存检查。
+- English: implemented mockups 16–21 for the lightbox, API settings, commands, sketch practice, empty search and age/privacy dialogs. Retained real views, drafts, provider protocols and account isolation; added collapsed tools, model choices, two-minute initial practice, real search suggestions and expandable privacy details, with explicit errors and restored cancellation/return state. Added language, theme, nine-viewport and Go asset/cache checks.
+- 日本語：16–21稿のライトボックス・API設定・コマンド・練習・検索空状態・年齢/プライバシーを実装。実視角・下書き・接続方式・アカウント分離を維持し、折りたたみツール、モデル選択、初回2分練習、実素材の検索候補と詳細ポリシーを追加。失敗・取消・復帰状態、四言語・テーマ・九画面幅とGo指紋/キャッシュを検証。
+- Tiếng Việt: triển khai bản 16–21 cho xem ảnh lớn, API, bảng lệnh, luyện phác họa, tìm kiếm rỗng và tuổi/quyền riêng tư. Giữ góc ảnh, bản nháp, giao thức và tách tài khoản; thêm công cụ thu gọn, chọn mô hình, mặc định hai phút, gợi ý thật và chính sách mở rộng. Kiểm tra lỗi, hủy, khôi phục, ngôn ngữ, giao diện, chín kích thước và tài nguyên/bộ nhớ đệm Go.
+
+## 2026-11-30 · 参考篮与素材选择器设计稿还原（未发布）
+
+- 中文：按14、15设计图实现底部通栏参考篮与六列素材选择弹窗，补齐加图位、折叠工具、类型筛选、已选缩略图移除和上下完成入口；保留真实目录、视角、数量限制及草稿，新增四语、主题、九档视口回归，样式纳入Go指纹和预缓存。
+- English: matched mockups 14/15 with a full-width bottom basket and six-column picker, add actions, collapsed tools, outfit filters, removable selections and two Done actions; retained real catalogs, angles, limits and drafts, with language/theme/responsive tests and fingerprinted precaching.
+- 日本語：14・15稿に合わせ、全幅の下部参考バスケットと六列素材選択、追加・折りたたみ・服装フィルター・選択削除・上下完了を実装。実素材・視角・枚数制限・下書きを維持し、四言語・テーマ・九画面幅と指紋化/事前キャッシュを追加。
+- Tiếng Việt: khớp bản 14/15 với giỏ tham chiếu toàn chiều rộng phía dưới và bộ chọn sáu cột, thêm ảnh, công cụ thu gọn, lọc trang phục, xóa ảnh đã chọn và hai nút hoàn tất; giữ dữ liệu, góc ảnh, giới hạn và bản nháp, kiểm tra đa ngôn ngữ/giao diện/kích thước cùng dấu vân tay và bộ nhớ đệm.
+
+## 2026-11-30 · 已登录个人中心设计稿还原（未发布）
+
+- 中文：按 13 设计图实现侧栏、账号横幅、API 状态、主题语言偏好和个人链接；接入真实资料与同步状态，保留改密、退出、游客导入和错误处理，修复同步重试成功后的残留错误。API 配置状态不冒充连接验证。新增四语与响应式回归，样式纳入 Go 指纹和预缓存。
+- English: implemented member-account mockup 13 with the sidebar, account banner, API status, shared theme/language preferences and personal links; retained real account data, sync states, password changes, sign-out and imports, and cleared stale errors after successful sync retries. Configuration status does not claim verified connectivity. Added localized responsive coverage and registered CSS for fingerprinting and precaching.
+- 日本語：ログイン後の13稿に合わせてサイドバー・アカウント・API状況・テーマと言語・関連リンクを実装。実データ・同期状態・改密・ログアウト・移行を維持し、同期再試行後の残留エラーを修正。設定状況と接続検証を区別し、四言語・レスポンシブ検証とCSS指紋・キャッシュ登録を追加。
+- Tiếng Việt: triển khai trang đăng nhập theo bản 13 với thanh bên, tài khoản, API, giao diện/ngôn ngữ dùng chung và liên kết cá nhân; giữ dữ liệu thật, đồng bộ, đổi mật khẩu, đăng xuất và nhập dữ liệu, sửa lỗi còn sót sau thử lại đồng bộ thành công. Phân biệt cấu hình với xác minh kết nối; thêm kiểm tra đa ngôn ngữ, kích thước và đăng ký CSS vào dấu vân tay/bộ nhớ đệm.
+
+## 2026-11-30 · 游客个人中心设计稿还原（未发布）
+
+- 中文：按 12 设计图还原顶栏、双列四卡片、登录表单、API 空态与个人内容入口；新增密码显隐、共享 18+ 顶栏入口及四语适配。保留用户名密码认证，未接入的 Google／Apple 登录明确禁用，服务错误保留重试；新增样式纳入 Go 指纹与预缓存。
+- English: matched guest-account mockup 12 with the header, four panels, login form, API empty state and personal links; added password visibility, a shared 18+ header switch and four languages. Kept username/password authentication, explicitly disabled unsupported social sign-in and retained visible service errors and retries; registered the stylesheet for fingerprinting and precaching.
+- 日本語：ゲストの12稿に合わせたヘッダー・四区画・ログイン・API空状態・個人リンクを実装。パスワード表示・18+状態共有・四言語に対応。ユーザー名認証を維持し、未対応の外部ログインを明示して無効化、エラーと再試行を保持。CSSを指紋表とキャッシュに登録。
+- Tiếng Việt: khớp trang khách với bản 12 gồm đầu trang, bốn khu vực, đăng nhập, API trống và liên kết cá nhân; thêm hiện mật khẩu, nút 18+ dùng chung trạng thái và bốn ngôn ngữ. Giữ xác thực tên người dùng, vô hiệu hóa rõ đăng nhập ngoài chưa hỗ trợ, giữ lỗi và thử lại; đăng ký CSS vào dấu vân tay và bộ nhớ đệm.
+
+## 2026-11-30 · 生成记录空态设计稿还原（未发布）
+
+- 中文：按 11 设计图还原空记录顶栏、浅灰画布、原稿插画、居中文案和红色工作台入口；补充四语、主题、八档布局、状态切换及存储错误重试验证，图片纳入 Go 指纹和预缓存。
+- English: matched empty-history mockup 11 with its header, pale canvas, original artwork, centered copy and red studio action; added language, theme, responsive, transition and storage-error retry checks, with the image fingerprinted and precached.
+- 日本語：履歴なしの11稿に合わせ、ヘッダー・淡い背景・原稿イラスト・中央の案内・スタジオボタンを実装。四言語・テーマ・八画面幅・状態遷移・読込再試行を検証し、画像をGo指紋表と事前キャッシュに登録。
+- Tiếng Việt: khớp trạng thái lịch sử trống với thiết kế 11, giữ hình gốc, nền nhạt, lời nhắc giữa trang và nút Studio đỏ; thêm kiểm tra ngôn ngữ, giao diện, tám độ rộng, chuyển trạng thái và thử lại lỗi lưu trữ, đăng ký ảnh vào Go và bộ nhớ đệm.
+
+## 2026-11-30 · 生成记录设计稿还原（未发布）
+
+- 中文：按 10 设计图还原顶栏、统计、胶囊工具栏、五列横图和卡片操作；保留真实本机数据、200 条保存规则、账号隔离、筛选、导出和撤销，补充四语、深色、八档宽度与 Go 构建校验。
+- English: matched history mockup 10 with header statistics, pill controls, five landscape columns and card actions; retained real local data, the 200-record limit, account isolation, filtering, exports and undo, with language, theme, responsive and build checks.
+- 日本語：生成履歴を10番のデザインに合わせ、統計・操作バー・五列カードを実装。実際の端末内データ、200件上限、アカウント分離・絞り込み・書き出し・取消を維持し、四言語・テーマ・画面幅・ビルドを検証。
+- Tiếng Việt: khớp lịch sử với thiết kế 10, gồm thống kê, thanh thao tác và năm cột thẻ; giữ dữ liệu thật, giới hạn 200 bản ghi, tách tài khoản, lọc, xuất và hoàn tác, bổ sung kiểm tra ngôn ngữ, giao diện, bố cục và bản dựng.
+
+## 2026-11-30 · 工作台空白态设计稿还原（未发布）
+
+- 中文：按 07 设计图还原工作台空白态的顶栏、浅灰画布、原稿插图、并排参考入口及底部单行创作栏；详细设置收进风格菜单，参考画板与结果状态继续复用原控件。补充八档宽度、四语、状态切换与构建资源校验。
+- English: matched the empty-studio mockup with the original illustration, pale canvas, paired actions and a single desktop composer; retained shared controls across studio states and added responsive, language, transition and build checks.
+- 日本語：空のスタジオをデザイン稿に合わせ、原稿イラスト・淡いキャンバス・参考ボタン・一行の入力バーを実装。状態間で設定を共有し、画面幅・四言語・遷移・ビルドを検証。
+- Tiếng Việt: khớp Studio trống với bản thiết kế, giữ hình minh họa gốc, khung nền nhạt và thanh soạn một dòng; dùng chung điều khiển giữa các trạng thái, bổ sung kiểm tra bố cục, ngôn ngữ, chuyển trạng thái và bản dựng.
+
+## 2026-11-30 · 工作台参考画板设计稿还原（未发布）
+
+- 中文：按 08 设计图实现四列主参考/补充参考卡片、顶部视图与导出操作、底部悬浮输入栏和按需设置；卡片支持换选、移除及键盘操作，保留真实选材、PNG 导出、草稿和生图。补充四语、深色主题、八档布局与模拟生图回归，资源纳入 Go 指纹和预缓存。
+- English: matched mockup 08 with a four-column reference board, view/export controls, floating composer and on-demand settings; retained real selections, PNG export, drafts and generation, with accessible card actions, four languages, dark theme and eight-width checks.
+- 日本語：08稿に合わせた四列参考ボード、表示/書き出し操作、入力バーと設定を実装。実素材・PNG・下書き・生成を維持し、カード操作・四言語・深色テーマ・八画面幅を検証。
+- Tiếng Việt: khớp bản 08 với bảng tham chiếu bốn cột, nút xem/xuất, thanh nhập nổi và cài đặt; giữ tư liệu thật, PNG, bản nháp và tạo ảnh, kiểm tra thao tác thẻ, bốn ngôn ngữ, giao diện tối và tám độ rộng.
+
+## 2026-11-30 · 最近浏览设计稿还原（未发布）
+
+- 中文：按 06 设计图还原最近页顶栏、四列横图、浏览时间底栏和更多菜单，清空操作移至标题右侧；保留真实记录、搜索、详情、收藏、入篮、移除与撤销，修正继承图库排序的问题，补充四语、八档布局与存储同步回归。
+- English: matched recent views to mockup 06 with four landscape columns, timestamps, card menus and heading actions; retained browsing data and gallery actions, fixed inherited sorting and added four-language, eight-width and storage-sync checks.
+- 日本語：閲覧履歴を 06 デザインに合わせ、四列の横画像・閲覧時刻・メニュー・全削除を実装。実データと既存操作を維持し、他の素材集から引き継いだ並び順を修正、四言語・八画面幅・保存同期を検証。
+- Tiếng Việt: khớp trang đã xem với bản 06, gồm bốn cột ảnh ngang, thời gian, menu và thao tác đầu trang; giữ dữ liệu và thao tác thật, sửa thứ tự kế thừa, bổ sung kiểm tra bốn ngôn ngữ, tám độ rộng và đồng bộ lưu trữ.
+
+## 2026-11-30 · 工作台结果设计稿还原（未发布）
+
+- 中文：按 09 设计图还原全宽结果面板、顶部操作、居中对比图与底部缩略图；支持单图打包、原图/参考查看、返回编辑和当原图。同步四语、主题、手机布局、Go 指纹资源与预缓存，补充八档布局和 mock 生成/失败/重试回归。
+- English: matched the studio-result mockup with a full-width panel, top actions, centered comparison and reference filmstrip; retained generation and explicit errors, with four languages, responsive themes, fingerprinting, caching and eight-width interaction checks.
+- 日本語：結果画面をデザイン稿に合わせ、全幅パネル・上部操作・画像比較・サムネイルを実装。編集復帰と元画像への設定、四言語・テーマ・スマホ・指紋化・キャッシュ・八画面幅と生成/失敗/再試行の検証を追加。
+- Tiếng Việt: khớp màn hình kết quả với bản thiết kế gồm bảng toàn chiều rộng, thao tác trên cùng, ảnh so sánh và dải ảnh tham chiếu; hỗ trợ quay lại chỉnh sửa, bốn ngôn ngữ, giao diện thích ứng, dấu vân tay, bộ nhớ đệm và kiểm tra tám kích thước cùng luồng tạo/lỗi/thử lại.
+
+## 2026-11-30 · 收藏页设计稿还原（未发布）
+
+- 中文：按 05 设计图还原收藏页顶栏、标题操作、四类计数、五列横图和爱心/菜单；复用真实素材与详情、复制、入篮、备份、清空撤销及账号隔离。模板和工具按现有数据保持零计数。同步四语、主题、移动端、Go 指纹资源、预缓存和八档浏览器回归。
+- English: matched the favorites mockup with heading actions, four category counts, five landscape columns and card menus, preserving real references and existing actions; added four languages, responsive themes, fingerprinting, precaching and eight-width browser checks. Templates and tools show actual zero counts.
+- 日本語：お気に入りをデザイン稿に合わせ、操作・四分類件数・五列横画像・ハート/メニューを実装。実素材と既存操作を維持し、四言語・テーマ・スマホ・指紋化・キャッシュ・八画面幅の検証を追加。テンプレートとツールの実数はゼロ。
+- Tiếng Việt: khớp trang yêu thích với bản thiết kế gồm thao tác, số lượng bốn danh mục, năm cột ảnh ngang và menu thẻ; giữ dữ liệu thật và thao tác hiện có, hỗ trợ bốn ngôn ngữ, giao diện thích ứng, tài nguyên có dấu vân tay, bộ nhớ đệm và kiểm tra tám độ rộng. Mẫu và công cụ hiển thị số lượng thật bằng không.
+
+## 2026-11-30 · 场景库设计稿还原（未发布）
+
+- 中文：按 04 设计图还原场景库顶栏、环境分类、推荐排序、五列横图与图片数量；接入真实目录，保留原始分类、系列、机位、详情、收藏、复制和参考篮。补充四语、主题、移动端、Go 指纹资源与预缓存，以及八档布局和交互回归。
+- English: matched the scene mockup with category chips, recommended ordering, five landscape columns and real image counts; retained catalog filters and reference actions, with four languages, themes, mobile layouts, fingerprinted assets, precaching and eight-width checks.
+- 日本語：シーン集をデザイン稿に合わせ、カテゴリ・おすすめ順・五列の横画像・実画像数を実装。元の絞り込みと操作を維持し、四言語・テーマ・スマホ・素材指紋化・キャッシュ・八画面幅の検証を追加。
+- Tiếng Việt: khớp thư viện bối cảnh với bản thiết kế gồm danh mục, thứ tự đề xuất, năm cột ảnh ngang và số ảnh thật; giữ bộ lọc và thao tác tư liệu, hỗ trợ bốn ngôn ngữ, giao diện sáng/tối, di động, tài nguyên có dấu vân tay, bộ nhớ đệm và kiểm tra tám độ rộng.
+
+## 2026-11-30 · 人像库设计稿还原（未发布）
+
+- 中文：按 03 设计图还原人像库顶栏、分类标签、下拉筛选、六列竖图、右上角勾选与浮动选材条；接入真实目录、网格/列表切换和确认入篮，保留详情、收藏、复制与跨库导航。新增四语文案、指纹资源/预缓存及八档布局和交互回归。
+- English: matched the portrait mockup with six portrait columns, dropdown facets, grid/list views and a floating selection bar; retained real catalog actions and added confirmed basket selection, four languages, fingerprinted assets and eight-width checks.
+- 日本語：人物集をデザイン稿に合わせ、六列の縦画像・ドロップダウン・表示切替・選択バーを実装。実データの操作と確認後の参考追加、四言語、素材の指紋化、八画面幅の検証を追加。
+- Tiếng Việt: khớp thư viện chân dung với bản thiết kế gồm sáu cột ảnh dọc, bộ lọc thả xuống, đổi cách xem và thanh chọn nổi; giữ thao tác dữ liệu thật, xác nhận thêm vào giỏ, bốn ngôn ngữ, tài nguyên có dấu vân tay và kiểm tra tám độ rộng.
+
+## 2026-11-30 · 服装库设计稿还原（未发布）
+
+- 中文：按 02 设计图还原服装库顶栏、五列方图、分类/色卡/类型筛选、随机按钮与底部星形收藏，接入真实目录及原有复制、选材和试穿。校准品牌、颜色和间距，修正四语布局重叠与色卡弹层焦点，补充八档布局及交互回归。
+- English: matched the costume-library mockup with five square image columns, category/color/garment filters and footer favorites; retained real catalog actions, fixed translated layouts and color-popup focus, and added eight-width interaction checks.
+- 日本語：衣装集をデザイン稿に合わせ、五列の正方形画像・カテゴリ/色/衣服フィルター・下部のお気に入りを実装。実データの操作を維持し、翻訳時の重なりと色選択のフォーカスを修正、八画面幅の検証を追加。
+- Tiếng Việt: khớp thư viện trang phục với bản thiết kế gồm năm cột ảnh vuông, bộ lọc danh mục/màu/loại và sao yêu thích; giữ dữ liệu thật, sửa bố cục bản dịch và tiêu điểm bảng màu, bổ sung kiểm tra tám độ rộng.
+
+## 2026-11-30 · 姿势库设计稿还原（未发布）
+
+- 中文：按 01 设计图还原桌面姿势库的顶栏、四分类、工具栏与六列图库；筛选、收藏、角度、复制和选材继续可用，设置控件共用实例。补齐样式与图标指纹化、缓存及八档布局回归。
+- English: matched the desktop pose-library mockup, preserved gallery actions and shared settings, and added fingerprinted assets, caching and eight viewport checks.
+- 日本語：デスクトップのポーズ集をデザイン稿に合わせ、既存操作と設定を維持。素材の指紋化・キャッシュ・八画面幅の検証を追加。
+- Tiếng Việt: khớp giao diện thư viện tư thế với bản thiết kế, giữ thao tác và cài đặt dùng chung; bổ sung tài nguyên có dấu vân tay, bộ nhớ đệm và kiểm tra tám độ rộng.
+
+## 2026-11-28 · 前台全页视觉美化（未发布）
+
+- 中文：按 UI 设计稿统一前台视觉（顶栏、四组分类卡片、图库、工作台、参考篮、生成记录、个人中心与各类浮层），保留现有信息架构与行为契约；移除个人中心移动端会员营销块。
+- English: polished the public UI to match the design mockups while keeping the existing IA and behaviors; removed mobile account VIP marketing chrome.
+- 日本語：デザイン稿に合わせて公開 UI を整え、既存の情報設計と挙動は維持。個人センターの会員勧誘ブロックを削除。
+- Tiếng Việt: làm đẹp giao diện theo bản thiết kế UI, giữ nguyên kiến trúc thông tin và hành vi; gỡ khối quảng cáo hội viên trên cá nhân di động.
+
 ## 2026-11-27 · Go / Gin-Vue-Admin 完整迁移（未发布）
 
 - 验证：本机 Go/真实 MySQL/Redis、管理端、账号、发布回滚、31,861 文件备份恢复及离线 20/20 通过。Go 1.27.4；管理端 npm 漏洞 0、Go 可达漏洞 0。Linux 容器、HTTPS 与生产切换待部署环境验收，详见 [验证记录](docs/migration-validation.md)。

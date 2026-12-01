@@ -19,8 +19,18 @@ func TestDepthFrozenCounts(t *testing.T) {
 		t.Fatal(e)
 	}
 	images := 0
+	restricted := 0
 	for _, r := range rows {
 		images += len(r["angles"].([]any))
+		if Adult(r) {
+			restricted++
+			if S(r, "a") != "1" {
+				t.Fatal("generated restricted depth is missing its flag", S(r, "id"))
+			}
+		}
+	}
+	if restricted != 190 {
+		t.Fatalf("depth must share the pose access policy: got %d restricted", restricted)
 	}
 	if len(rows) != 288 || images != 1439 || len(copies) != 0 {
 		t.Fatalf("depth contract changed: %d %d %d", len(rows), images, len(copies))

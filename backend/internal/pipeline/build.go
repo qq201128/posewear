@@ -81,6 +81,9 @@ func Build(ctx context.Context, o Options) (Manifest, error) {
 			return m, e
 		}
 	}
+	if e = writePrivateCatalogs(output, catalogs, m.AssetHost); e != nil {
+		return m, e
+	}
 	mappings := map[string]string{}
 	versionParts := []string{}
 	put := func(name string, b []byte) (string, error) {
@@ -99,11 +102,15 @@ func Build(ctx context.Context, o Options) (Manifest, error) {
 		if v == nil {
 			return m, fmt.Errorf("missing catalog %s", c.File)
 		}
-		b, e := assets.Marshal(v)
+		public, e := CatalogSubset(v, false)
 		if e != nil {
 			return m, e
 		}
-		items, e := assets.Rows(v)
+		b, e := assets.Marshal(public)
+		if e != nil {
+			return m, e
+		}
+		items, e := assets.Rows(public)
 		if e != nil {
 			return m, e
 		}
@@ -268,7 +275,7 @@ func LoadSnapshot(dir string, partial bool) (map[string]any, error) {
 	return out, nil
 }
 func quoted(s string) string    { b, _ := json.Marshal(s); return string(b) }
-func Adult(it assets.Item) bool { return it["a"] == true || assets.S(it, "a") == "1" }
+func Adult(it assets.Item) bool { return assets.Adult(it) }
 func Origins(v any, out map[string]bool) {
 	switch x := v.(type) {
 	case map[string]any:

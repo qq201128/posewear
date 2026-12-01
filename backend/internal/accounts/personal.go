@@ -2,6 +2,7 @@ package accounts
 
 import (
 	"encoding/json"
+	"errors"
 	"net/url"
 	"regexp"
 	"strconv"
@@ -9,6 +10,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
+	"gorm.io/gorm/clause"
 )
 
 var materialKey = regexp.MustCompile(`^[a-z]+:[a-zA-Z0-9_.-]{1,175}$`)
@@ -56,6 +58,9 @@ func (s *Service) readState(c *gin.Context) {
 		fail(c, 500, "个人状态数据无效")
 		return
 	}
+	if !adultApproved(current(c)) {
+		state.Preferences.Adult = false
+	}
 	ok(c, gin.H{"revision": row.Revision, "state": state})
 }
 func (s *Service) writeState(c *gin.Context) {
@@ -71,13 +76,33 @@ func (s *Service) writeState(c *gin.Context) {
 		fail(c, 503, "个人状态不可用")
 		return
 	}
-	r := s.DB.WithContext(c.Request.Context()).Model(&Personal{}).Where("user_id = ? AND revision = ?", current(c).ID, input.Revision).Updates(map[string]any{"state": marshal(input.State), "revision": gorm.Expr("revision + 1")})
-	if r.Error != nil {
-		fail(c, 503, "个人状态保存失败")
+	e := s.DB.WithContext(c.Request.Context()).Transaction(func(tx *gorm.DB) error {
+		var m Member
+		if e := tx.Clauses(clause.Locking{Strength: "UPDATE"}).First(&m, "id = ?", current(c).ID).Error; e != nil {
+			return e
+		}
+		if input.State.Preferences.Adult && !adultApproved(m) {
+			return errAdultDenied
+		}
+		r := tx.Model(&Personal{}).Where("user_id = ? AND revision = ?", m.ID, input.Revision).Updates(map[string]any{"state": marshal(input.State), "revision": gorm.Expr("revision + 1")})
+		if r.Error != nil {
+			return r.Error
+		}
+		if r.RowsAffected != 1 {
+			return errStateConflict
+		}
+		return nil
+	})
+	if errors.Is(e, errAdultDenied) {
+		fail(c, 403, "18+需要管理员批准")
 		return
 	}
-	if r.RowsAffected != 1 {
+	if errors.Is(e, errStateConflict) {
 		fail(c, 409, "云端数据已更新，请选择要保留的版本")
+		return
+	}
+	if e != nil {
+		fail(c, 503, "个人状态保存失败")
 		return
 	}
 	ok(c, gin.H{"revision": input.Revision + 1, "state": input.State})
@@ -209,6 +234,13 @@ func (s *Service) RegisterAdmin(g *gin.RouterGroup) {
 		if q := c.Query("q"); q != "" {
 			db = db.Where("username LIKE ?", "%"+q+"%")
 		}
+		if status := c.Query("adultStatus"); status != "" {
+			if !in(status, "none", "pending", "approved", "rejected") {
+				fail(c, 400, "审批状态无效")
+				return
+			}
+			db = db.Where("adult_status = ?", status)
+		}
 		var total int64
 		if e := db.Count(&total).Error; e != nil {
 			fail(c, 503, "用户列表不可用")
@@ -221,25 +253,7 @@ func (s *Service) RegisterAdmin(g *gin.RouterGroup) {
 		}
 		ok(c, gin.H{"list": list, "total": total, "page": page, "pageSize": size})
 	})
-	g.PUT("/members/:id", func(c *gin.Context) {
-		var input struct {
-			Enabled *bool `json:"enabled"`
-		}
-		if e := decode(c, &input); e != nil || input.Enabled == nil {
-			fail(c, 400, "状态无效")
-			return
-		}
-		r := s.DB.WithContext(c.Request.Context()).Model(&Member{}).Where("id = ?", c.Param("id")).Updates(map[string]any{"enabled": *input.Enabled, "session_version": gorm.Expr("session_version + 1")})
-		if r.Error != nil {
-			fail(c, 503, "用户更新失败")
-			return
-		}
-		if r.RowsAffected == 0 {
-			fail(c, 404, "用户不存在")
-			return
-		}
-		ok(c, gin.H{})
-	})
+	g.PUT("/members/:id", s.reviewMember)
 	g.POST("/members/:id/password", func(c *gin.Context) {
 		var input struct {
 			Password string `json:"password"`

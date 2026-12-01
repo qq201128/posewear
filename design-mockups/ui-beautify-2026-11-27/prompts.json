@@ -1,0 +1,149 @@
+{
+  "style": "STRICT product UI redesign mockup for the real web app 衣序 YIXU (PoseWear frontend). Reproduce the EXISTING information architecture, only beautify spacing, typography, surfaces and hierarchy. MUST keep: single top header (NO left sidebar, NO VIP, NO community nav, NO hero marketing banner). Header contains: red Y mark + 衣序/YIXU brand, triggers 素材库/工作台/我的, context 创作空间 + current page, search with ⌘K, 18+ switch, language icon, theme icon. Brand accent ONLY #ff2442 / #e61e3a on logo and primary buttons. Background #f6f7f9, white panels, hairline #eaecef borders, soft shadow, calm creative tool aesthetic. Chinese UI labels. High-fidelity desktop/mobile screenshot. Forbidden: purple gradients, glassmorphism soup, floating promo stickers, dashboard stats strips, invented marketing hero, permanent side navigation.",
+  "screens": [
+    {
+      "id": "01-library-pose",
+      "size": "2560x1440",
+      "title": "姿势库",
+      "prompt": "Desktop screenshot of YIXU pose library. Top header as specified. Open/closed library is fine but main body shows four category groups in content flow: 姿态(姿势/深度姿势), 人物造型(人像/表情/发型), 服饰(服装/动画服装/历代服饰), 环境与物件(场景/光影/道具/家具); 姿势 selected. Title 姿势库. Toolbar: result count, 更多筛选, sort select, 速写, red button 随机一个. Dense but airy grid of line-art pose reference cards (silhouette figures), two-column-or-more responsive cards, favorite hearts. Bottom-right subtle to-top. No sidebar. Beautified spacing and clearer hierarchy than a dense prototype."
+    },
+    {
+      "id": "02-library-costume",
+      "size": "2560x1440",
+      "title": "服装库",
+      "prompt": "Same YIXU shell, collection 服装库, category 服饰/服装 selected. Grid of outfit reference photos on cards, filter chips for color/type under toolbar. Red 随机一个. No sidebar/hero. Clean catalog beautification."
+    },
+    {
+      "id": "03-library-portrait",
+      "size": "2560x1440",
+      "title": "人像库",
+      "prompt": "Same YIXU shell, 人像库, 人物造型/人像 selected. Portrait reference card grid, a couple cards selected with check marks for basket. Search has query text. No sidebar."
+    },
+    {
+      "id": "04-library-scene",
+      "size": "2560x1440",
+      "title": "场景库",
+      "prompt": "Same YIXU shell, 场景库 under 环境与物件. Atmosphere/setting reference cards. Same filter toolbar pattern. No sidebar."
+    },
+    {
+      "id": "05-favorites",
+      "size": "2560x1440",
+      "title": "收藏",
+      "prompt": "YIXU favorites view using gallery shell. Title 收藏. Fav tools visible: 导出收藏 / 导入 / 清空. Mixed favorited cards. Header personal context. No sidebar."
+    },
+    {
+      "id": "06-recent",
+      "size": "2560x1440",
+      "title": "最近",
+      "prompt": "YIXU recent view. Title 最近. Button 清空记录. Recent reference cards grid. Same top header system. No sidebar."
+    },
+    {
+      "id": "07-studio-empty",
+      "size": "2560x1440",
+      "title": "工作台空白",
+      "prompt": "YIXU studio #studio empty. Header still top global nav with 工作台 active. Studio local header: 创作工作台 / 组合参考，构思画面 + 继续选参考. LARGE full-width preview canvas with elegant empty placeholder (icon + 从参考开始，构思新画面 + 去选参考 + collapsed 试用一组参考). NO permanent right/left settings sidebar. Bottom centered composer dock (~1040px): chips 人物+ 服装+ 姿势+, prompt box, style/aspect/count, API chip, big red 生成. Beautified workspace."
+    },
+    {
+      "id": "08-studio-board",
+      "size": "2560x1440",
+      "title": "工作台参考画板",
+      "prompt": "YIXU studio filled board view. Canvas shows neat non-overlapping reference cards (person, costume, pose) using object-fit contain, labeled. Canvas toolbar: 参考画板/生成结果 switch, 导出拼图, 最近生成. Bottom composer dock filled with prompt and red 生成. No side form column."
+    },
+    {
+      "id": "09-studio-result",
+      "size": "2560x1440",
+      "title": "工作台结果",
+      "prompt": "YIXU studio result. Canvas shows generated try-on/image result, actions 下载 全部打包 重来 当原图 对比. Optional before/after handle. Bottom dock still present. Global top nav remains."
+    },
+    {
+      "id": "10-history",
+      "size": "2560x1440",
+      "title": "生成记录",
+      "prompt": "YIXU history page #histSec. Title 生成记录. Bar: count, seg 全部/试穿/生图, search, 全选, 打包下载, 导出 ZIP, 清空. Optional stats chips. Grid of generated image cards with checkboxes and meta. Top global nav, history active. No sidebar."
+    },
+    {
+      "id": "11-history-empty",
+      "size": "2560x1440",
+      "title": "生成记录空态",
+      "prompt": "Same history page empty: centered empty art, 还没有生成记录, helper, primary 打开工作台. Keep toolbar chrome."
+    },
+    {
+      "id": "12-account-guest",
+      "size": "2560x1440",
+      "title": "个人中心游客",
+      "prompt": "YIXU account page. Heading 个人中心 + 账号、创作服务与个人偏好. Four cards in responsive grid: 1) 我的账号 with 登录/注册 tabs and form, red 登录; 2) 生图 API 设置 未配置; 3) 内容与外观 with 18+ row; 4) 个人内容 links 我的收藏/最近浏览/生成记录. Compact settings beautification. Global top nav."
+    },
+    {
+      "id": "13-account-member",
+      "size": "2560x1440",
+      "title": "个人中心已登录",
+      "prompt": "Same account page logged-in: avatar Y, username, sync OK, 修改密码 details, 退出登录; API configured status; preferences; personal links. No marketing chrome."
+    },
+    {
+      "id": "14-tray",
+      "size": "2560x1440",
+      "title": "参考篮",
+      "prompt": "YIXU library page with bottom/floating reference basket expanded (max ~880px wide). Shows selected thumbnails, add buttons 人像/服装/姿势/更多, combo description collapsed, quick generate collapsed, footer hint + red 去创作. Gallery visible behind. Matches real dock behavior, beautified."
+    },
+    {
+      "id": "15-picker",
+      "size": "2560x1440",
+      "title": "素材选择器",
+      "prompt": "Modal 选择服装 over dimmed studio. Header title+search+完成+close. Category chips, selectable thumbnail grid with multi-check. Light modal card, red 完成."
+    },
+    {
+      "id": "16-lightbox",
+      "size": "2560x1440",
+      "title": "大图灯箱",
+      "prompt": "Lightbox over dimmed gallery. Large image, prev/next, tools 2× 镜像 参考线 灰度, right side panel with titles, CN/EN prompts, angles, favorite, add-to-basket (red). Realistic YIXU viewer."
+    },
+    {
+      "id": "17-api-settings",
+      "size": "2560x1440",
+      "title": "API设置",
+      "prompt": "Modal API 设置. Provider radios: OpenAI / Gemini / 豆包 Seedream / 自定义中转. Fields Base URL, API Key, 模型. Advanced protocol. Proxy toggle. Footer 清除密钥 导出 导入 测试连接 and red 保存."
+    },
+    {
+      "id": "18-command-palette",
+      "size": "2560x1440",
+      "title": "命令面板",
+      "prompt": "⌘K command palette centered over dimmed YIXU library. Search input, list sections for navigation and commands in Chinese, footer keyboard hints. Minimal Spotlight-like, brand red selection highlight."
+    },
+    {
+      "id": "19-sketch",
+      "size": "2560x1440",
+      "title": "速写练习",
+      "prompt": "Fullscreen sketch practice dialog. Top progress, 3/10, timer, duration segs 30s/60s/2m/5m, count segs, sound, close. Huge pose image center. Bottom ‹ 暂停 › and tools 镜像 参考线 灰度 ♡收藏. Red pause. Immersive but on-brand."
+    },
+    {
+      "id": "20-empty-search",
+      "size": "2560x1440",
+      "title": "搜索空态",
+      "prompt": "Pose library with empty results. Keep header+categories+filters. Center empty: 没有找到匹配的内容, tips, suggestion chips, red 清空筛选."
+    },
+    {
+      "id": "21-age-privacy",
+      "size": "2560x1440",
+      "title": "年龄与隐私弹窗",
+      "prompt": "Two YIXU dialogs on one artboard: age gate 显示成人向内容？ and privacy 隐私说明. Dimmed app behind. Red confirm on age dialog."
+    },
+    {
+      "id": "22-mobile-library",
+      "size": "1440x2560",
+      "title": "手机图库",
+      "prompt": "Mobile web UI of YIXU library. Compact top header, wrapped category groups, two-column cards, bottom basket dock + red 去创作. No desktop sidebar. Thumb-friendly beautified mobile layout."
+    },
+    {
+      "id": "23-mobile-studio",
+      "size": "1440x2560",
+      "title": "手机工作台",
+      "prompt": "Mobile YIXU studio. Tabs 创作设置 / 预览. Preview tab active with canvas. Sticky bottom generate bar red 生成. Matches real mobile studio pattern."
+    },
+    {
+      "id": "24-mobile-account",
+      "size": "1440x2560",
+      "title": "手机个人中心",
+      "prompt": "Mobile YIXU account guest/member cards stacked single column. Same content as desktop account, beautified mobile spacing."
+    }
+  ]
+}

@@ -1,3 +1,4 @@
+const {chooseStudioOption,openStudioPanel} = require('./fixtures/site');
 // v14: xAI 协议（issue #6）——假上游按 xAI 真实规格严格校验：
 // 出现 size / 数组形 image / multipart 一律 400 Argument not supported。
 const {chromium}=require('playwright');const path=require('path'),fs=require('fs'),FX=path.join(__dirname,'fixtures')+'/';
@@ -29,7 +30,7 @@ const PNG=fs.readFileSync(FX+'mk1.png').toString('base64');
   R.push(['xai images shape',Array.isArray(bd.images)&&bd.images.length==2&&bd.images.every(x=>/^data:image\//.test(x.url||'')),JSON.stringify(bd.images&&bd.images.length)]);
   R.push(['xai b64_json',bd.response_format=='b64_json',bd.response_format||'']);await c.close()}
  // 2) xAI 协议 + 9:16：aspect_ratio 直传
- hits=[];{const{c,p}=await setup('xai');await p.selectOption('#wbAR','9:16');await go(p);const bd=(hits[0]||{}).body||{};
+ hits=[];{const{c,p}=await setup('xai');await openStudioPanel(p,'studioOptions');await chooseStudioOption(p,'wbAR','9:16');await p.keyboard.press('Escape');await go(p);const bd=(hits[0]||{}).body||{};
   R.push(['xai aspect 9:16',bd.aspect_ratio=='9:16'&&!('size' in bd),JSON.stringify(bd.aspect_ratio)]);await c.close()}
  // 3) 误选 edits 协议撞 Argument not supported：不三连重试（hits==1），文案定向提示
  hits=[];mode='argerr';{const{c,p}=await setup('edits');await go(p);const s=await st(p);

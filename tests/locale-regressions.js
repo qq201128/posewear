@@ -1,4 +1,4 @@
-const {openQuick, withPersonalSettings} = require('./fixtures/site');
+const {openQuick, withPersonalSettings, openStudioPanel} = require('./fixtures/site');
 const assert = require('node:assert/strict');
 const {serveSite} = require('./fixtures/site');
 const { chromium } = require('playwright');
@@ -44,8 +44,10 @@ async function run() {
       await page.route('**/*',serve);
       await page.goto('http://posewear.test/#costume');
       const description = page.locator('.card .sub').first();
-      await description.waitFor();
-      assert.ok(await page.locator('#rand svg').isVisible(), 'Icon-only random control must retain its icon');
+      await description.waitFor({state:'attached'});
+      await page.locator('[data-mobile-more]').tap();
+      assert.ok(await page.locator('#rand svg').isVisible(), 'Random control in advanced filters retains its icon');
+      await page.locator('[data-mobile-more]').tap();
       assert.equal(await description.textContent(),sample.zh);
       assert.equal(await page.locator('#libraryMenu section').count(),4);
       assert.equal(await page.locator('#libraryMenu button[data-tab]').count(),12);
@@ -55,16 +57,17 @@ async function run() {
       assert.equal(await page.locator('#libraryLabel').textContent(),'家具库');
       await tapVisible(page,'#libraryMenu summary');
       await tapVisible(page,'#libraryMenu [data-tab=costume]');
-      await description.waitFor();
+      await description.waitFor({state:'attached'});
       await tapVisible(page,'#q');
       assert.ok((await page.locator('.top .search').boundingBox()).width >= width - 24);
       await tapVisible(page,'#qDone');
-      // Switching menus still closes the library after removing notifications.
+      // Primary personal navigation is a direct page link and closes the library.
       await page.locator('#libraryMenu summary').tap();
-      await tapVisible(page,'#personalMenu summary');
-      assert.ok(await page.locator('#personalMenu [data-tab=account]').isVisible());
+      await tapVisible(page,'#personalMenu');
+      await page.waitForFunction(()=>APP.st.tab==='account');
+      assert.ok(await page.locator('#personalNav [data-tab=account]').isVisible());
       assert.ok(await page.locator('#libraryMenu [data-tab=pose]').isHidden());
-      await tapVisible(page,'#personalMenu summary');
+      await page.evaluate(()=>APP.setTab('costume'));
       assert.equal(await page.locator('#noticeMenu').count(),0);
       assert.equal(await page.locator('footer #credits').count(),1);
       assert.ok(await page.locator('.credit-list').isHidden());
@@ -81,7 +84,7 @@ async function run() {
         })), 'Translated category labels must fit their buttons');
         await page.locator('#libraryMenu summary').tap();
         await page.reload();
-        await description.waitFor();
+        await description.waitFor({state:'attached'});
         assert.equal(await page.locator('html').getAttribute('lang'),lang);
         assert.equal(await nav.innerText(),label);
         assert.equal(await description.textContent(),sample.zh);
@@ -109,7 +112,7 @@ async function run() {
       assert.equal(await page.locator('#tgPrompt').inputValue(),'保存 / 自分のプロンプト');
       await page.locator('#trayMin').tap();
       await nav.tap();
-      await page.locator('#studioEditTab').tap();
+      await openStudioPanel(page,'studioOptions');
       await page.locator('details.adv > summary').tap();
       await page.locator('#wbExtra').fill('衣装 / 保持原文');
       await chooseLocale(page,'ja');

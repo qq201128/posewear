@@ -1,4 +1,4 @@
-const {openQuick} = require('./fixtures/site');
+const {openQuick, openStudioPanel, cardAngle} = require('./fixtures/site');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -52,7 +52,7 @@ async function check(browser,width) {
     // Select a side view via the gallery, before adding the same reference in the picker.
     await page.locator('#q').fill(id(52));
     const galleryCard=page.locator('#grid .card[data-k="'+sketchKey+'"]');
-    await galleryCard.locator('[data-a=ang][data-i="1"]').click();
+    await cardAngle(page,galleryCard,1);
     await page.locator('#trayFab').click();
     await openQuick(page); await page.locator('#tgPrompt').fill('保留我的提示词');
     const opener=page.locator('#tgAddRow [data-add=pose]');
@@ -97,17 +97,18 @@ async function check(browser,width) {
     await page.locator('#trayMin').click();
     await page.locator('.tabs [data-tab=studio]').click();
     await page.waitForFunction(()=>WB._W.poses.length===2);
+    await page.locator('#studioReferences > summary').click();
     await page.locator('#wbClearAll').click();
 
     const studioOpener=page.locator('#studio .sh [data-pick=pose]');
-    if(mobile)await page.locator('#studioEditTab').click();
-    await page.locator('#studioReferences > summary').click();
+    await openStudioPanel(page,'studioReferences');
     await page.locator('#wbPo .empty0').click();
     assert.equal(await page.locator('#pkT').innerText(),mobile?'ポーズ参考画像を選択（最大6枚）':'Choose up to 6 pose reference images');
     await variant(page,'depth').click();
     await card(page,depthKey).click();
     await page.keyboard.press('Escape');
-    assert.ok(await studioOpener.evaluate(el=>document.activeElement===el));
+    assert.ok(await page.evaluate(()=>document.activeElement.matches('#studio .sh [data-pick=pose],#wbBoardCards .board-image')),'Picker returns focus to a visible reference control');
+    await openStudioPanel(page,'studioReferences');
     const angleSelect=page.locator('#wbPo [data-ang]');
     await angleSelect.selectOption('1'); // depth "back" at 1, line-art "back" at 2.
     await studioOpener.click();
@@ -126,7 +127,6 @@ async function check(browser,width) {
     assert.deepEqual(selection.garments,[]);
     assert.equal(await page.locator('#wbPo .pick').count(),6);
     await page.locator('#studioRefsClose').click();
-    if(mobile)await page.locator('#studioPreviewTab').click();
     await page.locator('#wbBoardCards [data-pick=depth]').first().click();
     assert.equal(await variant(page,'depth').getAttribute('aria-pressed'),'true');
     await search(page,'unmatched term');
@@ -135,7 +135,6 @@ async function check(browser,width) {
     assert.equal(await page.locator('#pkG [data-k]').count(),0);
     await page.locator('#pkX').click();
 
-    if(mobile)await page.locator('#studioEditTab').click();
     if(await page.locator('#studioReferences').getAttribute('open')===null)await page.locator('#studioReferences > summary').click();
     await page.locator('#wbG .empty0').click();
     assert.ok(await page.locator('#pkPoseTypes').isHidden());

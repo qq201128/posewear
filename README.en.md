@@ -6,6 +6,20 @@
 
 # YIXU
 
+Studio results use a compact centered workspace with visible edit, regenerate and download actions. Results, original and references have separate labeled groups. Images open complete, with optional centered comparison and a visible prompt entry. Verify: `node tests/studio-result-regressions.js`.
+
+Studio prompts have a dedicated full-width row with wrapping, automatic height and expanded editing. References and generation controls sit below; drafts and generation share the same text. Check: `node tests/studio-composer-regressions.js`.
+
+Accounts support username/password sign-in and registration; unsupported Google and Apple sign-in buttons are omitted.
+
+The guest account page uses a centered compact desktop layout: sign-in/registration on the left, API, content preferences and personal links stacked on the right, with visible field labels and smaller artwork/switches. Check: `node tests/account-guest-regressions.js`.
+
+“My” now opens the personal center directly. Favorites, recent views and generation history remain visible as local navigation throughout the personal area, with localized mobile, keyboard and browser-history support. Check: `node tests/personal-navigation-regressions.js`.
+
+18+ references are hidden and unusable by default. Sign in, confirm your age, obtain administrator approval and explicitly enable access. Local flags and saved history cannot grant access. Admins can approve, reject and revoke requests. Database migration and republishing are required; see [accounts](docs/accounts.md).
+
+Pose and depth-pose libraries share the same sensitive categories, including legacy records with missing flags. Each exposes 98 public references; 190 require approval and explicit activation. Deploying this fix requires republishing catalogs and media permissions.
+
 **Visual reference library & browser creative studio for drawing, photography, and AI image generation**
 
 12 curated libraries · 5,700+ references · Bilingual Chinese & English prompts · Guest access with optional account sync.
@@ -31,7 +45,39 @@
 
 ## YIXU workspace
 
-Top navigation and a full-width library keep references in focus. The home page shows the same four category groups as the library menu, aligned with filters and images. Selected references appear in a compact bottom strip. The studio uses a full-width canvas and a bottom composer containing reference shortcuts, a prompt and generation controls. Detailed references and advanced settings open on demand. Optional samples load as uncropped thumbnails. Phones switch between editor and preview. Existing favorites, history, API settings, languages and appearance preferences remain compatible.
+Studio style, ratio and count controls share application popover styling. Ratio/count menus support arrow and boundary keys, confirmation, cancellation and outside clicks, with localized/theme-aware surfaces kept inside the viewport. Existing values still drive drafts and generation. Run `node tests/studio-choices-regressions.js`; use `--preview` for live screenshots.
+
+Libraries show twelve direct links below the header, highlighting the current route and scrolling horizontally on phones; the grouped header menu remains available. Misleading group/page tabs are removed. Portrait filters and library sorting use application dropdowns with brand accents, rounded surfaces, light/dark themes, keyboard controls, cancellation and actual state synchronization. Checks: `tests/library-navigation-regressions.js` and `tests/library-controls-regressions.js`.
+
+All pages share Library, Studio and My navigation, with a 78px header at ≥1024px and the active library named on mobile. Returning from Studio restores gallery search, filters, sorting and scroll. Workspace/account header search opens commands; dialogs retain keyboard ownership, phone previews match downloads and fullscreen closes on navigation or desktop resize. See [UI flow audit](docs/ui-flow-audit.md); run `node tests/ui-flow-regressions.js`.
+
+At widths up to 1023px, mockups `22`–`24` define the two-column library with real filters and a persistent reference bar, the studio's settings/phone preview/board views, and account cards with real counts and expandable settings. Drafts, uploads, results and shared account/API/preferences controls are retained across views and desktop resizing. Membership and notifications are explicitly unavailable and disabled. Run `node tests/mobile-ui-regressions.js` for six viewports, four languages, navigation, generation and error recovery; `--preview` captures real catalog pages.
+
+The lightbox, API settings, command palette, sketch practice, empty search and age/privacy dialogs follow mockups `16`–`21`. Real views and collapsed lightbox tools remain available; commands preserve drafts; the first sketch session defaults to two minutes per image; suggestions come from visible catalog entries. Age and privacy open separately, with the full policy expandable inside the dialog and existing account/local storage rules retained. Run `node tests/ui-16-21-regressions.js` for nine viewports, four languages and themes (`--preview` captures real catalogs), and `node tests/ui-16-21-state-regressions.js` for timers, errors, cancellation and state restoration.
+
+The reference basket and picker follow mockups `14-tray.png` and `15-picker.png`: a full-width bottom basket with thumbnails, add actions and collapsible tools; a centered six-column picker with outfit filters, removable selections and top/bottom Done buttons. Real catalogs, original categories, library switching and studio limits are preserved, with four languages, themes and mobile layouts. Run `node tests/reference-overlays-regressions.js`; add `--preview` for real local screenshots.
+
+The empty studio at `#studio` follows `07-studio-empty.png`: a pale canvas, original illustration, paired reference actions and a single desktop composer. The style menu exposes full settings; adding references returns to the board with shared controls and drafts. Run `node tests/studio-empty-regressions.js` for eight widths, four languages and state transitions; add `--preview` for local screenshots.
+
+The studio board uses compact cards showing real names/categories, centered for small selections and arranged in four columns for larger sets (two on phones). A visible Add references button and an adjacent tile provide direct person/outfit/pose/other pickers; the composer also shows a labeled reference control and count. Adding preserves prompts, views, drafts, PNG export and generation. Short screens scroll to the multiline editor. Run `node tests/studio-board-regressions.js` for eight widths, four locales, repeated additions and focus checks; add `--preview` for local screenshots.
+
+Studio results follow `09-studio-result.png`: a top action bar, centered image comparison and a bottom strip of original, generated and reference images with a return-to-editor button. Single results retain the strip. Four languages, themes and mobile layouts are supported. Run `node tests/studio-result-regressions.js` for eight viewport sizes and interactions; `--preview` checks the local preview with test images.
+
+Recently viewed at `#recent` follows `06-recent.png`: header, clear action, four landscape columns and reference/time/menu footers. Actual browsing order, search, details, favorites, basket actions, removal and undo are preserved. Supports four languages, dark mode and two mobile columns. Run `node tests/recent-regressions.js` for eight widths and storage synchronization; `--preview` captures actual local browsing.
+
+Favorites uses a centered layout capped at 1280px, compact actions and four columns (three on tablets, two on phones). Filters reflect actual people, clothing, poses and settings/objects, hiding unused categories. Empty favorites offers browse/import actions, with export/clear disabled. Search, details, copy, basket selection, backup, undo, account isolation and adult permissions remain intact. Run `node tests/favorites-regressions.js` for eight widths/four locales; add `--preview` for real screenshots.
+
+The scene library at `#scene` follows `04-library-scene.png` with a compact header, category chips, recommended ordering and five landscape columns. Cards show actual image counts; “Other” keeps catalog, series and camera filters. Details, favorites, copying and basket actions remain available, with four languages, themes and two mobile columns. Run `node tests/scene-library-regressions.js` for eight widths and interactions; add `--preview` for real local screenshots.
+
+The portrait library at `#portrait` follows `03-library-portrait.png` with six portrait columns, dropdown filters, grid/list views and a floating selection bar. Checked portraits enter the basket only after confirmation. Filters use real catalog metadata and prompts, with unspecified fields shown explicitly. Run `node tests/portrait-library-regressions.js` for eight widths, four languages and interactions; add `--preview` for real local screenshots.
+
+The desktop pose library follows `01-library-pose.png` with six image columns and header settings; body category navigation has been removed. More filters exposes bulk selection. Images and counts use the real catalog. Run `node tests/pose-library-regressions.js` for eight viewport checks; add `--preview` to capture the running local preview.
+
+Pose and depth-pose cards both keep real names and descriptions visible; phones retain names and categories. Long names are truncated to avoid overlapping adjacent cards.
+
+The costume library at `#costume` follows `02-library-costume.png`: five square image columns, category chips, color and garment filters, and footer stars for favorites. Images and names use the real catalog; random selection, copying, references, try-on and advanced filters remain available. Run `node tests/costume-library-regressions.js` for eight widths, four languages and interactions; add `--preview` for local screenshots.
+
+Top navigation and a full-width library keep references in focus. All twelve libraries have direct links and a grouped header menu, with body headings, filters and images aligned. Selected references appear in a compact bottom strip. The studio uses a full-width canvas and a bottom composer containing reference shortcuts, a prompt and generation controls. Detailed references and advanced settings open on demand. Optional samples load as uncropped thumbnails. Phones switch between editor and preview. Public UI visuals are polished to the design mockups (restrained brand red, card radii, overlay hierarchy) while favorites, history, API settings, languages and appearance preferences remain compatible.
 
 Main flow: pick references in the library, collect them in the basket, then choose Create to edit and generate. More references preserves uploads, handwritten prompts and settings while restoring browsing position. Quick generation is optional and collapsed in the basket.
 
@@ -40,6 +86,8 @@ Main flow: pick references in the library, collect them in the basket, then choo
 ![YIXU workspace](docs/yixu-workspace.png)
 
 ---
+
+Generation history at `#history` follows `10-history.png` with five landscape columns, real local statistics and batch actions. Filtering, downloads, copying, details, regeneration and undo remain available, with the existing 200-record limit, four languages, themes and two mobile columns. Empty history follows `11-history-empty.png` with the original artwork, centered copy and an Open studio action; list controls are hidden, while storage failures show an error and retry. Run `node tests/history-regressions.js` for eight widths and interactions; `--preview` captures isolated test records for design comparison.
 
 ## Highlights
 
@@ -152,7 +200,7 @@ npm start
 Open `http://127.0.0.1:8787/`. Browsing, favorites, and copying require no account or API key; catalogs load from the public site on first open and images load on demand.
 
 - **Optional accounts**: register and sign in with username and password; no email required. Guest features remain available.
-- **Account settings**: manage API services, 18+, languages and appearance under My account. Favorites, reference selections and preferences sync; API keys are encrypted in the account.
+- **Account settings**: the guest page follows mockup 12; the signed-in page follows mockup 13 with a sidebar, real account details and sync status, API status, shared theme/language preferences and personal links. Password changes, sign-out, imports and sync-error retries remain available. Configured API status does not claim verified connectivity. Signed-in favorites, references and preferences sync; API keys are encrypted. Google/Apple sign-in remains explicitly disabled until supported.
 - **Local images**: browsing history, generated images and uploads stay on the current device, separated by account. Clearing browser data does not delete cloud account data.
 
 Configure MySQL, Redis and environment secrets before running migrations and initializing the administrator. See [self-hosting](docs/self-hosting.md) and [account APIs](docs/accounts.md).

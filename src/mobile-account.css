@@ -1,0 +1,109 @@
+#mobileAccountContent { display: none; }
+@media(max-width:1023px) {
+  body.accountview:is(.account-guest,.account-member) #accountSec { display: block; max-width: 100%; margin: 0; padding: 18px clamp(12px,2.6vw,24px) 30px; }
+  body.accountview:is(.account-guest,.account-member) .account-heading, body.accountview .account-member-nav { display: none; }
+  body.accountview:is(.account-guest,.account-member) .account-grid { display: block; }
+  body.accountview:is(.account-guest,.account-member) .account-grid > section { display: none; }
+  body.accountview:is(.account-guest,.account-member) .account-grid > section:first-child { display: block; padding: 20px 16px 16px; border: 0; border-radius: 18px; box-shadow: none; }
+  body.accountview .account-grid > section:first-child > h2 { display: none; }
+  body.accountview #top .search { display: block !important; }
+  body.accountview #accountGuest:not(.form-open) .account-mobile-summary { display: flex !important; }
+  body.accountview #accountGuest:not(.form-open) #accountMobileLogin { display: block !important; }
+  body.accountview .account-grid .account-mobile-summary { display: flex; align-items: center; min-height: 72px; margin: 0 0 18px; gap: 16px; }
+  body.accountview .account-mobile-avatar { flex: none; width: 58px; height: 58px; }
+  .account-mobile-avatar svg { width: 29px; height: 29px; fill: currentColor; stroke: none; }
+  body.accountview .account-mobile-summary strong { display: block; font-size: 21px; line-height: 30px; }
+  body.accountview .account-mobile-arrow { margin-left: auto; color: var(--mu); font-size: 28px; }
+  body.accountview .account-mobile-summary p { margin-top: 3px; font-size: 14px; line-height: 23px; }
+  body.accountview .account-mobile-login { display: block; min-height: 47px; width: 100%; margin: 0; border-radius: 13px; font-size: 18px; box-shadow: none; }
+  body.accountview #accountGuest:not(.form-open) :is(.account-tabs,#accountAuthForm,.account-auth-note) { display: none; }
+  body.accountview #accountGuest.form-open :is(.account-mobile-summary,.account-mobile-login) { display: none; }
+  body.accountview #accountGuest.form-open .account-tabs { display: flex; }
+  body.accountview #accountGuest.form-open #accountAuthForm { display: block; }
+  body.accountview #accountGuest.form-open .account-input { font-size: 14px; }
+  body.accountview #accountGuest.form-open .account-input input { min-height: 46px; font-size: 16px; }
+  body.accountview #accountMobileExtras { display: block; margin: 16px 0 0; }
+  body.accountview.account-member #accountMobileExtras { display: block !important; }
+  body.accountview #accountMobileExtras .account-card { display: none; }
+  body.accountview #accountMobileSignOut { min-height: 48px; margin: 0; border-radius: 16px; background: transparent; color: var(--mu); font-size: 17px; }
+  body.accountview #mobileAccountContent { display: grid; gap: 14px; margin-top: 14px; }
+  #mobileAccountContent > section { min-width: 0; padding: 17px 15px; border-radius: 18px; background: var(--bg2); }
+  #mobileAccountContent section > header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+  #mobileAccountContent h2 { margin: 0; font-size: 21px; font-weight: 650; line-height: 30px; }
+  #mobileAccountContent header > :is(button,span) { min-width: 0; padding: 0; background: none; color: var(--mu); font-size: 12px; text-align: right; white-space: normal; overflow-wrap: anywhere; }
+  .mobile-membership-banner { display: flex; align-items: center; gap: 12px; padding: 14px 12px; border-radius: 15px; background: var(--acs); }
+  .mobile-membership-banner > i { display: grid; place-items: center; flex: none; width: 42px; height: 42px; border-radius: 50%; background: color-mix(in srgb,var(--ac) 4%,transparent); color: var(--ac); }
+  .mobile-membership-banner svg { width: 26px; height: 26px; fill: currentColor; stroke: none; }
+  .mobile-membership-banner > div { flex: 1; min-width: 0; }
+  .mobile-membership-banner b { display: block; font-size: 14px; line-height: 23px; font-weight: 500; }
+  .mobile-membership-banner p { margin: 3px 0 0; color: var(--mu); font-size: 11px; line-height: 18px; }
+  .mobile-membership-banner button { flex: none; min-height: 35px; padding: 8px 12px; border-radius: 24px; background: var(--ac); color: #fff; font-size: 12px; opacity: .6; }
+  .mobile-creation-metrics { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); }
+  .mobile-creation-metrics button { position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 88px; padding: 0 2px; gap: 6px; border-radius: 0; background: none; color: var(--tx); }
+  .mobile-creation-metrics button + button::before { content:''; position: absolute; left: 0; top: 4px; bottom: 10px; width: 1px; background: var(--line); }
+  .mobile-creation-metrics svg { width: 25px; height: 25px; margin-bottom: 3px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .mobile-creation-metrics b { font-size: 19px; line-height: 22px; }
+  .mobile-creation-metrics span { color: var(--mu); font-size: 12px; line-height: 20px; white-space: normal; }
+  #mobileAccountContent .mobile-account-menu { padding: 4px 16px; }
+  .mobile-account-menu > :is(button,a), #mobileAccountSettings > summary { display: flex; align-items: center; width: 100%; min-height: 53px; padding: 12px 0; gap: 17px; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: none; color: var(--tx); text-decoration: none; font-size: 17px; cursor: pointer; list-style: none; text-align: left; }
+  .mobile-account-menu > :last-child { border-bottom: 0; }
+  .mobile-account-menu svg { flex: none; width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .mobile-account-menu span { flex: 1; min-width: 0; white-space: normal; }
+  .mobile-account-menu i { flex: none; color: var(--mu); font-size: 24px; font-style: normal; }
+  .mobile-account-menu small { flex: none; font-size: 11px; color: var(--mu); }
+  #mobileAccountSettings > summary::-webkit-details-marker { display: none; }
+  #mobileAccountSettings[open] > summary i { transform: rotate(90deg); }
+  #mobileAccountSettingsBody { padding: 14px 0; }
+  body.accountview:is(.account-guest,.account-member) #mobileAccountSettingsBody .account-card { display: block; min-height: 0; margin-bottom: 12px; padding: 14px 10px; border: 1px solid var(--line); border-radius: 13px; }
+  body.accountview:is(.account-guest,.account-member) #mobileAccountSettingsBody .account-card h2 { margin-bottom: 12px; font-size: 17px; line-height: 25px; }
+  body.accountview #mobileAccountSettingsBody .account-api-art, body.accountview #mobileAccountSettingsBody .account-adult-icon { display: none; }
+  body.accountview #mobileAccountSettingsBody .account-api-body { display: block; min-height: 0; text-align: left; }
+  body.accountview #mobileAccountSettingsBody #accountApiOpen { width: 100%; min-height: 44px; margin: 10px 0 0; padding: 10px; font-size: 15px; }
+  body.accountview #mobileAccountSettingsBody #accountApiHint { margin: 8px 0; font-size: 13px; line-height: 22px; }
+  body.accountview #mobileAccountSettingsBody .account-row { display: none; }
+  body.accountview #mobileAccountSettingsBody .account-member-setting { display: block; min-height: 0; padding-block: 10px; }
+  body.accountview #mobileAccountSettingsBody #accountMemberLocale { width: 100%; margin-top: 10px; }
+  body.accountview #mobileAccountSettingsBody #accountMemberThemes { margin-top: 10px; }
+  body.accountview:is(.account-guest,.account-member) #accountMember { display: block; }
+  body.accountview:is(.account-guest,.account-member) .account-identity { align-items: center; gap: 14px; }
+  body.accountview:is(.account-guest,.account-member) #accountUsername { font-size: 22px; }
+  body.accountview:is(.account-guest,.account-member) .account-member-copy p { font-size: 12px; }
+  body.accountview #accountMember > .account-actions { display: none; }
+  body.accountview:is(.account-guest,.account-member) #accountPasswordPanel > summary { margin-top: 16px; min-height: 44px; }
+}
+@media(max-width:359px) {
+  .mobile-membership-banner { flex-wrap: wrap; }
+  .mobile-membership-banner > div { flex-basis: calc(100% - 54px); }
+  .mobile-membership-banner button { margin-left: auto; }
+  #mobileAccountContent header > button { max-width: 100px; }
+}
+@media(min-width:768px) and (max-width:1023px) {
+  body.accountview:is(.account-guest,.account-member) #accountSec { padding-top: 24px; }
+  body.accountview:is(.account-guest,.account-member) .account-grid > section:first-child { padding: 30px 26px 25px; border-radius: 28px; }
+  body.accountview .account-grid .account-mobile-summary { min-height: 120px; margin-bottom: 32px; gap: 28px; }
+  body.accountview .account-mobile-avatar { width: 112px; height: 112px; }
+  .account-mobile-avatar svg { width: 50px; height: 50px; }
+  body.accountview .account-mobile-summary strong { font-size: 31px; line-height: 45px; }
+  body.accountview .account-mobile-summary p { font-size: 23px; line-height: 34px; }
+  body.accountview .account-mobile-login { min-height: 76px; border-radius: 23px; font-size: 28px; }
+  body.accountview #mobileAccountContent { gap: 24px; margin-top: 24px; }
+  #mobileAccountContent > section { padding: 27px 25px; border-radius: 28px; }
+  #mobileAccountContent h2 { font-size: 31px; line-height: 44px; }
+  #mobileAccountContent section > header { margin-bottom: 22px; }
+  #mobileAccountContent header > :is(button,span) { font-size: 21px; }
+  .mobile-membership-banner { padding: 22px; gap: 30px; border-radius: 24px; }
+  .mobile-membership-banner > i { width: 80px; height: 80px; }
+  .mobile-membership-banner svg { width: 45px; height: 45px; }
+  .mobile-membership-banner b { font-size: 24px; line-height: 36px; }
+  .mobile-membership-banner p { font-size: 20px; line-height: 30px; }
+  .mobile-membership-banner button { min-height: 60px; padding-inline: 28px; font-size: 23px; }
+  .mobile-creation-metrics button { min-height: 135px; gap: 12px; }
+  .mobile-creation-metrics svg { width: 35px; height: 35px; }
+  .mobile-creation-metrics b { font-size: 27px; line-height: 32px; }
+  .mobile-creation-metrics span { font-size: 21px; line-height: 30px; }
+  #mobileAccountContent .mobile-account-menu { padding-inline: 32px; }
+  .mobile-account-menu > :is(button,a), #mobileAccountSettings > summary { min-height: 80px; gap: 30px; font-size: 28px; }
+  .mobile-account-menu svg { width: 32px; height: 32px; }
+  .mobile-account-menu small { font-size: 18px; }
+  body.accountview #accountMobileSignOut { min-height: 78px; font-size: 27px; }
+}

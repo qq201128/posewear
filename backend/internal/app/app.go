@@ -215,6 +215,7 @@ func (r *Runtime) Router() (*gin.Engine, error) {
 		c.JSON(200, gin.H{"code": 0, "data": gin.H{"needInit": false}, "msg": "数据库已初始化"})
 	})
 	r.Accounts.Register(engine)
+	engine.GET("/api/app/catalog/:name", r.adultCatalog)
 	private := engine.Group("/api/admin", middleware.JWTAuth(), middleware.CasbinHandler())
 	r.Accounts.RegisterAdmin(private)
 	r.Catalog.RegisterAdmin(private)

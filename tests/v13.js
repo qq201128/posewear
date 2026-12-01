@@ -1,4 +1,13 @@
 const {chromium}=require('playwright');const path=require('path'),FX=path.join(__dirname,'fixtures')+'/',SS=path.join(__dirname,'screenshots')+'/';require('fs').mkdirSync(SS,{recursive:true});const fs=require('fs');
+const {openStudioPanel,chooseStudioOption}=require('./fixtures/site');
+async function editStudio(page) {
+  if (await page.locator('#wbResultAdd').isVisible()) await page.locator('#wbResultAdd').click();
+  if (await page.locator('#studioEditTab').isVisible()) await page.locator('#studioEditTab').click();
+}
+async function studioOptions(page) {
+  await editStudio(page);
+  await openStudioPanel(page,'studioOptions');
+}
 (async()=>{const U=process.env.U||'http://localhost:8787';const b=await chromium.launch({executablePath:process.env.CHROME_PATH});const R=[],errs=[];const S=SS+'v13-';
 const P=[fs.readFileSync(FX+'mk1.png').toString('base64'),fs.readFileSync(FX+'mk2.png').toString('base64')];let mode='ok',cnt=0,hits=[],bodies=[];
 async function setup(prov,vp,dark){const c=await b.newContext({viewport:vp||{width:1366,height:900},colorScheme:dark?'dark':'light'});const p=await c.newPage();p.on('pageerror',e=>errs.push(prov+': '+e.message));
@@ -18,7 +27,7 @@ async function setup(prov,vp,dark){const c=await b.newContext({viewport:vp||{wid
  await p.setInputFiles('#wbFile',FX+'person.png');
  await p.evaluate(async()=>{await APP.load('costume');const k=Object.keys(APP.ITEMS).find(k=>APP.ITEMS[k].type=='costume');await WB.pick(APP.ITEMS[k])});
  await p.waitForFunction(()=>!document.querySelector('#wbGo').disabled,null,{timeout:15000});return {c,p}}
-const go=async(p)=>{if(p.viewportSize().width<1024)await p.locator('#studioEditTab').click();await p.locator('#wbGo').click();await p.waitForFunction(()=>!document.querySelector('#wbBusy')||document.querySelector('#wbBusy').hidden,null,{timeout:20000}).catch(()=>{});await p.waitForTimeout(300)};
+const go=async(p)=>{await editStudio(p);await p.locator('#wbGo').click();await p.waitForFunction(()=>!document.querySelector('#wbBusy')||document.querySelector('#wbBusy').hidden,null,{timeout:20000}).catch(()=>{});await p.waitForTimeout(300)};
 const st=p=>p.evaluate(()=>({res:WB&&document.querySelector('#wbAfter').src.slice(0,5),err:document.querySelector('#wbErr').hidden?'':document.querySelector('#wbErr').innerText.replace(/\s+/g,' '),hist:document.querySelectorAll('#wbHist [data-t]').length,toast:(document.querySelector('#toast')||{}).innerText||''}));
 for(const prov of ['openai','gemini','seedream','custom']){hits=[];mode='ok';const {c,p}=await setup(prov);await go(p);let s=await st(p);R.push([prov+' success',s.res=='blob:'&&!s.err&&s.hist>=1,JSON.stringify(s)+' '+hits[0]]);
  if(prov=='gemini'||prov=='seedream'){for(const m of prov=='gemini'?['safe-gem','safe-gem2']:['safe-sd']){hits=[];mode=m;await go(p);const t=await p.$eval('#wbErr',e=>e.innerText);R.push([m,/安全审核/.test(t)&&hits.length==1&&!/检查 API 设置/.test(t),t.slice(0,80)+' hits '+hits.length])}mode='ok'}
@@ -26,7 +35,7 @@ for(const prov of ['openai','gemini','seedream','custom']){hits=[];mode='ok';con
  if(prov=='openai'){await p.screenshot({path:S+'d-result.png'});
   {await p.evaluate(()=>{document.querySelector('details.adv').open=true;const x=document.querySelector('#wbExtra');x.value='性感紧身露背比基尼，sexy tight backless bikini, emphasizing her curves';x.dispatchEvent(new Event('input',{bubbles:true}))});
    const on0=await p.$eval('#wbNeutral',e=>e.checked);mode='ok';bodies=[];await go(p);const bOn=bodies.join(' ');
-   await p.locator('details.adv > summary').click();await p.$eval('#wbNeutral',e=>e.scrollIntoView({block:'center'}));await p.screenshot({path:SS+'v15-toggle.png'});
+   await studioOptions(p);if(await p.locator('details.adv').getAttribute('open')===null)await p.locator('details.adv > summary').click();await p.$eval('#wbNeutral',e=>e.scrollIntoView({block:'center'}));await p.screenshot({path:SS+'v15-toggle.png'});
    await p.click('#wbNeutral');bodies=[];await go(p);const bOff=bodies.join(' ');
    R.push(['neutral default on',on0,'']);R.push(['ON rewrites',/Professional e-commerce/.test(bOn)&&!/sexy|性感|比基尼|curves/i.test(bOn)&&/开背设计|open-back/.test(bOn),bOn.match(/Additional[^"\\]*/)?.[0]||bOn.slice(0,120)]);
    R.push(['OFF exact',!/Professional e-commerce/.test(bOff)&&/sexy tight backless bikini/.test(bOff),'']);
@@ -44,13 +53,13 @@ for(const prov of ['openai','gemini','seedream','custom']){hits=[];mode='ok';con
   mode='hang';await go(p);s=await st(p);R.push(['timeout',/3 分钟/.test(s.err),s.err.slice(0,60)]);
   mode='hang';await p.click('#wbGo');await p.waitForTimeout(600);await p.click('#wbStop');await p.waitForTimeout(500);s=await st(p);R.push(['cancel',/已取消/.test(s.toast)&&await p.$eval('#wbBusy',e=>e.hidden),s.toast]);
   mode='500';await go(p);mode='ok';await p.click('#wbRetry');await p.waitForFunction(()=>document.querySelector('#wbBusy').hidden,null,{timeout:15000});s=await st(p);R.push(['retry ok',!s.err,JSON.stringify(s)]);
-  mode='slow';await p.selectOption('#wbN','3').catch(e=>R.push(['wbN',false,e.message]));await p.click('#wbGo');await p.waitForTimeout(700);await p.screenshot({path:S+'d-progress.png'});await p.waitForFunction(()=>document.querySelector('#wbBusy').hidden,null,{timeout:20000});await p.waitForTimeout(300);s=await st(p);
+  mode='slow';await studioOptions(p);await chooseStudioOption(p,'wbN','3').catch(e=>R.push(['wbN',false,e.message]));await p.click('#wbGo');await p.waitForTimeout(700);await p.screenshot({path:S+'d-progress.png'});await p.waitForFunction(()=>document.querySelector('#wbBusy').hidden,null,{timeout:20000});await p.waitForTimeout(300);s=await st(p);
   const nr=await p.evaluate(()=>document.querySelectorAll('#wbRes > *').length);R.push(['multi 3',nr>=3,'res thumbs '+nr+' hist '+s.hist]);
   const [d]=await Promise.all([p.waitForEvent('download',{timeout:8000}),p.click('#wbZip')]).catch(e=>[null]);R.push(['zip',!!d,d&&d.suggestedFilename()]);
-  const h0=s.hist;await p.locator('#studioRecent > summary').click();await p.hover('#wbHist [data-t]');await p.click('#wbHist [data-del]');await p.waitForTimeout(300);let h1=(await st(p)).hist;await p.click('#toast button');await p.waitForTimeout(400);let h2=(await st(p)).hist;R.push(['hist del+undo',h1==h0-1&&h2==h0,`${h0}->${h1}->${h2}`]);
-  await p.locator('#studioRecent > summary').click();await p.click('#wbHist [data-t]:nth-child(3)');await p.waitForTimeout(300);R.push(['hist reuse',/·/.test(await p.$eval('#wbMeta',e=>e.innerText)),await p.$eval('#wbMeta',e=>e.innerText)]);
-  await p.$eval('#wbHist',e=>e.scrollIntoView({block:'center'}));await p.screenshot({path:S+'d-history.png'});
-  await p.locator('#studioRecent > summary').click();await p.click('#wbHClr');await p.waitForTimeout(300);h1=(await st(p)).hist;await p.click('#toast button');await p.waitForTimeout(400);h2=(await st(p)).hist;R.push(['hist clear+undo',h1==0&&h2==h0,`${h0}->${h1}->${h2}`]);
+  const h0=s.hist;await editStudio(p);await openStudioPanel(p,'studioRecent');await p.hover('#wbHist [data-t]');await p.click('#wbHist [data-del]');await p.waitForTimeout(300);let h1=(await st(p)).hist;await p.click('#toast button');await p.waitForTimeout(400);let h2=(await st(p)).hist;R.push(['hist del+undo',h1==h0-1&&h2==h0,`${h0}->${h1}->${h2}`]);
+  await openStudioPanel(p,'studioRecent');await p.click('#wbHist [data-t]:nth-child(3)');await p.waitForTimeout(300);R.push(['hist reuse',/·/.test(await p.$eval('#wbMeta',e=>e.innerText)),await p.$eval('#wbMeta',e=>e.innerText)]);
+  await editStudio(p);await openStudioPanel(p,'studioRecent');await p.screenshot({path:S+'d-history.png'});
+  await openStudioPanel(p,'studioRecent');await p.click('#wbHClr');await p.waitForTimeout(300);h1=(await st(p)).hist;await p.click('#toast button');await p.waitForTimeout(400);h2=(await st(p)).hist;R.push(['hist clear+undo',h1==0&&h2==h0,`${h0}->${h1}->${h2}`]);
   await p.evaluate(()=>{document.querySelector('#cfg').hidden=false});await p.waitForTimeout(300);await p.screenshot({path:S+'d-settings.png'});}
  await c.close()}
 // mobile dark studio + settings

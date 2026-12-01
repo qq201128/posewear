@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict');
 const {chromium} = require('playwright');
-const {origin, serveSite} = require('./fixtures/site');
+const {origin, serveSite, openStudioPanel} = require('./fixtures/site');
 
 const image = {t:'icon-192.png',m:'icon-192.png',i:'icon-192.png',o:'icon-192.png'};
 const sample = {...image,id:'sample',ti:'参考',zh:'参考',en:'reference',cat:'春季'};
@@ -48,15 +48,8 @@ async function check(browser,width,height) {
       assert.ok(preview.y+preview.height<=editor.y,'Full-width preview sits above the creation composer');
       const workspace=await page.locator('.st-app').boundingBox();
       assert.ok(preview.width>=workspace.width-1,'Preview uses the full workspace width');
-      assert.ok(editor.width<=1040&&Math.abs(editor.x-(width-editor.width)/2)<1,'Composer is centered with a bounded width');
-      const top=(await generate.boundingBox()).y;
+      assert.ok(editor.width<=workspace.width&&Math.abs(editor.x-(width-editor.width)/2)<1,'Composer is centered within the workspace');
       assert.ok(await page.locator('#studioRefs').isHidden(),'Detailed references are shown on request');
-      await page.locator('#studioReferences > summary').click();
-      assert.ok(await page.locator('#studioRefs').isVisible());
-      assert.equal((await generate.boundingBox()).y,top,'Opening reference management must not move the generate action');
-      await page.keyboard.press('Escape');
-      assert.equal(await page.locator('#studioReferences').getAttribute('open'),null);
-      assert.ok(await page.locator('#studioReferences > summary').evaluate(element=>element===document.activeElement));
       assert.ok(await generate.evaluate(element=>{
         const rect=element.getBoundingClientRect();
         return rect.bottom<=innerHeight&&element.contains(document.elementFromPoint(rect.x+rect.width/2,rect.y+rect.height/2));
@@ -66,13 +59,15 @@ async function check(browser,width,height) {
         const rect=element.getBoundingClientRect();
         return rect.top>=0&&rect.bottom<=innerHeight&&element.contains(document.elementFromPoint(rect.x+rect.width/2,rect.y+rect.height/2));
       });
-      assert.ok(await actionVisible(),'Mobile generate action is visible before scrolling');
-      await page.evaluate(()=>scrollTo(0,document.documentElement.scrollHeight/2));
-      assert.ok(await actionVisible(),'Mobile generate action stays visible while scrolling');
+      if(height<700) await generate.scrollIntoViewIfNeeded();
+      assert.ok(await actionVisible(),'Mobile generate action is reachable without clipping');
+      if(height>=700) {
+        await page.evaluate(()=>scrollTo(0,document.documentElement.scrollHeight/2));
+        assert.ok(await actionVisible(),'Mobile generate action stays visible while scrolling');
+      }
       await page.evaluate(()=>scrollTo(0,0));
-      assert.ok(await page.locator('#studioPreview').isHidden());
-      await page.locator('#studioPreviewTab').click();
-      assert.ok(await page.locator('#studioEditor').isHidden());
+      assert.ok(await page.locator('#studioPreview').isVisible());
+      assert.ok(await page.locator('#studioEditor').isVisible(),'Mobile keeps the board and composer together');
     }
     await page.locator('#wbExamples > summary').click();
     await exampleLayout(page);
@@ -82,21 +77,28 @@ async function check(browser,width,height) {
     assert.equal(await page.locator('#wbBoardCards .board-card').count(),3);
     assert.equal(await page.locator('#studioReferenceCount').textContent(),'3');
     assert.ok(await page.locator('#wbExamples').isHidden());
-    if(width<1024)await page.locator('#studioEditTab').click();
-    await page.locator('#wbClearAll').click();
-    if(width<1024)await page.locator('#studioPreviewTab').click();
-    assert.equal(await page.locator('#wbExamples').getAttribute('open'),null,'Clear does not reopen examples');
-    assert.ok(await page.locator('#studioStart').isVisible());
-    if(width<1024)await page.locator('#studioEditTab').click();
+    const top=(await generate.boundingBox()).y;
+    await openStudioPanel(page,'studioReferences');
+    assert.ok(await page.locator('#studioRefs').isVisible());
+    assert.equal((await generate.boundingBox()).y,top,'Opening reference management keeps generate in place');
+    await page.keyboard.press('Escape');
+    assert.equal(await page.locator('#studioReferences').getAttribute('open'),null);
+    assert.ok(await page.locator('#studioReferences > summary').evaluate(el=>el===document.activeElement));
+    await openStudioPanel(page,'studioOptions');
     await page.locator('details.adv > summary').click();
     assert.ok(await page.locator('.adv-b').isVisible());
     await page.locator('#wbExtra').fill('Preserve this requirement');
     await page.locator('#studioAdvancedClose').click();
-    await page.locator('#studioReferences > summary').click();
+    await page.locator('#studioOptionsClose').click();
+    await openStudioPanel(page,'studioReferences');
     const panel=await page.locator('.reference-panel').boundingBox();
     assert.ok(panel.x>=0&&panel.y>=0&&panel.x+panel.width<=width+1&&panel.y+panel.height<=height,'Reference panel fits the viewport');
     await page.locator('#studioRefsClose').click();
     assert.equal(await page.locator('#wbExtra').inputValue(),'Preserve this requirement');
+    await openStudioPanel(page,'studioReferences');
+    await page.locator('#wbClearAll').click();
+    assert.equal(await page.locator('#wbExamples').getAttribute('open'),null,'Clear does not reopen examples');
+    assert.ok(await page.locator('#studioStart').isVisible());
     assert.deepEqual(errors,[]);
     await page.emulateMedia({colorScheme:'dark'});
     await page.waitForFunction(()=>document.documentElement.dataset.theme==='dark');

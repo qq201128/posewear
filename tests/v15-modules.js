@@ -52,9 +52,11 @@ ok('发型分组带 5 个发色变体',await pg.evaluate(()=>{const g=APP.DATA.h
 ok('发型单品条数',await pg.evaluate(()=>APP.DATA.hair.filter(i=>!i.angles).length==76));
 // ---- CharaDB 并入动画服装 ----
 await openLibrary('anime');
-ok('动画服装总数 1760',await pg.evaluate(()=>APP.DATA.anime.length==1760),await pg.evaluate(()=>''+APP.DATA.anime.length));
+const animeSnapshot=JSON.parse(require('fs').readFileSync(path.join(__dirname,'../data/bootstrap/anime.json'),'utf8'));
+const animePublicCount=animeSnapshot.filter(item=>!item.a).length;
+ok('动画服装公开条目数 '+animePublicCount,await pg.evaluate(expected=>APP.DATA.anime.length===expected,animePublicCount),await pg.evaluate(()=>''+APP.DATA.anime.length));
 ok('charadb 条目在位且标记 ext',await pg.evaluate(()=>{const it=APP.DATA.anime.find(i=>i.id=='charadb-O001');return !!it&&it.ext==1&&/^https:\/\/charadb/.test(it.t)}));
-ok('charadb 敏感条目默认隐藏',await pg.evaluate(()=>APP.DATA.anime.filter(i=>i.ext&&i.a).length==44&&APP.st.list.every(i=>!i.a)));
+ok('未授权目录不下发敏感条目',await pg.evaluate(()=>APP.DATA.anime.every(i=>!i.a)&&APP.st.list.every(i=>!i.a)));
 // ---- 场景/光影抽查：机位筛选 ----
 await openLibrary('scene');
 await pg.evaluate(()=>{APP.st.f={ang:'俯视'};APP.apply()});
@@ -63,7 +65,7 @@ await pg.evaluate(()=>{APP.st.f={};APP.apply()});
 // ---- 收藏新模块条目（发型）→ 收藏页渲染 ----
 await openLibrary('hair');
 await pg.evaluate(()=>{const it=APP.DATA.hair[0];APP.toggleFav(it.k,1)});
-await pg.click('#personalMenu summary');await pg.click('[data-tab=fav]');
+await require('./fixtures/site').navigatePersonal(pg,'fav');
 ok('收藏页含发型条目',await W(pg,()=>document.querySelectorAll('#grid .card').length>=1));
 // ---- 试穿：表情槽位（占位 + 数据打通，不做真实生图） ----
 await pg.goto(U+'/#studio');await pg.waitForFunction(()=>window.WB&&window.APP,null,{timeout:15000});
@@ -71,17 +73,17 @@ const slot=await pg.evaluate(async()=>{await APP.load('expr');const it=APP.DATA.
 ok('WB.pick 表情进槽位',slot==1);
 ok('表情槽位渲染',await W(pg,()=>document.querySelector('#wbEx .pick')!=null));
 await pg.screenshot({path:S+'studio-expr.png'});
-await pg.locator('[data-pl=zh]').click();
+await require('./fixtures/site').openStudioPanel(pg,'studioOptions');await pg.locator('[data-pl=zh]').click();
 const pr=await pg.inputValue('#wbPrompt');
 ok('单张表情图（中）',/第 1 张/.test(pr)&&/只迁移神态/.test(pr)&&!/人物照片/.test(pr));
-await pg.locator('[data-pl=en]').click();
+await require('./fixtures/site').openStudioPanel(pg,'studioOptions');await pg.locator('[data-pl=en]').click();
 const pre=await pg.inputValue('#wbPrompt');
 ok('单张表情图（英）',/expression: image 1/i.test(pre)&&/transfer the expression only/i.test(pre)&&!/person photo/i.test(pre));
 await pg.setInputFiles('#wbFile',path.join(__dirname,'fixtures','person.png'));
 await pg.waitForFunction(()=>WB._W.persons.length===1);
 const withPerson=await pg.inputValue('#wbPrompt');
 ok('有人物照片时保留身份（英）',/expression: image 2/i.test(withPerson)&&/identity from the person photo/i.test(withPerson));
-await pg.locator('[data-pl=zh]').click();
+await require('./fixtures/site').openStudioPanel(pg,'studioOptions');await pg.locator('[data-pl=zh]').click();
 const withPersonZh=await pg.inputValue('#wbPrompt');
 ok('有人物照片时保留身份（中）',/表情：第 2 张/.test(withPersonZh)&&/五官、脸型和身份/.test(withPersonZh));
 ok('无页面错误',errs.length==0,errs.slice(0,3).join(' | '));

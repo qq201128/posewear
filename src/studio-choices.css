@@ -1,0 +1,22 @@
+/* Studio choice menus share the style popover surface and keep native values as state. */
+#studioEditor .studio-choice-trigger { display: inline-flex; align-items: center; justify-content: space-between; min-height: 30px; gap: 7px; padding: 4px 8px; border: 0; border-radius: 8px; background: var(--sf); color: var(--tx2); font: inherit; line-height: 1.3; }
+#studioEditor .studio-choice-trigger:hover, #studioEditor .studio-choice-trigger[aria-expanded=true] { background: var(--sf2); }
+body.studio #studio #studioEditor .studio-choice-trigger svg.studio-choice-chevron { width: 12px; height: 12px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; }
+body.studio-empty #studio #studioEditor .studio-choice-trigger { min-height: 44px; padding: 8px 2px; background: none; color: var(--tx); }
+body.studio-empty #studio #studioEditor .studio-choice-trigger:hover, body.studio-empty #studio #studioEditor .studio-choice-trigger[aria-expanded=true] { background: var(--sf); }
+#studio .studio-empty-style-panel, #studioChoicePanel { border: 1px solid var(--line2); border-radius: 16px; background: var(--bg2); box-shadow: var(--sh2); }
+#studio .studio-style > .chips { border-radius: 16px; }
+#studioChoicePanel { position: fixed; z-index: 60; overflow-y: auto; padding: 8px; font: 14px/1.4 var(--sans); }
+#studioChoicePanel > button { display: flex; align-items: center; justify-content: flex-start; width: 100%; min-height: 42px; gap: 12px; padding: 9px 12px; border: 0; border-radius: 9px; background: none; color: var(--tx2); font: inherit; text-align: left; }
+#studioChoicePanel > button:hover, #studioChoicePanel > button:focus-visible { background: var(--sf); color: var(--tx); outline: none; }
+#studioChoicePanel > button[aria-selected=true] { background: var(--acs); color: var(--ac); font-weight: 550; }
+.studio-choice-icon { display: grid; place-items: center; flex: none; width: 26px; height: 24px; }
+.studio-choice-shape { display: block; border: 1.4px solid currentColor; border-radius: 3px; }
+.studio-choice-shape.automatic { border-style: dashed; }
+.studio-choice-shape.count { position: relative; width: 17px; height: 17px; }
+.studio-choice-shape.count::before { content: ''; position: absolute; top: -5px; left: -5px; width: 13px; height: 13px; border: 1.4px solid currentColor; border-right: 0; border-bottom: 0; border-radius: 3px 0 0; }
+.studio-choice-check { margin-left: auto; opacity: 0; }
+[aria-selected=true] > .studio-choice-check { opacity: 1; }
+@media(max-width:479px) {
+  body.studio-empty #studio #studioEditor .studio-choice-trigger { min-height: 40px; gap: 4px; }
+}

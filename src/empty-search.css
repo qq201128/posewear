@@ -1,0 +1,23 @@
+/* 20-empty-search: only catalog no-results; personal empty/error states stay distinct. */
+.empty-search-art { display: none; }
+#empty[data-state=search] { max-width: 740px; padding: 36px 24px 64px; margin: 0 auto; border: 0; border-radius: 0; background: transparent; box-shadow: none; text-align: center; }
+body:has(#empty[data-state=search]:not([hidden])) #grid:empty { padding-block: 0; min-height: 0; }
+#empty[data-state=search] .emo, #empty[data-state=search] #emptyGo { display: none; }
+#empty[data-state=search] .empty-search-art { display: block; width: 290px; height: 210px; margin: 0 auto 30px; object-fit: contain; mix-blend-mode: multiply; }
+#empty[data-state=search] h3 { margin: 0 0 12px; color: var(--tx); font-size: 28px; line-height: 1.45; font-weight: 600; }
+#empty[data-state=search] p { max-width: none; margin: 0; color: var(--mu); font-size: 20px; line-height: 1.6; }
+#empty[data-state=search] #sugg { gap: 12px; margin: 24px 0 40px; }
+#empty[data-state=search] #sugg button { display: flex; align-items: center; gap: 7px; min-height: 40px; padding: 8px 15px; border: 0; border-radius: 999px; background: var(--bg2); color: var(--mu); font-size: 17px; }
+#empty[data-state=search] #sugg button:hover { background: var(--acs); color: var(--ac); }
+#sugg svg { flex: none; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; }
+#empty #reset svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+#empty[data-state=search] #reset { gap: 10px; min-width: 184px; min-height: 52px; padding: 12px 26px; border-radius: 999px; background: var(--ac); color: white; font-size: 18px; box-shadow: none; }
+[data-theme=dark] #empty[data-state=search] .empty-search-art { mix-blend-mode: screen; filter: invert(1) hue-rotate(180deg); opacity: .8; }
+@media(max-width:767px) {
+  #empty[data-state=search] { padding: 36px 20px 64px; }
+  #empty[data-state=search] .empty-search-art { width: 220px; height: 160px; margin-bottom: 24px; }
+  #empty[data-state=search] h3 { font-size: 23px; }
+  #empty[data-state=search] p { font-size: 16px; }
+  #empty[data-state=search] #sugg { gap: 8px; margin: 20px 0 28px; }
+  #empty[data-state=search] #sugg button { padding: 8px 12px; font-size: 15px; }
+}

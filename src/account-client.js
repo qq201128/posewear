@@ -4,6 +4,7 @@
   const listeners = new Set();
   let user = null, status = 'loading', syncStatus = 'idle', error = '', stateRevision = 0, configRevision = 0;
   let configMeta = null, epoch = 0, generation = 0, applying = false, timer, inFlight = false, conflict = null;
+  let adultEnabled = false;
   const authErrors = {
     INVALID_USERNAME_OR_PASSWORD: '用户名或密码错误', USERNAME_IS_ALREADY_TAKEN: '该用户名已被使用',
     INVALID_PASSWORD: '原密码不正确', USERNAME_TOO_SHORT: '用户名至少需要 3 位',
@@ -11,15 +12,22 @@
   };
   const pendingKey = () => 'pwAccountPending:' + user.id;
   const revisionKey = () => 'pwAccountRevision:' + user.id;
-  const getSnapshot = () => ({user, status, syncStatus, error, configMeta,
+  const canUseAdult = () => status === 'ready' && user?.adultAccess?.status === 'approved' && adultEnabled;
+  const getSnapshot = () => ({user, status, syncStatus, error, configMeta, canUseAdult: canUseAdult(),
     importAvailable: !!user && !localStorage.getItem('pwAccountImported:' + user.id)});
-  const emit = () => {for (const listener of listeners) listener(getSnapshot());};
+  const emit = () => {
+    window.APP?.setAdultAccess?.(canUseAdult());
+    for (const listener of listeners) listener(getSnapshot());
+  };
   async function request(path, body, method = body === undefined ? 'GET' : 'POST') {
-    const response = await fetch(path, {method, credentials: 'same-origin', cache: 'no-store',
-      headers: {'content-type': 'application/json'}, ...(body === undefined ? {} : {body: JSON.stringify(body)})});
+    let response;
+    try {response = await fetch(path, {method, credentials: 'same-origin', cache: 'no-store',
+      headers: {'content-type': 'application/json'}, ...(body === undefined ? {} : {body: JSON.stringify(body)})});}
+    catch (failure) {adultEnabled = false; emit(); throw failure;}
     let data;
-    try {data = await response.json();} catch {throw new Error('账号服务返回了无效数据');}
+    try {data = await response.json();} catch {adultEnabled = false; emit(); throw new Error('账号服务返回了无效数据');}
     if (!response.ok || data.code !== 0) {
+      if (response.status === 401 || response.status === 403 || response.status >= 500) {adultEnabled = false; emit();}
       const failure = new Error(authErrors[data.code] || data.msg || data.error?.message || data.message || '账号请求失败');
       failure.status = response.status;
       throw failure;
@@ -35,6 +43,7 @@
     } finally {applying = false;}
   }
   function resetIdentity(next) {
+    adultEnabled = false;
     epoch++;
     clearTimeout(timer);
     window.WB?.stop();
@@ -57,6 +66,7 @@
     const pending = localStorage.getItem(pendingKey());
     const previousRevision = Number(localStorage.getItem(revisionKey()));
     stateRevision = cloud.revision;
+    adultEnabled = user?.adultAccess?.status === 'approved' && cloud.state.preferences.adult === true;
     configRevision = metadata.revision;
     configMeta = metadata.config;
     const {hasKey, ...safeConfig} = metadata.config;
@@ -73,8 +83,9 @@
     localStorage.setItem(revisionKey(), String(stateRevision));
   }
   async function refresh() {
+    const retainedAccess = canUseAdult();
     const turn = ++epoch;
-    status = 'loading'; error = ''; emit();
+    status = retainedAccess ? 'ready' : 'loading'; error = ''; emit();
     try {
       const reply = await request('/api/app/me');
       if (turn !== epoch) return;
@@ -85,6 +96,7 @@
       if (active !== epoch) return;
       status = user ? 'ready' : 'guest';
     } catch (failure) {
+      adultEnabled = false;
       if (!user && store.owner() !== 'guest') resetIdentity(null);
       status = 'error'; error = failure.message;
     }
@@ -109,6 +121,7 @@
     try {
       const reply = await request('/api/app/me/state', {revision: stateRevision, state: sync.capture()}, 'PUT');
       if (turn !== epoch) return;
+      error = '';
       stateRevision = reply.revision;
       localStorage.setItem(revisionKey(), String(stateRevision));
       if (version === generation) {localStorage.removeItem(pendingKey()); syncStatus = 'idle';}
@@ -182,7 +195,8 @@
     const local = sync.guestState(), current = sync.capture();
     const merged = {...local, favorites: [...new Set([...current.favorites, ...local.favorites])]};
     delete merged.config;
-    if (merged.preferences.adult && !merged.preferences.ageConfirmedAt) merged.preferences.ageConfirmedAt = Date.now();
+    merged.preferences.adult = canUseAdult();
+    merged.preferences.ageConfirmedAt = sync.capture().preferences.ageConfirmedAt;
     applying = true;
     try {sync.apply(merged);} finally {applying = false;}
     generation++; localStorage.setItem(pendingKey(), '1'); await flush();
@@ -196,6 +210,38 @@
     await request('/api/app/auth/logout', {});
     resetIdentity(null); status = 'guest'; syncStatus = 'idle'; error = ''; emit();
   }
+  async function requestAdultAccess() {
+    if (!user || status !== 'ready') throw new Error('请先登录账号');
+    const reply = await request('/api/app/me/adult-access', {confirmAdult: true});
+    user = reply.user; emit(); return getSnapshot();
+  }
+  async function setAdultEnabled(enabled) {
+    if (!enabled) {adultEnabled = false; emit();}
+    if (!user || status !== 'ready') throw new Error('请先登录账号');
+    await flush();
+    if (inFlight || conflict || localStorage.getItem(pendingKey())) throw new Error('请先处理待同步数据后再修改18+设置');
+    const turn = epoch;
+    try {
+      const reply = await request('/api/app/me/adult-preference', {enabled}, 'PUT');
+      if (turn !== epoch) throw new Error('账号状态已变化，请重试');
+      user = reply.user; stateRevision = reply.revision;
+      adultEnabled = reply.state.preferences.adult === true && user.adultAccess?.status === 'approved';
+      localStorage.setItem(revisionKey(), String(stateRevision));
+      project(reply.state); emit(); return getSnapshot();
+    } catch (failure) {adultEnabled = false; emit(); throw failure;}
+  }
+  async function verifyAdultAccess() {
+    if (!canUseAdult()) throw new Error('18+需登录、管理员批准并开启');
+    const turn = epoch;
+    try {
+      const reply = await request('/api/app/me/adult-access');
+      if (turn !== epoch) throw new Error('账号状态已变化');
+      user = reply.user; adultEnabled = reply.enabled === true; emit();
+      if (!canUseAdult()) throw new Error('18+权限已关闭或撤销');
+      return true;
+    } catch (failure) {adultEnabled = false; emit(); throw failure;}
+  }
+  setInterval(() => {if (canUseAdult() && !document.hidden) verifyAdultAccess().catch(failure => {error = failure.message; emit();});}, 15000);
   addEventListener('pw:local-change', change);
   addEventListener('online', () => {if (status === 'error') refresh(); else flush();});
   addEventListener('focus', () => {
@@ -211,6 +257,7 @@
       resetIdentity(null); status = 'guest'; syncStatus = 'idle'; emit();
     }, refresh, retry: async () => {
       if (status === 'error') return refresh(); await flush(); if (error) throw new Error(error);
-    }, resolveConflict, importLocal, saveConfig, ready: null};
+    }, resolveConflict, importLocal, saveConfig, requestAdultAccess, setAdultEnabled, verifyAdultAccess,
+    invalidateAdultAccess() {adultEnabled = false; emit();}, ready: null};
   window.PoseWearAccount.ready = refresh();
 })();

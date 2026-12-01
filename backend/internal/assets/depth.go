@@ -192,7 +192,7 @@ func Depth(root, trPath string) (Item, []Download, error) {
 					}
 					g["ref"] = ref
 				}
-				if gated[line] {
+				if gated[line] || Adult(g) {
 					g["a"] = 1
 				}
 				groups[gid] = g

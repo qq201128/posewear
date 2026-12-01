@@ -1,5 +1,6 @@
 // The browser drives the same workbench used in production. Every provider request is intercepted.
 const assert = require('node:assert/strict');
+const {openStudioPanel} = require('./fixtures/site');
 const path = require('node:path');
 const fs = require('node:fs');
 const { chromium } = require('playwright');
@@ -163,11 +164,13 @@ const { chromium } = require('playwright');
     const stored=await page.evaluate(()=>WB._W.results[0].inputs.extraRefs);
     assert.deepEqual(stored,[{k:'t:T001',ai:0}]);
     rejectInput=true;
+    await page.locator('#wbResultAdd').click();
     await page.click('#wbGo');
     await page.locator('#wbErr [data-ef=prompt]').click();
     assert.equal(await page.evaluate(()=>document.activeElement.id),'wbPrompt');
     assert.equal(await page.locator('#wbErr [data-ef=cos]').count(),0);
     const mixed=await page.evaluate(async()=>{
+      await APP.load('pose');
       const prop=APP.ITEMS['t:T001'],pose=APP.DATA.pose[0];
       const result=await WB.quick({selection:{pose:[pose],extra:[{k:prop.k,ai:1}]},n:1,lang:'en'});
       return {ref:prop.angles[1].i,view:prop.angles[1].en,record:result.got[0].inputs.extraRefs};
@@ -191,7 +194,10 @@ const { chromium } = require('playwright');
     await page.waitForFunction(note=>!WB.busy()&&WB._W.results[0]?.prompt===note,note);
     assert.deepEqual(hits.at(-1),{refs:0,edited:false,prompt:note,path:'/v1/images/generations'});
     await page.evaluate(()=>WB.setSel({}));
+    await openStudioPanel(page,'studioOptions');
     await page.locator('[data-mode=gen]').click();
+    await page.locator('#studioOptionsClose').click();
+    await openStudioPanel(page,'studioReferences');
     await page.locator('#wbChar summary').click();
     await page.locator('[data-char=custom]').click();
     await page.locator('#wbCharTxt').fill('A silver-haired cellist.');

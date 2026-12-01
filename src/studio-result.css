@@ -1,0 +1,126 @@
+/* Results share the studio shell; preview actions and source images stay separate. */
+body.studio #studio[data-result=true] {
+  width: 100%; max-width: 1480px; height: calc(100dvh - var(--hdr));
+  margin: 0 auto; padding: 20px 28px 24px;
+}
+#studio[data-result=true] > :is(.studio-head,.studio-mobile-tabs),
+#studio[data-result=true] #studioEditor { display: none; }
+#studio[data-result=true] .st-app { flex: 1; min-height: 0; }
+#studio[data-result=true] #studioPreview {
+  display: flex; min-height: 0; border: 1px solid var(--line); border-radius: 14px;
+  background: var(--bg2); box-shadow: none; overflow: visible;
+}
+.canvas-title { min-width: 0; }
+#studio[data-result=true] #studioPreview .canvas-head {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 12px 24px;
+  min-height: 76px; padding: 14px 20px; border-bottom: 1px solid var(--line);
+}
+#studio[data-result=true] .canvas-title { flex: 1; }
+#studio[data-result=true] #wbCanvasTitle {
+  color: var(--tx); font-size: 18px; line-height: 25px; font-weight: 650; letter-spacing: 0;
+}
+#wbResultStatus { margin: 3px 0 0; color: var(--mu); font-size: 12px; line-height: 19px; }
+#studio[data-result=true] .canvas-head > :is(#wbCanvasSwitch,#wbExportBoard,#studioRecent,#wbCanvasRatio) { display: none; }
+#studio[data-result=true] #studioPreview #wbOutAct {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 8px;
+  margin: 0; padding: 0; border: 0; background: none;
+}
+#studio[data-result=true] #wbOutAct button {
+  gap: 7px; min-height: 36px; padding: 7px 12px; border: 1px solid var(--line2);
+  border-radius: 8px; color: var(--tx); background: var(--bg2);
+  font-size: 13px; line-height: 20px; font-weight: 500; white-space: nowrap;
+}
+#studio[data-result=true] #wbOutAct button span { color: inherit; font: inherit; }
+#studio[data-result=true] #wbOutAct button:hover { background: var(--sf); }
+#studio[data-result=true] #wbOutAct #wbDl { color: #fff; border-color: var(--ac); background: var(--ac); }
+#studio[data-result=true] #wbOutAct #wbDl:hover { background: var(--ac2); }
+#studio[data-result=true] #wbOutAct #wbResultAdd { color: var(--ac); border-color: color-mix(in srgb, var(--ac) 30%, var(--line)); }
+#wbOutAct svg, #wbResultTools svg {
+  width: 17px; height: 17px; flex: none; fill: none; stroke: currentColor;
+  stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round;
+}
+#studio[data-result=true] #wbOutAct #wbMeta { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+#wbResultTools {
+  position: relative; display: flex; align-items: center; flex: none; flex-wrap: wrap;
+  gap: 6px; min-height: 48px; padding: 7px 20px;
+}
+#wbResultViewing { flex: 1; min-width: 100px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--tx2); font-size: 12px; }
+#wbResultTools button, #wbResultTools #wbSentD > summary {
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 32px; padding: 5px 9px; border: 1px solid transparent; border-radius: 7px;
+  background: transparent; color: var(--tx2); font-size: 12px; line-height: 20px; cursor: pointer;
+}
+#wbResultTools button span { color: inherit; font: inherit; }
+#wbResultTools button:hover, #wbResultTools #wbSentD > summary:hover { background: var(--sf); }
+#wbResultTools #wbCmpT[aria-pressed=true] { border-color: color-mix(in srgb, var(--ac) 30%, var(--line)); background: var(--acs); color: var(--ac); }
+#wbResultTools #wbSentD { position: static; flex: none; width: auto; margin: 0; padding: 0; border: 0; background: none; }
+#wbResultTools #wbSentD > summary { list-style: none; }
+#wbResultTools #wbSentD > summary::-webkit-details-marker { display: none; }
+#wbResultTools #wbSentD[open] > summary { color: var(--ac); background: var(--acs); }
+#wbResultTools #wbSentD pre {
+  position: absolute; z-index: 12; top: calc(100% - 4px); right: 12px;
+  width: min(520px, calc(100% - 24px)); max-height: 40dvh; margin: 0; padding: 16px;
+  overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--tx2);
+  border: 1px solid var(--line2); border-radius: 10px; background: var(--bg2); box-shadow: var(--sh2);
+  font: 12px/1.7 var(--mono);
+}
+#studio[data-result=true] #studioPreview #wbStage {
+  display: flex; justify-content: center; align-items: center; flex: 1; min-height: 160px;
+  margin: 0; padding: 20px; overflow: hidden; background: var(--sf);
+}
+#studio[data-result=true] #studioPreview #wbCmp {
+  flex: none; width: 100%; height: 100%; max-width: 100%; max-height: 100%; min-height: 0;
+  border-radius: 6px; overflow: hidden; background: transparent;
+}
+#studio[data-result=true] #wbCmp :is(#wbBefore,#wbAfter) { max-height: none; object-fit: contain; }
+#studio[data-result=true] #wbCmp .bef { clip-path: inset(0 calc(100% - var(--x)) 0 0); }
+#studio[data-result=true] #wbHdl { width: 2px; background: #fff; }
+#studio[data-result=true] #wbHdl span { width: 36px; height: 36px; box-shadow: 0 2px 8px rgb(0 0 0 / .14); }
+#studio[data-result=true] #wbCmp:has(#wbRange:focus-visible) { outline: 2px solid var(--ac); outline-offset: 3px; }
+#studio[data-result=true] #wbCmp:has(#wbRange:focus-visible) #wbHdl span { outline: 2px solid var(--ac); outline-offset: 3px; }
+#studio[data-result=true] #wbResultStrip {
+  display: flex; align-items: stretch; flex: none; gap: 20px; min-height: 116px;
+  padding: 12px 20px 14px; overflow-x: auto; overscroll-behavior-x: contain;
+  border-top: 1px solid var(--line); border-radius: 0 0 14px 14px; background: var(--bg2);
+}
+#wbResultStrip .result-group { flex: none; min-width: 0; margin: 0; padding: 0; }
+#wbResultStrip .result-group:has(> div:empty) { display: none; }
+#wbResultStrip .result-group + .result-group { padding-left: 20px; border-left: 1px solid var(--line); }
+#wbResultStrip h3 { display: flex; align-items: center; gap: 6px; margin: 0 0 7px; color: var(--tx2); font-size: 11px; line-height: 16px; font-weight: 500; }
+#wbResultCount { color: var(--mu); font-size: 10px; font-weight: 500; }
+#wbResultStrip :is(#wbResultOriginal,#wbRes,#wbResultMaterials) { display: flex; align-items: center; gap: 8px; }
+#studio[data-result=true] #studioPreview #wbRes { margin: 0; padding: 0; overflow: visible; }
+#studio[data-result=true] #wbResultStrip button {
+  position: relative; width: 64px; height: 66px; flex: none; padding: 3px;
+  border: 1px solid var(--line2); border-radius: 8px; background: var(--sf); overflow: hidden;
+  box-shadow: none; transform: none;
+}
+#studio[data-result=true] #wbResultStrip button:hover { border-color: var(--ac); }
+#studio[data-result=true] #wbResultStrip button:is(.on,[aria-pressed=true]) { border: 2px solid var(--ac); padding: 2px; background: var(--acs); }
+#wbResultStrip button img { display: block; width: 100%; height: 100%; object-fit: contain; border-radius: 4px; }
+#wbResultStrip .result-index { position: absolute; bottom: 3px; right: 3px; min-width: 15px; padding: 0 3px; border-radius: 3px; background: rgb(25 28 35 / .65); color: #fff; font: 10px/15px var(--sans); }
+@media (min-width: 1024px) and (max-width: 1199px) {
+  #studio[data-result=true] .canvas-title { flex-basis: 100%; }
+}
+@media (max-width: 1023px) {
+  body.studio #studio[data-result=true] { height: auto; min-height: calc(100dvh - var(--hdr)); }
+  #studio[data-result=true] #studioPreview #wbStage { flex: none; height: clamp(240px, 52dvh, 560px); }
+}
+@media (max-width: 767px) {
+  #studio[data-result=true] #studioPreview .canvas-head { gap: 12px; padding: 14px; }
+  #studio[data-result=true] .canvas-title { flex-basis: 100%; }
+  #studio[data-result=true] #wbCanvasTitle { font-size: 17px; }
+  #studio[data-result=true] #studioPreview #wbOutAct { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); width: 100%; }
+  #studio[data-result=true] #wbOutAct button { min-width: 0; min-height: 40px; padding-inline: 8px; white-space: normal; }
+  #studio[data-result=true] #wbOutAct button span { min-width: 0; }
+  #wbResultTools { gap: 4px; padding: 8px 10px; }
+  #wbResultViewing { flex-basis: 100%; padding: 3px 4px; }
+  #wbResultTools button, #wbResultTools #wbSentD > summary { padding-inline: 7px; }
+  #studio[data-result=true] #studioPreview #wbStage { padding: 12px; }
+  #studio[data-result=true] #wbResultStrip { gap: 14px; padding: 12px; }
+  #wbResultStrip .result-group + .result-group { padding-left: 14px; }
+}
+@media (max-height: 720px) and (min-width: 1024px) {
+  body.studio #studio[data-result=true] { height: auto; min-height: calc(100dvh - var(--hdr)); }
+  #studio[data-result=true] #studioPreview #wbStage { flex: none; height: 360px; }
+}

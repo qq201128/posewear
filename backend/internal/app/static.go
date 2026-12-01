@@ -14,6 +14,12 @@ import (
 
 func (r *Runtime) static(c *gin.Context) {
 	path := c.Request.URL.Path
+	for _, part := range strings.Split(strings.ReplaceAll(path, "\\", "/"), "/") {
+		if strings.HasPrefix(part, ".") {
+			c.Status(404)
+			return
+		}
+	}
 	if strings.HasPrefix(path, "/api/") {
 		c.JSON(404, gin.H{"code": 404, "data": nil, "msg": "接口不存在"})
 		return
@@ -48,6 +54,9 @@ func (r *Runtime) static(c *gin.Context) {
 			rel += "index.html"
 		}
 		if isMedia(path) {
+			if !r.mediaAllowed(c) {
+				return
+			}
 			root = filepath.Join(r.Data, "media")
 		}
 		if filepath.Ext(rel) == ".html" {
@@ -76,6 +85,10 @@ func (r *Runtime) static(c *gin.Context) {
 		return
 	}
 	info, e := os.Stat(file)
+	if os.IsNotExist(e) && isMedia(path) {
+		r.remoteMedia(c)
+		return
+	}
 	if e != nil || info.IsDir() {
 		c.Status(404)
 		return
@@ -85,9 +98,16 @@ func (r *Runtime) static(c *gin.Context) {
 	} else {
 		c.Header("Cache-Control", "no-cache")
 	}
+	if strings.EqualFold(filepath.Ext(path), ".json") && r.publicCatalog(c, file) {
+		return
+	}
+	if isMedia(path) && c.Writer.Header().Get("Vary") == "Cookie" {
+		c.Header("Cache-Control", "no-store")
+	}
 	http.ServeFile(c.Writer, c.Request, file)
 }
 func isMedia(path string) bool {
+	path = strings.ToLower(path)
 	for _, prefix := range []string{"/p/", "/c/", "/a/", "/r/", "/e/", "/h/", "/y/", "/s/", "/l/", "/t/", "/f/", "/o/", "/d/"} {
 		if strings.HasPrefix(path, prefix) && filepath.Ext(path) != "" {
 			return true

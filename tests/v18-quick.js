@@ -1,4 +1,4 @@
-const {openQuick} = require('./fixtures/site');
+const {openQuick, openStudioPanel} = require('./fixtures/site');
 // v18：托盘简易生图（悬浮工作台）——选组合 → 托盘内生成 → 存入记录 → 查看/下载；错误与未配置路径
 const { chromium } = require('playwright'); const path = require('path'), FX = path.join(__dirname, 'fixtures') + '/'; const fs = require('fs');
 (async () => {
@@ -59,6 +59,7 @@ const { chromium } = require('playwright'); const path = require('path'), FX = p
     await c.close() }
   // —— 常驻工作台：空选时入口在位，开面板经选择器加素材
   { const { c, p } = await setup(true);
+    await p.evaluate(()=>APP.setTab('prop'));
     await p.waitForFunction(() => !document.querySelector('#trayFab').hidden, null, { timeout: 15000 }).catch(() => {});
     R.push(['fab visible when empty', await p.$eval('#trayFab', e => !e.hidden) && await p.$eval('#tray', e => e.hidden), '']);
     R.push(['no jianyi naming', !(await p.evaluate(() => document.body.innerText.includes('简易生图'))), '']);
@@ -78,8 +79,13 @@ const { chromium } = require('playwright'); const path = require('path'), FX = p
     R.push(['closing restores launcher focus', await p.evaluate(()=>document.activeElement.id === 'trayFab'), '']);
     for(const tab of ['fav','history','studio']) {
       await p.evaluate(tab=>APP.setTab(tab),tab);
-      await p.locator('#trayFab').click();
-      R.push(['global workspace in '+tab, await p.locator('#tray').isVisible(), '']);
+      if (tab === 'studio') {
+        await openStudioPanel(p,'studioReferences');
+        R.push(['studio reference manager', await p.locator('#studioRefs').isVisible(), '']);
+      } else {
+        await p.locator('#trayFab').click();
+        R.push(['global workspace in '+tab, await p.locator('#tray').isVisible(), '']);
+      }
       await p.keyboard.press('Escape');
     }
     await p.locator('#wbExamples > summary').click();
@@ -89,8 +95,9 @@ const { chromium } = require('playwright'); const path = require('path'), FX = p
     R.push(['reference board applies real inputs', await p.locator('#wbBoardCards .board-card').count() === 3, '']);
     await c.close() }
   { const {c,p}=await setup(true); hits=[];
+    await p.evaluate(()=>APP.setTab('prop'));
     await p.locator('#trayFab').click(); await openQuick(p); await p.locator('#tgPrompt').fill('Draw a blue linen scarf.');
-    await p.locator('#tgStudio').click(); await p.locator('details.adv summary').click();
+    await p.locator('#tgStudio').click(); await openStudioPanel(p,'studioOptions');
     await p.locator('#wbReP').click();
     R.push(['reset text-only draft updates generate state', await p.locator('#wbGo').isDisabled(), '']);
     await p.locator('#wbPrompt').fill('Draw a blue linen scarf.'); await p.locator('#wbGo').click();

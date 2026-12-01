@@ -2,7 +2,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const {chromium} = require('playwright');
-const {origin, serveSite} = require('./fixtures/site');
+const {origin, serveSite, openStudioPanel, chooseStudioOption} = require('./fixtures/site');
 
 const image = fs.readFileSync(path.join(__dirname,'fixtures/mk1.png'));
 const base = {t:'icon-192.png',m:'icon-192.png',i:'icon-192.png',o:'icon-192.png'};
@@ -36,7 +36,14 @@ async function library(page,tab) {
 }
 
 async function settings(page,width) {
-  if(width<1024)await page.locator('#studioEditTab').click();
+  await openStudioPanel(page,'studioOptions');
+}
+
+async function selectCard(page,card,width) {
+  if(width<=1023) {
+    await card.locator('.mobile-card-menu summary').click();
+    await card.locator('[data-mobile-action=sel]').click();
+  } else await card.locator('[data-a=sel]').click();
 }
 
 async function journey(browser,width) {
@@ -53,10 +60,14 @@ async function journey(browser,width) {
     page.on('pageerror',error=>{errors.push(error.message);console.error('Page error:',error.message);});
     await page.goto(origin+'/#pose');
     const pose=page.locator('#grid .card').first();
-    await pose.locator('[data-a=ang][data-i="1"]').click();
+    if(width<=1023) {
+      await pose.locator('.phk').click();
+      await page.locator('#lbSide [data-ai="1"]').click();
+      await page.keyboard.press('Escape');
+    } else await pose.locator('[data-a=ang][data-i="1"]').click();
     await pose.hover();
-    if(width<768) {
-      await pose.locator('[data-a=sel]').click();
+    if(width<=1023) {
+      await selectCard(page,pose,width);
     } else await pose.locator('[data-a=try]').click();
     assert.equal(await page.evaluate(()=>APP.st.tab),'pose','Selecting a reference must keep the library open');
     assert.ok(await page.locator('#tray').isHidden(), 'Selecting references only updates the compact strip');
@@ -65,7 +76,7 @@ async function journey(browser,width) {
     await page.locator('#q').fill('服装');
     const outfit=page.locator('#grid .card').first();
     await outfit.hover();
-    await outfit.locator('[data-a=sel]').click();
+    await selectCard(page,outfit,width);
     assert.equal(requests,0,'Picking references must not generate');
     await page.locator('#composeFab').click();
     await page.waitForFunction(()=>APP.st.tab==='studio'&&WB._W.garments.length===1);
@@ -74,18 +85,18 @@ async function journey(browser,width) {
     assert.ok(await page.locator('#studioStart').isHidden());
     await page.locator('#wbFile').setInputFiles(path.join(__dirname,'fixtures/person.png'));
     await page.waitForFunction(()=>WB._W.persons.length===1);
-    await settings(page,width);
     await page.locator('#wbPrompt').fill('Keep my exact composition and wording.');
-    await page.locator('#wbAR').selectOption('4:3');
-    await page.locator('#wbN').selectOption('2');
-    if(width<1024)await page.locator('#studioEditTab').click();
+    await settings(page,width);
+    await chooseStudioOption(page,'wbAR','4:3');
+    await chooseStudioOption(page,'wbN','2');
+    await openStudioPanel(page,'studioReferences');
     await page.locator('#studioBrowse').click();
     await page.waitForFunction(()=>APP.st.tab==='costume');
     assert.equal(await page.locator('#q').inputValue(),'服装','Returning must restore the library search');
     assert.deepEqual(await page.evaluate(()=>APP.st.sel),['c:dress0','p:pose']);
     await library(page,'prop');
     await page.locator('#grid .card').first().hover();
-    await page.locator('#grid .card [data-a=sel]').first().click();
+    await selectCard(page,page.locator('#grid .card').first(),width);
     await page.locator('#composeFab').click();
     await page.waitForFunction(()=>APP.st.tab==='studio'&&WB._W.extraRefs.length===1);
     assert.equal(await page.locator('#wbPrompt').inputValue(),'Keep my exact composition and wording.');
@@ -98,11 +109,7 @@ async function journey(browser,width) {
     assert.match(await page.locator('#wbAfter').getAttribute('src'),/^blob:/);
     const stored=await page.evaluate(()=>WB.db.hist());
     assert.equal(stored.length,2);
-    if(width<768)await page.locator('.history-nav').click();
-    else {
-      await page.locator('#personalMenu summary').click();
-      await page.locator('.tabs [data-tab=history]').click();
-    }
+    await require('./fixtures/site').navigatePersonal(page,'history');
     await page.locator('#histGrid .hist-card').first().waitFor();
     assert.equal(await page.locator('#histGrid .hist-card').count(),2);
     assert.deepEqual(errors,[]);
@@ -131,7 +138,7 @@ async function limitsAndEmpty(browser) {
     await page.locator('#trayItems [data-k="c:dress2"]').click();
     await page.locator('#tgStudio').click();
     await page.waitForFunction(()=>APP.st.tab==='studio'&&WB._W.garments.length===2);
-    assert.equal(await page.locator('#wbGo').textContent(),'配置生图服务');
+    assert.equal(await page.locator('#wbGo').textContent(),'生成');
     await page.locator('#wbGo').click();
     await page.locator('#cfg').waitFor({state:'visible'});
     console.log('PASS empty start, explicit limits and service setup action');

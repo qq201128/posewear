@@ -26,7 +26,9 @@ codex mcp add posewear -- node "$PWD/mcp/server.mjs"
 }
 ```
 
-默认使用 PoseWear 已发布的公开目录，安装后可直接启用。本地开发时，在客户端环境中设置 `POSEWEAR_CATALOG_URL=http://127.0.0.1:8787/` 即可读取 `npm start` 的预览，也可填写自托管站点。分享的图片地址使用该站声明的 canonical URL 与素材域名；自托管时应正确设置构建参数 `POSEWEAR_SITE` 和 `POSEWEAR_ASSET_HOST`。目录在进程内缓存，重启 MCP 服务即可重新读取发布版本。默认隐藏标为成人向的素材；部署者可主动设置 `POSEWEAR_ALLOW_ADULT=1` 以包含这些条目。
+默认读取已发布的公开目录，开发时可设置`POSEWEAR_CATALOG_URL=http://127.0.0.1:8787/`。自托管需正确设置`POSEWEAR_SITE`和`POSEWEAR_ASSET_HOST`。目录缓存在进程内，重启后读取新版本。MCP没有成员登录及审批会话，始终排除18+素材，`POSEWEAR_ALLOW_ADULT`不再授予权限。
+
+敏感姿势/深度姿势即使历史数据缺少`a`标记，也会按共享的系列/分类规则排除；搜索、详情和组合参考均不可获取这些条目。
 
 ## 从搜索到参考图
 

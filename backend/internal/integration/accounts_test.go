@@ -15,6 +15,7 @@ import (
 	"testing"
 
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/accounts"
+	systemReq "github.com/flipped-aurora/gin-vue-admin/server/model/system/request"
 	"github.com/gin-gonic/gin"
 	mysqlDriver "github.com/go-sql-driver/mysql"
 	"github.com/redis/go-redis/v9"
@@ -66,7 +67,21 @@ func TestRealMySQLRedisAccounts(t *testing.T) {
 		t.Fatal(e)
 	}
 	s.Register(engine)
-	admin := engine.Group("/test-admin")
+	engine.GET("/restricted", func(c *gin.Context) {
+		allowed, err := s.CanAccessAdult(c)
+		if err != nil {
+			c.JSON(503, gin.H{"msg": err.Error()})
+			return
+		}
+		if !allowed {
+			c.JSON(403, gin.H{"msg": "restricted"})
+			return
+		}
+		c.JSON(200, gin.H{"code": 0, "data": gin.H{"allowed": true}})
+	})
+	admin := engine.Group("/test-admin", func(c *gin.Context) {
+		c.Set("claims", &systemReq.CustomClaims{BaseClaims: systemReq.BaseClaims{ID: 7}})
+	})
 	s.RegisterAdmin(admin)
 	web.Start()
 	defer web.Close()
@@ -121,6 +136,19 @@ func TestRealMySQLRedisAccounts(t *testing.T) {
 	if len(other["state"].(map[string]any)["favorites"].([]any)) != 0 {
 		t.Fatal("cross-account state leakage")
 	}
+	request(client(), "POST", "/api/app/me/adult-access", map[string]any{"confirmAdult": true}, 401)
+	request(a, "GET", "/restricted", nil, 403)
+	request(a, "PUT", "/api/app/me/adult-preference", map[string]any{"enabled": true}, 403)
+	request(a, "POST", "/api/app/me/adult-access", map[string]any{"confirmAdult": true}, 200)
+	request(a, "GET", "/restricted", nil, 403)
+	request(client(), "PUT", "/test-admin/members/"+id, map[string]any{"adultAccess": "approved"}, 200)
+	request(a, "GET", "/restricted", nil, 403)
+	request(a, "PUT", "/api/app/me/adult-preference", map[string]any{"enabled": true}, 200)
+	request(a, "GET", "/restricted", nil, 200)
+	request(b, "GET", "/restricted", nil, 403)
+	request(client(), "PUT", "/test-admin/members/"+id, map[string]any{"adultAccess": "none", "reviewNote": "integration revocation"}, 200)
+	request(a, "GET", "/restricted", nil, 403)
+	request(a, "PUT", "/api/app/me/adult-preference", map[string]any{"enabled": true}, 403)
 	config := accounts.DefaultProvider()
 	secret := "provider-secret"
 	config.Key = &secret

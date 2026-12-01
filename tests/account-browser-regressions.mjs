@@ -64,10 +64,14 @@ try {
   assert.equal(siblingNavigations,0,'Reload must not switch the shared identity or reload another signed-in tab');
   await sibling.close();
   await p.locator('#adultSw').click();await p.locator('#ageY').click();
+  await p.waitForFunction(()=>PoseWearAccount.getSnapshot().user.adultAccess.status==='pending');
+  assert.equal(await p.evaluate(()=>APP.st.adult),false,'Application requires administrator approval');
+  await p.locator('#ageX').click();
+  await p.evaluate(()=>APP.load('costume'));
   await p.evaluate(()=>{APP.toggleFav('c:test');APP.toggleSel('c:test');});
   await p.waitForFunction(()=>PoseWearAccount.getSnapshot().syncStatus==='idle');
   const other=await device(390);await signIn(other.page,alice.toUpperCase(),'account-password');
-  assert.equal(await other.page.locator('#adultSw').getAttribute('aria-checked'),'true');
+  assert.equal(await other.page.locator('#adultSw').getAttribute('aria-checked'),'false');
   assert.deepEqual(await other.page.evaluate(()=>[...APP.st.fav]),['c:test']);
   assert.deepEqual(await other.page.evaluate(()=>APP.st.sel),['c:test']);
   assert.equal(await other.page.evaluate(()=>WB._cfg.key),'browser-fixture-key');

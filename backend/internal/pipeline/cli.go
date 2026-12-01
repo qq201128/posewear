@@ -70,7 +70,7 @@ func Run(ctx context.Context, args []string) error {
 		if _, e := os.Stat(filepath.Join(*root, "index.html")); e != nil {
 			return e
 		}
-		srv := &http.Server{Addr: *addr, Handler: http.FileServer(http.Dir(*root)), ReadHeaderTimeout: 10 * time.Second}
+		srv := &http.Server{Addr: *addr, Handler: StaticHandler(*root), ReadHeaderTimeout: 10 * time.Second}
 		ctx, stop := signal.NotifyContext(ctx, os.Interrupt, syscall.SIGTERM)
 		defer stop()
 		go func() {

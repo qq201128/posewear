@@ -148,7 +148,7 @@ func BuildRaw(ctx context.Context, o RawOptions) (map[string]any, error) {
 		if c, ok := Dict("build.py", "PAIR_CAT_FIXES")[id]; ok {
 			g["cat"] = c
 		}
-		if S(g, "line") == "双人互动" || S(g, "line") == "全身·性感" || S(g, "cat") == "挤胸·乳沟" || S(g, "cat") == "性感·大胆" {
+		if Adult(g) {
 			g["a"] = 1
 		}
 		list = append(list, g)

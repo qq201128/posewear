@@ -42,6 +42,7 @@
   const ITEMS = {};
   const DATA = {};
   const LOAD = {};
+  let catalogEpoch = 0;
 
   const st = {
     tab: 'pose',
@@ -57,13 +58,28 @@
     ang: LS('ang') || {},
     list: [],
     n: 0,
-    adult: LS('adult') === true,
+    adult: false,
   };
 
-  const ok = it => it && (st.adult || !it.a);
+  const adultAllowed = () => window.PoseWearAccount?.getSnapshot().canUseAdult === true;
+  const {isAdult} = window.PoseWearContentAccess;
+  const ok = it => it && (!isAdult(it) || (st.adult && adultAllowed()));
+  const assertItems = items => {
+    if (items.some(it => !ok(it))) throw Error('参考素材不可用；18+需登录、管理员批准并开启');
+  };
+  const inputRefs = inputs => ['persons','garments','poses','exprs','extraRefs'].flatMap(key => inputs?.[key] || []);
+  const recordIsAdult = record => !!record.adult || inputRefs(record.inputs).some(ref => ref.adult || ITEMS[ref.k]?.a);
+  const refAllowed = ref => (!ref.adult || adultAllowed()) && (!ref.k || ok(ITEMS[ref.k]));
+  const recordAllowed = record => (!record.adult || adultAllowed()) && inputRefs(record.inputs).every(refAllowed);
+  async function verifyRefs(refs) {
+    if (!refs.every(refAllowed)) throw Error('参考素材不可用；18+需登录、管理员批准并开启');
+    if (refs.some(ref => ref.adult || ITEMS[ref.k]?.a)) await window.PoseWearAccount.verifyAdultAccess();
+    if (!refs.every(refAllowed)) throw Error('18+权限已关闭或撤销');
+  }
 
   function load(type) {
     if (LOAD[type]) return LOAD[type];
+    const turn = catalogEpoch, includeAdult = adultAllowed() && st.adult;
     LOAD[type] = Promise.resolve(publishedCatalogs).then(files => {
       const name = CATALOG_FILES[type].split('/').pop().split('.')[0];
       const file = files ? files[name] : null;
@@ -74,10 +90,21 @@
         if (!res.ok) throw Error(res.status);
         return res.json();
       })
+      .then(async raw => {
+        if (!includeAdult) return raw;
+        const name = CATALOG_FILES[type].split('/').pop().split('.')[0];
+        const reply = await fetch('/api/app/catalog/' + name, {credentials: 'same-origin', cache: 'no-store'});
+        if (!reply.ok) {window.PoseWearAccount.invalidateAdultAccess(); throw Error('18+权限校验失败（' + reply.status + '）');}
+        const extra = await reply.json();
+        const list = [...(Array.isArray(raw) ? raw : raw.items || []).filter(it => !isAdult(it)), ...(Array.isArray(extra) ? extra : extra.items || []).filter(isAdult)];
+        return Array.isArray(raw) ? list : {...raw, items: list};
+      })
       .then(raw => {
-        const list = Array.isArray(raw) ? raw : (raw.items || []);
+        if (turn !== catalogEpoch) return load(type);
+        const list = (Array.isArray(raw) ? raw : (raw.items || [])).filter(it => !isAdult(it) || (includeAdult && adultAllowed()));
         if (type === 'depth') DATA.depthMeta = raw.pack || null;
         list.forEach((it, index) => {
+          if (isAdult(it)) it.a = 1;
           it.type = type;
           it.k = PFX[type] + it.id;
           it.ord = index;
@@ -89,7 +116,7 @@
         return list;
       })
       .catch(err => {
-        delete LOAD[type];
+        if (turn === catalogEpoch) delete LOAD[type];
         throw err;
       });
     return LOAD[type];
@@ -117,10 +144,10 @@
   }
 
   const needKeys = keys => Promise.all([...new Set(keys.map(k => KT[k[0]]).filter(Boolean))].map(load));
-  const ath = url => (url.startsWith('http') ? url : AH + url);
+  const ath = url => (url.startsWith('http') || url.startsWith('/') ? url : AH + url);
   const thumb = it => ath(it.angles ? it.angles[it.ai].t : it.t);
   const big = it => (it.angles ? it.angles[it.ai].i : (innerWidth * (devicePixelRatio || 1) > 1500 ? it.i : it.m));
-  const orig = it => (it.ext ? '' : ((AH || '/') + (it.angles ? it.angles[it.ai].o : it.o)));
+  const orig = it => it.ext ? '' : ath(it.angles ? it.angles[it.ai].o : it.o);
 
   function prompt(it, lang) {
     const angle = it.angles?.[it.ai];
@@ -189,6 +216,7 @@
   copyRefs.onchange = () => SV('copyRefs', copyRefs.checked);
 
   function copyBrief(text, items, lang, label) {
+    try {assertItems(items.filter(Boolean));} catch (error) {return toast(error.message);}
     if (!copyRefs.checked) return copy(text, label);
     const refs = items.map(it => it && PoseWearReferences.reference(it, it.ai ?? 0, publicSite, lang, AH || publicSite));
     return copy(PoseWearReferences.formatBrief(text, refs, lang), label);
@@ -226,6 +254,10 @@
   }
 
   function val(it, key) {
+    if (key === 'favoriteGroup') return PoseWearFavorites.matches(it, st.f.favoriteGroup) ? [st.f.favoriteGroup] : [];
+    if (it.type === 'portrait' && PoseWearPortrait.keys.includes(key)) return PoseWearPortrait.values(it, key);
+    if (it.type === 'costume' && (key === 'kind' || key === 'garment')) return PoseWearCostume.values(it, key);
+    if (it.type === 'scene' && key === 'sceneKind') return PoseWearScene.values(it);
     if (key === 'ang') return it.angles.map(a => a.zh);
     if (key === 'type') return [TL(it)];
     if (key === 'col') {
@@ -249,14 +281,18 @@
 
   function drawFilters() {
     const filters = $('#filters');
+    const random = $('#rand');
+    $('.tbar').append(random);
+    const moreColorsOpen = filters.dataset.filterTab === st.tab && !!filters.querySelector('.costume-more-colors[open]');
+    const mobileFacet = filters.querySelector('.mobile-facet[open]')?.dataset.mobileFacet;
     const positions = new Map();
     let focusedChip;
     if (filters.dataset.filterTab === st.tab) {
-      for (const row of filters.querySelectorAll('.frow')) {
+      for (const row of filters.querySelectorAll('.frow,.costume-categories,.mobile-categories')) {
         positions.set(row.dataset.filter, row.scrollLeft);
       }
       const active = document.activeElement;
-      if (filters.contains(active) && active.matches('.chip')) focusedChip = active.dataset;
+      if (filters.contains(active) && active.matches('.chip,.mobile-chip')) focusedChip = active.dataset;
     }
 
     const items = base();
@@ -279,18 +315,28 @@
       })
       .filter(Boolean);
 
-    filters.innerHTML = '<div class="dh"><b>筛选</b><button class="sm pri" data-done>完成</button></div>' + rowList.join('');
+    const costumeFilters = st.tab === 'costume' ? PoseWearCostume.render(st.f, filters.classList.contains('open')) : '';
+    const portraitFilters = st.tab === 'portrait' ? PoseWearPortrait.render(items, st.f, st.sort) : '';
+    const sceneFilters = st.tab === 'scene' ? PoseWearScene.render(items, st.f, st.sort) : '';
+    const mobileFilters = PoseWearMobileLibrary.narrow.matches ? PoseWearMobileLibrary.filters({items,tab:st.tab,selected:st.f,fields:FDEF[st.tab],sort:st.sort,read:val}) : '';
+    filters.innerHTML = mobileFilters + '<div class="dh"><b>筛选</b><button class="sm pri" data-done>完成</button></div>' + costumeFilters + portraitFilters + sceneFilters + rowList.join('');
+    if (mobileFacet) filters.querySelector(`[data-mobile-facet="${CSS.escape(mobileFacet)}"]`)?.setAttribute('open','');
+    if (st.tab === 'portrait') PoseWearPortrait.restoreFilters();
+    if (st.tab === 'costume') {
+      $('.costume-random').append(random);
+      $('.costume-more-colors').open = moreColorsOpen;
+    }
     filters.dataset.filterTab = st.tab;
 
-    const hasMoreRows = rowList.length > 1;
+    const hasMoreRows = rowList.length > 1 || st.tab === 'pose';
     $('#fBtn').hidden = !hasMoreRows;
     if (!hasMoreRows) drawer(false);
 
-    for (const row of filters.querySelectorAll('.frow')) {
+    for (const row of filters.querySelectorAll('.frow,.costume-categories,.mobile-categories')) {
       row.scrollLeft = positions.get(row.dataset.filter) ?? 0;
     }
     if (focusedChip) {
-      const replacement = [...filters.querySelectorAll('.chip')].find(
+      const replacement = [...filters.querySelectorAll('.chip,.mobile-chip')].find(
         chip => chip.dataset.k === focusedChip.k && chip.dataset.v === focusedChip.v
       );
       replacement?.focus({ preventScroll: true });
@@ -310,6 +356,12 @@
       return list.length === all.length
         ? `共 <b>${all.length}</b> 组 · ${imageCount(all)} 张`
         : `<b>${list.length}</b> / ${all.length} 组 · ${imageCount(list)} 张`;
+    }
+    if (st.tab === 'pose') {
+      const total = all.length.toLocaleString('en-US');
+      return list.length === all.length
+        ? `共 <b>${total}</b> 个结果`
+        : `<b>${list.length.toLocaleString('en-US')}</b> / ${total} 个结果`;
     }
     return list.length === all.length
       ? `共 <b>${all.length}</b> 项`
@@ -350,30 +402,37 @@
       tray();
     }
 
-    if (st.sort === 'id') {
+    const sort = st.tab === 'recent' ? 'def' : st.sort;
+    if (sort === 'id') {
       list = list.slice().reverse();
-    } else if (st.sort === 'shuf') {
+    } else if (sort === 'shuf') {
       const order = previousView?.order;
       list = order
         ? list.sort((a, b) => (order.get(a.k) ?? Infinity) - (order.get(b.k) ?? Infinity))
         : shuffle(list);
-    } else if (st.sort === 'rank') {
+    } else if (sort === 'rank') {
       list = list.slice().sort((a, b) => (a.rk || (a.rc && a.rc + 10) || 999) - (b.rk || (b.rc && b.rc + 10) || 999));
-    } else if (st.sort === 'fav') {
+    } else if (sort === 'fav') {
       list = list.slice().sort((a, b) => st.fav.has(b.k) - st.fav.has(a.k));
     }
 
     st.list = list;
+    if (st.tab === 'portrait') PoseWearPortrait.syncFilters(st.f, st.sort);
+    if (st.tab === 'scene') PoseWearScene.syncSort(st.sort);
+    window.PoseWearLibraryChoices?.sync();
     window.X?.filterBatch?.(list.map(cardFace));
 
     const all = base();
+    if (st.tab === 'fav') PoseWearFavorites.sync(all, st.f.favoriteGroup);
     const total = all.length;
+    $('#clrRec').disabled = !st.rec.length;
     $('#count').innerHTML = countMarkup(list, all);
     $('#grid').innerHTML = '';
     st.n = 0;
 
     const empty = !list.length;
     $('#empty').hidden = !empty;
+    $('#empty').dataset.state = empty && Object.hasOwn(PFX, st.tab) ? 'search' : 'personal';
     $('#clearAll').hidden = !(Object.values(st.f).some(Boolean) || st.q);
     if ($('#sketchBtn')) $('#sketchBtn').hidden = list.length < 2;
     document.body.classList.toggle('none0', (st.tab === 'fav' || st.tab === 'recent') && !total);
@@ -385,16 +444,17 @@
         : '没有找到匹配的内容';
       $('#emptyP').textContent = none
         ? (st.tab === 'fav'
-            ? '看到喜欢的，点卡片右上角的 ♡。收藏只存在这台设备的浏览器里，可以导出备份。'
+            ? '点击素材卡片上的爱心即可收藏；登录后可同步到账号，也可以导出备份。'
             : '打开过的大图会按时间排在这里，最多保留 100 条。')
-        : '换个关键词试试，或者看看这些热门搜索：';
+        : '试试调整搜索关键词，或更换筛选条件';
       $('#sugg').innerHTML = none
         ? ''
-        : (SUGG[st.tab] || []).map(s => `<button class="chip" data-s="${s}">${s}</button>`).join('');
+        : emptySuggestions(all).map(s => `<button class="chip" data-s="${esc(s)}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></svg><span>${esc(s)}</span></button>`).join('');
       $('#reset').hidden = none;
       $('#empty .emo').innerHTML = none ? (st.tab === 'fav' ? EMPTY_ICONS.fav : EMPTY_ICONS.rec) : EMPTY_ICONS.q;
-      $('#emptyGo').innerHTML = none
-        ? '<button class="sm" data-go="pose">逛姿势库</button>' +
+      $('#emptyGo').innerHTML = none && st.tab === 'fav'
+        ? '<button class="pri" data-go="pose">浏览素材库</button><button type="button" data-favorite-import>导入收藏</button>'
+        : none ? '<button class="sm" data-go="pose">逛姿势库</button>' +
           '<button class="sm" data-go="depth">逛深度姿势</button>' +
           '<button class="sm" data-go="costume">逛服装库</button>' +
           '<button class="sm" data-go="anime">逛动画服装</button>' +
@@ -408,6 +468,13 @@
     more(previousView?.count || 30);
   }
 
+  function emptySuggestions(items) {
+    if (!Object.hasOwn(PFX, st.tab)) return [];
+    const candidates = [...new Set([...(SUGG[st.tab] || []), ...items.flatMap(it =>
+      [it.cat, it.line, it.sec, ...(it.angles || []).map(angle => angle.zh)]).filter(Boolean)])];
+    return candidates.filter(word => items.some(it => searchHaystack(it).includes(word.toLowerCase()))).slice(0, 5);
+  }
+
   function tryLabel(it) {
     return st.sel.includes(it.k) ? '查看已选参考' : '选作参考';
   }
@@ -417,11 +484,16 @@
     else toggleSel(it.k);
   }
 
+  function refreshPortraitStatus() {
+    if (st.tab === 'portrait' && st.f.status && $('#lb').hidden) apply();
+  }
+
   function collectReferences(items) {
     st.sel = [...new Set([...st.sel, ...items.filter(ok).map(it => it.k)])];
     SV('sel', st.sel);
     items.forEach(it => refreshCard(it.k));
     tray();
+    refreshPortraitStatus();
     return true;
   }
 
@@ -431,6 +503,7 @@
     SV('sel', []);
     previous.forEach(refreshCard);
     tray();
+    refreshPortraitStatus();
   }
 
   function cardBadges(it) {
@@ -475,7 +548,12 @@
   function card(origin, delay) {
     const it = cardFace(origin);
     const isSel = st.sel.includes(it.k);
+    if (st.tab === 'fav') return PoseWearFavorites.card({item: it, label: title(it), image: thumb(it), description: subtitle(it), selected: isSel, delay});
     const isFav = st.fav.has(it.k);
+    const isCostume = st.tab === 'costume';
+    const isPortrait = st.tab === 'portrait';
+    const picked = !!window.X?.batchPicked?.(it.k);
+    const favorite = `<button data-a="fav" class="${isCostume ? 'costume-favorite ' : ''}${isFav ? 'on' : ''}" title="${isFav ? '取消收藏' : '收藏'}" aria-label="收藏" aria-pressed="${isFav}">${isCostume ? PoseWearCostume.star : EMPTY_ICONS.fav}</button>`;
     const isPose = it.type === 'pose';
     const isDepth = it.type === 'depth';
     const hasAngles = isPose || isDepth || !!it.angles;
@@ -493,47 +571,28 @@
       `<div class="ph ${isDepth ? 'depth' : isPose ? 'pose' : 'cos'}" data-a="open">` +
       `<img loading="lazy" decoding="async"${isDepth ? ` referrerpolicy="${esc(it.ref || 'no-referrer')}"` : ''} src="${esc(thumb(it))}" alt="${esc(label)}" width="${w}" height="${h}" draggable="false">` +
       `${miss}<button class="phk" data-a="open" aria-label="${esc(label)}"></button>` +
-      `${it.rk ? `<span class="badge rk">TOP ${it.rk}</span>` : ''}${topBadge}` +
-      `${st.tab === 'recent' ? '<button data-a="unrec" class="unrec" title="从记录中移除" aria-label="从记录中移除">✕</button>' : ''}` +
+      (isPortrait ? `<button type="button" class="portrait-pick" data-a="portrait-pick" aria-label="选择人像" aria-pressed="${picked}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 12 4 4 8-8"/></svg></button>` : '') +
+      `${it.rk ? `<span class="badge rk">TOP ${it.rk}</span>` : ''}${topBadge}${PoseWearMobileLibrary.count(it)}` +
       `<div class="cbtns">` +
-      `<button data-a="fav" class="${isFav ? 'on' : ''}" title="${isFav ? '取消收藏' : '收藏'}" aria-label="收藏" aria-pressed="${isFav}">${isFav ? '♥' : '♡'}</button>` +
+      (isCostume ? '' : favorite) +
       `<button data-a="sel" class="${isSel ? 'on' : ''}" title="${isSel ? '移出参考篮' : '加入参考篮'}" aria-label="${isSel ? '移出参考篮' : '加入参考篮'}" aria-pressed="${isSel}">${isSel ? '✓' : '＋'}</button>` +
       `</div>${isDepth ? '' : `<button class="try" data-a="try">${tryLabel(it, trayOpen)}</button>`}</div>` +
+      (st.tab === 'recent' ? PoseWearRecent.footer({timestamp: st.recT[origin.k], favorite: isFav, selected: isSel, description: subtitle(it, origin.type)}) :
       `<div class="info"><div class="card-heading"><h3 title="${esc(label)}">${esc(label)}</h3>` +
       `<button class="card-copy" data-a="copy" title="复制提示词" aria-label="复制提示词"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M15 5V4H5v11h1"/></svg></button></div>` +
-      `<div class="sub">${esc(subtitle(it, origin.type))}</div>` +
-      `${origin.type === 'depth' ? `<div class="sub dim">${esc(it.line)} · ${esc(it.cat)}</div>` : ''}</div></article>`
+      `<div class="sub">${esc(subtitle(it, origin.type))}</div>${isCostume ? favorite : ''}` +
+      (isPortrait ? `<span class="portrait-image-count">${PoseWearPortrait.imageIcon}<span>1张</span></span>` : '') +
+      (st.tab === 'scene' ? `<span class="scene-image-count">${PoseWearScene.imageIcon}<span>${it.angles?.length || 1}张</span></span>` : '') +
+      `${origin.type === 'depth' ? `<div class="sub dim">${esc(it.line)} · ${esc(it.cat)}</div>` : ''}</div>`) +
+      (Object.hasOwn(PFX,st.tab) ? PoseWearMobileLibrary.footer({item:it,label,favorite:isFav,selected:isSel}) : '') + '</article>'
     );
-  }
-
-  function recentGroup(key) {
-    const ts = st.recT[key];
-    if (!ts) return '更早';
-    const dayStart = new Date();
-    dayStart.setHours(0, 0, 0, 0);
-    if (ts >= dayStart) return '今天';
-    if (ts >= dayStart - 864e5) return '昨天';
-    if (ts >= dayStart - 6 * 864e5) return '近 7 天';
-    return '更早';
   }
 
   function more(count = 30) {
     if (st.n >= st.list.length) return;
-    const grouped = st.tab === 'recent' && !st.q && !Object.values(st.f).some(Boolean);
-    let prevGroup = grouped && st.n ? recentGroup(st.list[st.n - 1].k) : '';
     const html = st.list
       .slice(st.n, st.n + count)
-      .map((it, i) => {
-        let heading = '';
-        if (grouped) {
-          const g = recentGroup(it.k);
-          if (g !== prevGroup) {
-            heading = `<h4 class="rgrp">${g}</h4>`;
-            prevGroup = g;
-          }
-        }
-        return heading + card(it, motionPreference.matches ? 0 : Math.min(i, 14) * 35);
-      })
+      .map((it, i) => card(it, motionPreference.matches ? 0 : Math.min(i, 14) * 35))
       .join('');
     st.n += count;
     $('#grid').insertAdjacentHTML('beforeend', html);
@@ -591,6 +650,10 @@
 
     el.replaceWith(nextCard);
     if (action) {
+      if (st.tab === 'fav' && active.closest('.favorite-menu')) {
+        nextCard.querySelector('.favorite-menu summary').focus({preventScroll: true});
+        return;
+      }
       const sel = `button[data-a="${CSS.escape(action)}"]` + (active.dataset.i != null ? `[data-i="${CSS.escape(active.dataset.i)}"]` : '');
       nextCard.querySelector(sel)?.focus({ preventScroll: true });
     }
@@ -672,10 +735,7 @@
         apply();
       } else {
         $('#count').innerHTML = countMarkup(st.list, base());
-        grid.querySelectorAll('.rgrp').forEach(heading => {
-          const next = heading.nextElementSibling;
-          if (!next || next.classList.contains('rgrp')) heading.remove();
-        });
+        if (st.tab === 'fav') PoseWearFavorites.sync(base(), st.f.favoriteGroup);
       }
     };
     if (el && !motionPreference.matches) {
@@ -689,6 +749,7 @@
   }
 
   function toggleFav(k, quiet) {
+    if (!st.fav.has(k) && !ok(ITEMS[k])) return ageAsk();
     const on = !st.fav.has(k);
     if (on) st.fav.add(k);
     else st.fav.delete(k);
@@ -707,6 +768,7 @@
       else dropCard(k);
     }
     if (!$('#lb').hidden) lbDraw();
+    refreshPortraitStatus();
   }
 
   function unRec(k) {
@@ -724,6 +786,7 @@
   }
 
   function toggleSel(k) {
+    if (!st.sel.includes(k) && !ok(ITEMS[k])) return ageAsk();
     const index = st.sel.indexOf(k);
     const added = index < 0;
     if (added) st.sel.push(k);
@@ -734,6 +797,7 @@
     const message = added ? '已加入参考篮' : '已移出参考篮';
     if (!trayOpen) toast(message);
     if (!$('#lb').hidden) lbDraw();
+    refreshPortraitStatus();
   }
 
   // ---------- Floating Workspace Dock ----------
@@ -797,26 +861,13 @@
     }
   }
 
-  function positionTray() {
-    const dock = $('#workspaceDock');
-    if (!trayOpen || dock.dataset.anchor !== 'header') return;
-    const edge = 12, gap = 8;
-    const trigger = $('#trayFab').getBoundingClientRect();
-    const width = dock.getBoundingClientRect().width;
-    const viewport = document.documentElement.clientWidth;
-    const top = Math.max(trigger.bottom, $('#top').getBoundingClientRect().bottom) + gap;
-    const left = Math.max(edge, Math.min(trigger.right - width, viewport - width - edge));
-    dock.style.setProperty('--tray-anchor-top', `${top}px`);
-    dock.style.setProperty('--tray-anchor-left', `${left}px`);
-    dock.style.setProperty('--tray-anchor-height', `${Math.max(0, innerHeight - top - edge)}px`);
-  }
-
   function tray(addedKey) {
     const selected = visibleSelection();
     const n = selected.length;
     const fab = $('#trayFab');
     const dock = $('#workspaceDock');
-    const headerAnchor = st.tab === 'studio' || (trayOpen ? dock.dataset.anchor === 'header' : !n);
+    const mobileLibrary = PoseWearMobileLibrary.narrow.matches && PoseWearMobileLibrary.isLibrary(st.tab);
+    const headerAnchor = st.tab === 'studio' || (!mobileLibrary && (trayOpen ? dock.dataset.anchor === 'header' : !n));
     dock.dataset.anchor = headerAnchor ? 'header' : 'basket';
     const launcherHost = headerAnchor ? $('.tools') : dock;
     if (fab.parentElement !== launcherHost) launcherHost.prepend(fab);
@@ -824,8 +875,8 @@
     fab.hidden = trayOpen && !headerAnchor;
     fab.setAttribute('aria-expanded', String(trayOpen));
     badge.textContent = n;
-    badge.hidden = !n;
-    $('#composeFab').hidden = !n || trayOpen || st.tab === 'studio';
+    badge.hidden = !n && !mobileLibrary;
+    $('#composeFab').hidden = (!n && !mobileLibrary) || trayOpen || st.tab === 'studio';
     $('#trayFilm').innerHTML = compactSelection(selected).map(trayThumbnail).join('');
     if (addedKey && !trayOpen && !motionPreference.matches) {
       fab.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.12)' }, { transform: 'scale(1)' }], { duration: 300 });
@@ -833,12 +884,10 @@
     $('#tray').hidden = !trayOpen;
     document.body.classList.toggle('tray', trayOpen);
     if (!trayOpen) return;
-    positionTray();
-
     $('#tgEmpty').hidden = n > 0;
     $('#trayClear').hidden = !n;
     $('#trayComboBox').hidden = !n;
-    $('#trayN').textContent = n ? String(n) : '';
+    $('#trayN').textContent = `（${n}）`;
     $$('[data-tl]').forEach(b => b.classList.toggle('on', b.dataset.tl === st.tl));
 
     const strip = $('#trayItems');
@@ -863,7 +912,7 @@
     $('#trayText').textContent = combo(st.tl);
     tgSync();
     updateBasketAction();
-    $('#basketHint').textContent = n ? '选好参考后，进入工作台调整提示词并生成。' : '先从图库选择参考，或在下方使用快速生成。';
+    $('#basketHint').textContent = n ? `已选择 ${n} 张参考素材，支持组合引用，生成更精准的作品` : '先从图库选择参考，或在下方使用快速生成。';
   }
 
   $('#trayItems').onclick = e => {
@@ -930,6 +979,10 @@
         return st.sel.includes(k);
       },
     });
+  };
+  $('#trayAdd').onclick = () => {
+    const type = ['portrait', 'costume', 'pose'].includes(st.tab) ? st.tab : 'portrait';
+    $(`#tgAddRow [data-add="${type}"]`).click();
   };
   $('#trayClear').onclick = () => {
     clearReferenceSelection();
@@ -1039,6 +1092,7 @@
   });
 
   async function sendToStudio(items, append = false, draft) {
+    try {assertItems(items);} catch (error) {toast(error.message); return false;}
     const groups = groupSelection(items);
     try {
       if (items.length || draft) await (append ? WB.addSelection : WB.setSel)(groups, '', draft);
@@ -1170,7 +1224,7 @@
   // ---------- Grid Interactions & Navigation ----------
   grid.onclick = e => {
     if (e.target.closest('a.miss')) return;
-    const actEl = e.target.closest('[data-a]');
+    const actEl = e.target.closest('[data-a],[data-mobile-action]');
     if (!actEl) return;
     const cardEl = e.target.closest('.card');
     const origin = ITEMS[cardEl.dataset.k];
@@ -1195,7 +1249,7 @@
       try: () => useReference(it),
       ang: () => setAng(it, +actEl.dataset.i),
     };
-    actions[actEl.dataset.a]?.();
+    actions[actEl.dataset.a || actEl.dataset.mobileAction]?.();
   };
 
   function viewT(fn) {
@@ -1218,6 +1272,8 @@
     $('#filters').classList.toggle('open', open);
     $('#fBtn').classList.toggle('on', open);
     $('#fBtn').setAttribute('aria-expanded', String(open));
+    $('[data-costume-more]')?.setAttribute('aria-expanded', String(open));
+    $('[data-mobile-more]')?.setAttribute('aria-expanded', String(open));
   }
 
   function scrollHorizontal(event) {
@@ -1236,10 +1292,18 @@
   $('#fBtn').onclick = () => drawer(!$('#filters').classList.contains('open'));
   $('#drawerBg').onclick = () => drawer(false);
   $('#filters').onclick = e => {
+    const mobileSort = e.target.closest('[data-mobile-sort]');
+    if (mobileSort) {st.sort = mobileSort.dataset.mobileSort; $('#sort').value = st.sort; viewT(() => {drawFilters(); apply();}); return;}
+    if (e.target.closest('[data-costume-more],[data-mobile-more]')) return drawer(!$('#filters').classList.contains('open'));
     if (e.target.closest('[data-done]')) return drawer(false);
-    const chip = e.target.closest('.chip');
+    const chip = e.target.closest('.chip,.mobile-chip');
     if (!chip) return;
-    st.f[chip.dataset.k] = chip.dataset.v;
+    const {k, v} = chip.dataset;
+    st.f[k] = st.tab === 'costume' && k !== 'kind' && st.f[k] === v ? '' : v;
+    if (st.tab === 'costume' && k === 'kind') {
+      st.f.garment = '';
+      st.f.item = '';
+    }
     viewT(() => { drawFilters(); apply(); });
   };
   $('#active').onclick = e => {
@@ -1250,6 +1314,7 @@
   };
 
   const clearAll = () => {
+    clearTimeout(qt);
     st.f = {};
     st.q = '';
     $('#q').value = '';
@@ -1257,19 +1322,21 @@
     viewT(() => { drawFilters(); apply(); });
   };
   $('#reset').onclick = clearAll;
+  $('#reset').addEventListener('click', () => $('#q').focus({preventScroll:true}));
   $('#clearAll').onclick = clearAll;
   $('#sugg').onclick = e => {
     const s = e.target.closest('[data-s]');
     if (!s) return;
+    clearTimeout(qt);
     st.f = {};
     $('#q').value = st.q = s.dataset.s;
     $('#qx').hidden = false;
     drawFilters();
     apply();
+    $('#q').focus({preventScroll:true});
   };
   $('#sort').onchange = e => { st.sort = e.target.value; viewT(apply); };
   $('#qDone').onclick = () => $('#libraryMenu summary').focus({ preventScroll: true });
-
   let qt;
   $('#q').oninput = e => {
     $('#qx').hidden = !e.target.value;
@@ -1313,14 +1380,19 @@
 
   // Tabs & shell menus
   const navigationWidth = matchMedia('(min-width: 768px)');
-  $('#libraryCategories').innerHTML = [...$$('#libraryMenu [data-category-group]')].map(group => {
-    const buttons = [...group.querySelectorAll('[data-tab]')].map(button =>
-      `<button type="button" data-library-tab="${button.dataset.tab}">${esc(C.LABELS[button.dataset.tab])}</button>`
-    ).join('');
-    return `<section><h2>${esc(group.dataset.categoryGroup)}</h2><div>${buttons}</div></section>`;
+  $('#libraryNav').innerHTML = [...$$('#libraryMenu [data-tab]')].map(button => {
+    const collection = C.COLLECTIONS.find(item => item.id === button.dataset.tab);
+    return `<a href="#${collection.id}" data-tab="${collection.id}">${esc(collection.label)}</a>`;
   }).join('');
+  $('#shellPage').onclick = () => {
+    $('#libraryMenu').open = !$('#libraryMenu').open;
+    $('#libraryMenu summary').focus({preventScroll: true});
+  };
+  $('#libraryMenu').addEventListener('toggle', () => {
+    $('#shellPage').setAttribute('aria-expanded', String($('#libraryMenu').open));
+  });
   function syncNavigation() {
-    for (const menu of $$('.tabs details')) {
+    for (const menu of $$('.tabs details,.shell-context details')) {
       const focusedChild = menu.contains(document.activeElement) && !document.activeElement.closest('summary');
       menu.open = false;
       if (focusedChild) menu.querySelector('summary').focus({preventScroll: true});
@@ -1329,35 +1401,47 @@
   navigationWidth.addEventListener('change', syncNavigation);
 
   function selectTab(tab) {
-    const active = $(`.tabs [data-tab="${tab}"]`);
+    document.body.dataset.tab = tab;
+    const collection = C.COLLECTIONS.find(item => item.id === tab);
+    document.body.classList.toggle('grouped-library', !!collection?.description);
+    $('#poseLibraryDescription').textContent = collection?.description || '';
+    const personal = ['account','fav','recent','history'].includes(tab);
+    const active = $(`.tabs [data-tab="${personal ? 'account' : tab}"]`);
     const library = active.closest('#libraryMenu');
-    const personal = active.closest('#personalMenu');
+    $('#personalNav').hidden = !personal;
+    $('#libraryNav').hidden = !collection;
     $('#libraryLabel').textContent = library && !navigationWidth.matches ? TNAME[tab] : '素材库';
-    $('#personalLabel').textContent = personal ? TNAME[tab] : '我的';
+    $('#personalLabel').textContent = '我的';
     $('#collectionTitle').textContent = TNAME[tab];
     $('#shellPage').textContent = TNAME[tab];
-    for (const button of $$('.tabs [data-tab],.tabs [data-nav],[data-library-tab]')) {
-      const current = (button.dataset.tab || button.dataset.nav || button.dataset.libraryTab) === tab;
+    $('#shellPage').disabled = !collection;
+    for (const button of $$('.tabs [data-tab],.tabs [data-nav],#personalNav [data-tab],#libraryNav [data-tab]')) {
+      const parent = button.id === 'personalMenu' && personal;
+      const current = parent || (button.dataset.tab || button.dataset.nav) === tab;
       button.classList.toggle('on', current);
-      if (current) button.setAttribute('aria-current', 'page');
+      if (current) button.setAttribute('aria-current', parent && tab !== 'account' ? 'true' : 'page');
       else button.removeAttribute('aria-current');
     }
     for (const menu of $$('.tabs details')) {
-      menu.classList.toggle('current', menu === library || menu === personal);
+      menu.classList.toggle('current', menu === library);
     }
     syncNavigation();
+    const link = $(`#personalNav [data-tab="${tab}"]`);
+    if (personal && link) link.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
+    if (collection) $('#libraryNav [aria-current=page]').scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
   }
 
   document.addEventListener('pointerdown', event => {
     if (trayOpen && $('#workspaceDock').dataset.anchor === 'header' &&
         !event.target.closest('#workspaceDock,#trayFab,#pk,#cfg,#tgView')) closeTray(false);
     for (const menu of $$('.shell-menu[open]')) {
-      if (!menu.contains(event.target)) menu.open = false;
+      const trigger = event.target.closest('[aria-controls]');
+      if (!menu.contains(event.target) && trigger?.getAttribute('aria-controls') !== menu.id) menu.open = false;
     }
   });
   for (const menu of $$('.shell-menu')) {
     menu.addEventListener('focusout', event => {
-      if (event.relatedTarget && !menu.contains(event.relatedTarget)) menu.open = false;
+      if (event.relatedTarget && !menu.contains(event.relatedTarget) && event.relatedTarget.getAttribute('aria-controls') !== menu.id) menu.open = false;
     });
     menu.addEventListener('keydown', event => {
       if (event.key === 'Escape' && menu.open) {
@@ -1413,6 +1497,7 @@
         tab: st.tab,
         query: $('#q').value,
         filters: { ...st.f },
+        sort: st.sort,
         count: st.n,
         scroll: scrollY,
         cardKey: document.activeElement.closest('.card')?.dataset.k,
@@ -1424,6 +1509,9 @@
       : null;
     if (changed && !isWorkspace(t)) galleryReturn = null;
     if (changed) {
+      lbClose(true, true);
+      window.PoseWearSketch?.close();
+      window.PoseWearCommandPalette?.close();
       window.X?.closeBatch?.();
       flippedCards.clear();
     }
@@ -1481,7 +1569,10 @@
     }
     if (changed) grid.classList.add('gbusy');
 
-    st.f = previous?.filters || {};
+    st.f = previous?.filters || (t === 'costume' ? {kind: '服饰/服装'} : {});
+    if (previous) st.sort = previous.sort;
+    else if (changed) st.sort = t === 'portrait' ? 'fav' : 'def';
+    $('#sort').value = st.sort;
     st.q = previous?.query || '';
     $('#q').value = st.q;
     $('#qx').hidden = !st.q;
@@ -1493,7 +1584,7 @@
     $('#favTools').hidden = t !== 'fav';
     $('#clrRec').hidden = t !== 'recent';
     $('#sort').hidden = t === 'recent';
-    $('#q').placeholder = t === 'depth' ? '搜姿势名、系列、分类' : (innerWidth <= 760 ? '搜索' : '搜姿势、颜色、单品');
+    $('#q').placeholder = t === 'fav' ? '搜索收藏的素材...' : (t === 'scene' ? '搜索场景、环境、氛围' : (t === 'depth' ? '搜姿势名、系列、分类' : (t === 'portrait' ? '搜索人像、发型、气质' : (t === 'costume' || innerWidth <= 760 ? '搜索' : '搜姿势、颜色、单品'))));
     $('#sort option[value=rank]').hidden = t !== 'portrait';
     if (t !== 'portrait' && st.sort === 'rank') {
       st.sort = 'def';
@@ -1514,6 +1605,7 @@
       if (request !== tabRequest) return;
       grid.innerHTML = '';
       $('#empty').hidden = false;
+      $('#empty').dataset.state = 'error';
       $('#emptyT').textContent = '数据加载失败';
       $('#emptyP').textContent = '请检查网络后刷新页面重试';
       $('#sugg').innerHTML = '';
@@ -1561,9 +1653,13 @@
   }
 
   function navigateFromMenu(e) {
-    const button = e.target.closest('[data-tab],[data-nav],[data-library-tab]');
+    const button = e.target.closest('[data-tab],[data-nav]');
     if (!button) return;
-    const tab = button.dataset.tab || button.dataset.nav || button.dataset.libraryTab;
+    if (button.tagName === 'A') {
+      if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button !== 0) return;
+      e.preventDefault();
+    }
+    const tab = button.dataset.tab || button.dataset.nav;
     const menu = button.closest('details');
     if (menu) {
       menu.open = false;
@@ -1576,12 +1672,13 @@
     if (tab === 'studio') return continueCreation();
     navigate(tab);
   }
-  $('.tabs').onclick = $('#libraryCategories').onclick = navigateFromMenu;
+  $('.tabs').onclick = navigateFromMenu;
+  $('#personalNav').onclick = navigateFromMenu;
+  $('#libraryNav').onclick = navigateFromMenu;
 
   // Dialog & scroll utilities
   const hdr = () => {
     document.documentElement.style.setProperty('--hdr', $('#top').offsetHeight + 'px');
-    positionTray();
   };
   addEventListener('resize', () => hdr());
   new ResizeObserver(hdr).observe($('#top'));
@@ -1602,10 +1699,12 @@
   function openDialog(dialog, initial, opener = document.activeElement) {
     dialogOpeners.set(dialog, opener);
     dialog.hidden = false;
+    document.body.style.overflow = 'hidden';
     (initial || dialog.querySelector('button')).focus({ preventScroll: true });
   }
   function closeDialog(dialog) {
     dialog.hidden = true;
+    if (!document.querySelector('[role=dialog]:not([hidden])')) document.body.style.overflow = '';
     dialogOpeners.get(dialog)?.focus({ preventScroll: true });
     dialogOpeners.delete(dialog);
   }
@@ -1792,6 +1891,7 @@
   let lbVisitedPair = false;
   const previewItem = () => lbVariant || st.list[li];
   const lbV = { zoom: 1, x: 0, y: 0, flip: false, grid: 0, gray: false, cmp: false };
+  let lbPromptLang = st.lang;
 
   function lbApplyView() {
     const stage = $('#lbStage');
@@ -1808,6 +1908,7 @@
     stage.style.setProperty('--lb-tx', zoomed ? lbV.x + 'px' : '0px');
     stage.style.setProperty('--lb-ty', zoomed ? lbV.y + 'px' : '0px');
     stage.style.setProperty('--lb-z', String(lbV.zoom));
+    $('#lbZoom').value = String(lbV.zoom);
     if (gridEl) gridEl.dataset.mode = ['', 'thirds', 'cross'][lbV.grid] || '';
 
     const cmpWrap = $('#lbPairCmp');
@@ -1919,6 +2020,10 @@
     const b = e.target.closest('[data-lt]');
     if (b) lbToggleTool(b.dataset.lt);
   });
+  $('#lbZoom').onchange = () => {
+    lbV.zoom = Number($('#lbZoom').value); lbV.x = lbV.y = 0; lbV.cmp = false;
+    lbApplyView();
+  };
   $('#lbPairRange')?.addEventListener('input', e => {
     $('#lbStage').style.setProperty('--x', e.target.value + '%');
   });
@@ -1989,6 +2094,7 @@
     }
     const lb = $('#lb');
     if (lb.hidden) srcCard = document.activeElement;
+    if (lb.hidden) lbPromptLang = st.lang;
     lbResetView();
     lb.hidden = false;
     document.body.style.overflow = 'hidden';
@@ -2024,6 +2130,7 @@
       if (!leaving && location.hash.includes('/')) history.replaceState(null, '', '#' + st.tab);
       if (!leaving && lbVisitedPair && (st.tab === 'recent' || (st.tab === 'fav' && pend.size))) apply();
       else if (st.tab === 'fav') pend.forEach(k => !st.fav.has(k) && dropCard(k));
+      if (!leaving) refreshPortraitStatus();
       lbVisitedPair = false;
       pend.clear();
       if (fromHistory) {
@@ -2052,6 +2159,8 @@
   function lbDraw() {
     const it = previewItem();
     if (!ok(it) || st.tab === 'history') return;
+    $('#lb').dataset.mode = 'gallery';
+    $('#lbImageCount').textContent = `${li + 1} / ${st.list.length}`;
     const img = $('#lbImg');
     const box = $('.lb-img');
     const src = big(it);
@@ -2111,8 +2220,8 @@
     img.alt = title(it);
 
     const cpSvg = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M15 5V4H5v11h1"/></svg>';
-    const zhBox = `<div class="pbox"><div class="pbox-h"><small>中文描述</small><button class="sm pbox-cp pri" data-c="zh">${cpSvg}<span>复制中文</span></button></div><p>${esc(prompt(it, 'zh'))}</p></div>`;
-    const enBox = `<div class="pbox en"><div class="pbox-h"><small>英文提示词 · PROMPT</small><button class="sm pbox-cp" data-c="en">${cpSvg}<span>复制英文</span></button></div><p>${esc(prompt(it, 'en'))}</p></div>`;
+    const promptPanel = lang => `<div class="pbox${lang === 'en' ? ' en' : ''}" id="lbPrompt${lang}" role="tabpanel" aria-labelledby="lbTab${lang}"${lbPromptLang === lang ? '' : ' hidden'}><p>${esc(prompt(it, lang))}</p><button class="sm pbox-cp" data-c="${lang}" aria-label="${lang === 'zh' ? '复制中文' : '复制英文'}">${cpSvg}</button></div>`;
+    const promptTabs = `<div class="lb-prompt-tabs" role="tablist" aria-label="提示词语言">${[['zh','中文提示词'],['en','English Prompt']].map(([lang,label])=>`<button type="button" role="tab" id="lbTab${lang}" data-lb-lang="${lang}" aria-controls="lbPrompt${lang}" aria-selected="${lbPromptLang === lang}" tabindex="${lbPromptLang === lang ? '0' : '-1'}">${label}</button>`).join('')}</div>`;
 
     const hasAng = !!it.angles;
     const meta = hasAng
@@ -2132,7 +2241,7 @@
         : '';
 
     const angHtml = hasAng
-      ? `<div class="angsel" role="group" aria-label="拍摄角度">${it.angles.map((a, i) => `<button class="chip ${i === it.ai ? 'on' : ''}" data-ai="${i}" aria-pressed="${i === it.ai}">${esc(a.zh)}</button>`).join('')}</div>`
+      ? `<section class="lb-angles"><h3>角度选择</h3><div class="angsel" role="group" aria-label="拍摄角度">${it.angles.map((a, i) => `<button class="chip ${i === it.ai ? 'on' : ''}" data-ai="${i}" aria-pressed="${i === it.ai}" title="${esc(a.zh)}" aria-label="${esc(a.zh)}"><img src="${esc(ath(a.t))}"${it.ref ? ` referrerpolicy="${esc(it.ref)}"` : ''} alt=""><span>${esc(a.zh)}</span></button>`).join('')}</div></section>`
       : '';
 
     const taobaoQuery = encodeURIComponent([...val(it, 'col').slice(0, 1), ...val(it, 'item').slice(0, 2)].join(' ') || `女装 ${it.cat}`);
@@ -2147,18 +2256,13 @@
           : `<a href="https://s.taobao.com/search?q=${taobaoQuery}" target="_blank" rel="noopener" class="dl"><button tabindex="-1">淘宝搜同款 ↗</button></a>`);
 
     $('#lbSide').innerHTML =
-      `<div class="mu">${TNAME[st.tab]} · 第 ${li + 1} / ${st.list.length} 项</div>` +
       `<h2>${esc(title(it))}</h2>` +
-      `<div class="mu">${esc(meta)}</div>${jaLine}` +
-      `<div id="lbPal" class="lb-pal" hidden></div>` +
-      `${isPose || isDepth ? '<div id="lbPair"></div>' : ''}${angHtml}` +
-      `${st.lang === 'en' ? enBox + zhBox : zhBox + enBox}` +
-      `${hasAng ? '' : it.type === 'portrait' ? `<div class="jp">日文原名：${esc(it.ja)}</div>` : `<div class="jp">原始关键词：${esc(it.kw)}</div>`}` +
-      `<div class="mact"><button data-x="fav" class="${isFav ? 'on' : ''}" aria-label="${isFav ? '取消收藏' : '收藏'}">${isFav ? '♥' : '♡'}</button><button data-x="share">分享</button>${isDepth ? '' : `<button data-x="try" class="pri">${tryLabel(it)}</button>`}</div>` +
-      `<div class="acts"><button data-x="fav">${isFav ? '♥ 已收藏' : '♡ 收藏'}</button><button data-x="sel" class="${isSel ? '' : 'pri'}">${isSel ? '✓ 已在参考篮中' : '＋ 加入参考篮'}</button>${isDepth ? '' : `<button data-x="try">${tryLabel(it)}</button>`}<button data-x="share">分享链接</button>${downloadActs}</div>` +
-      `<div id="lbSim"></div>` +
+      `<div class="lb-info-scroll">${promptTabs}${promptPanel('zh')}${promptPanel('en')}${isPose || isDepth ? '<div id="lbPair"></div>' : ''}${angHtml}` +
+      `<details class="lb-more"><summary>更多信息与操作</summary><div class="mu">${TNAME[st.tab]} · 第 ${li + 1} / ${st.list.length} 项</div><div class="mu">${esc(meta)}</div>${jaLine}<div id="lbPal" class="lb-pal" hidden></div>` +
+      `${hasAng ? '' : it.type === 'portrait' ? `<div class="jp">日文原名：${esc(it.ja || '')}</div>` : `<div class="jp">原始关键词：${esc(it.kw || '')}</div>`}` +
+      `<div class="acts lb-extra-actions">${isDepth ? '' : `<button data-x="try">${tryLabel(it)}</button>`}<button data-x="share">分享链接</button>${downloadActs}</div><div id="lbSim"></div>` +
       `<p class="mu lb-keys"><kbd>←</kbd><kbd>→</kbd>切换　${hasAng ? '<kbd>↑</kbd><kbd>↓</kbd>角度　' : ''}<kbd>Z</kbd>缩放　<kbd>H</kbd>镜像　<kbd>G</kbd>参考线　${isPose || isDepth ? '<kbd>V</kbd>对比　' : '<kbd>B</kbd>灰度　'}<kbd>F</kbd>收藏　<kbd>A</kbd>组合　<kbd>C</kbd>复制　<kbd>S</kbd>分享</p>` +
-      sourceCredit;
+      sourceCredit + `</details></div><div class="lb-primary-actions"><button data-x="fav" aria-pressed="${isFav}" class="${isFav ? 'on' : ''}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21S2 15 2 8a5 5 0 0 1 10-2 5 5 0 0 1 10 2c0 7-10 13-10 13Z"/></svg><span>${isFav ? '已收藏' : '收藏'}</span></button><button data-x="sel" class="pri" aria-pressed="${isSel}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 8 4-5 4 5M3 9h18l-2 11H5L3 9ZM9 12v5m6-5v5"/></svg><span>${isSel ? '已在参考篮中' : '加入素材篮'}</span></button></div>`;
 
     if (isPose || isDepth) drawPosePair(it, $('#lbPair'));
     else lbDrawPalette(it);
@@ -2176,6 +2280,15 @@
     const it = previewItem();
     const btn = e.target.closest('button');
     if (!btn || !ok(it) || st.tab === 'history') return;
+    if (btn.dataset.lbLang) {
+      lbPromptLang = btn.dataset.lbLang;
+      for (const tab of $$('#lbSide [data-lb-lang]')) {
+        const active = tab.dataset.lbLang === lbPromptLang;
+        tab.setAttribute('aria-selected', String(active)); tab.tabIndex = active ? 0 : -1;
+      }
+      for (const lang of ['zh','en']) $(`#lbPrompt${lang}`).hidden = lang !== lbPromptLang;
+      return;
+    }
     if (btn.dataset.hex) {
       copy(btn.dataset.hex, btn.dataset.hex);
       btn.classList.add('copied');
@@ -2212,6 +2325,13 @@
       useReference(it);
     }
   };
+  $('#lbSide').addEventListener('keydown', event => {
+    const tab = event.target.closest('[data-lb-lang]');
+    if (!tab || !['ArrowLeft','ArrowRight','Home','End'].includes(event.key)) return;
+    event.preventDefault(); event.stopPropagation();
+    const lang = event.key === 'Home' ? 'zh' : event.key === 'End' ? 'en' : tab.dataset.lbLang === 'zh' ? 'en' : 'zh';
+    const target = $(`#lbTab${lang}`); target.click(); target.focus();
+  });
 
   const step = delta => {
     li = (li + delta + st.list.length) % st.list.length;
@@ -2360,10 +2480,29 @@
 
   // ---------- Adult Content Switch & Privacy Modal ----------
   function ageSet(on, animate) {
+    on = on === true && adultAllowed();
+    const changed = st.adult !== on;
     st.adult = on;
-    SV('adult', on);
-    if (on) SV('ageOk', true);
-    if (on && !LS('ageConfirmedAt')) SV('ageConfirmedAt', Date.now());
+    if (changed) {
+      catalogEpoch++;
+      for (const key of Object.keys(LOAD)) delete LOAD[key];
+      for (const key of Object.keys(DATA)) if (Array.isArray(DATA[key])) DATA[key] = DATA[key].filter(it => !it.a);
+      if (!on) {
+        const restrictedSelection = st.sel.some(k => ITEMS[k]?.a);
+        window.WB?.restrictAdult?.(); window.PoseWearSketch?.close();
+        st.sel = st.sel.filter(k => !ITEMS[k]?.a);
+        tgRecs = []; tgUrls.forEach(URL.revokeObjectURL); tgUrls = [];
+        $('#tgRes').replaceChildren(); tgClose();
+        if (restrictedSelection) {$('#tgPrompt').value=''; tgEdited=false; tgAutoPrompt=''; saveTrayDraft();}
+        for (const [key,item] of Object.entries(ITEMS)) if (item.a) delete ITEMS[key];
+        window.HIS?.resetAccount?.();
+      }
+      dispatchEvent(new CustomEvent('pw:adult-access', {detail: {enabled:on}}));
+      if (on) {
+        const types = new Set([Object.hasOwn(CATALOG_FILES,st.tab) ? st.tab : 'pose', ...Object.keys(DATA).filter(k => Object.hasOwn(CATALOG_FILES,k))]);
+        Promise.all([...types].map(load)).then(() => {counts(); tray(); if (FDEF[st.tab]) {drawFilters(); apply();}}).catch(error => toast(error.message));
+      }
+    }
     document.body.classList.toggle('adult', on);
     $('#adultSw').setAttribute('aria-checked', on);
     $('#adultSw').title = on ? '成人向内容已显示，点击关闭' : '成人向内容已隐藏，点击打开';
@@ -2392,53 +2531,65 @@
   let ageCb = null;
   function ageAsk(cb) {
     ageCb = cb || null;
-    const seen = LS('ageOk');
-    $('#ageT').textContent = cb ? '这是成人向内容' : '显示成人向内容？';
-    $('#ageP').textContent =
-      (cb
-        ? '要查看它，需要打开「我的」中的「18+」开关。'
-        : '包括双人互动、性感类姿势、深度姿势里的双人图，以及内衣、性感类服装。') +
-      (seen ? '打开后随时可以再关上。' : '仅适合已满 18 岁的用户。只需确认一次，之后可在「我的」中随时打开或关闭。');
-    $('#ageY').textContent = seen ? '打开 18+ 开关' : '我已满 18 岁，打开';
+    const snapshot = window.PoseWearAccount?.getSnapshot();
+    const state = snapshot?.status === 'ready' && snapshot.user ? (snapshot.user.adultAccess?.status || 'none') : 'guest';
+    const copy = adultCopy();
+    $('#ageT').textContent = copy.title;
+    $('#ageP').textContent = copy[state];
+    $('#ageY').textContent = copy[state + 'Action'];
     openDialog($('#ageBox'), $('#ageY'));
+  }
+  function adultCopy() {
+    const locale = document.documentElement.lang.split('-')[0];
+    return ({en:{title:'18+ access',guest:'Sign in, confirm you are 18 or older, then apply for administrator approval.',guestAction:'Sign in',none:'Confirm you are at least 18 and submit a request. Restricted references remain hidden until approved and enabled.',noneAction:'I am 18+ · Apply',pending:'Your request is awaiting administrator approval. Restricted references remain unavailable.',pendingAction:'Refresh status',rejected:'Your request was rejected. You can submit a new request after confirming you are 18 or older.',rejectedAction:'I am 18+ · Reapply',approved:'Your request was approved. Enable 18+ to view and use restricted references.',approvedAction:'Enable 18+'},ja:{title:'18+ 利用申請',guest:'ログインして18歳以上であることを確認し、管理者の承認を申請してください。',guestAction:'ログイン',none:'18歳以上であることを確認して申請します。管理者の承認後に有効化できます。',noneAction:'18歳以上です · 申請',pending:'管理者の承認待ちです。対象素材は表示・使用できません。',pendingAction:'状態を更新',rejected:'申請は承認されませんでした。18歳以上の確認後、再申請できます。',rejectedAction:'18歳以上です · 再申請',approved:'承認済みです。18+を有効にすると対象素材を表示・使用できます。',approvedAction:'18+を有効化'},vi:{title:'Quyền truy cập 18+',guest:'Đăng nhập, xác nhận đủ 18 tuổi và gửi yêu cầu quản trị viên phê duyệt.',guestAction:'Đăng nhập',none:'Xác nhận đủ 18 tuổi để gửi yêu cầu. Chỉ có thể bật sau khi quản trị viên phê duyệt.',noneAction:'Tôi đủ 18 tuổi · Gửi',pending:'Yêu cầu đang chờ phê duyệt. Tư liệu giới hạn chưa thể xem hoặc sử dụng.',pendingAction:'Cập nhật trạng thái',rejected:'Yêu cầu bị từ chối. Bạn có thể xác nhận tuổi và gửi lại.',rejectedAction:'Tôi đủ 18 tuổi · Gửi lại',approved:'Đã được phê duyệt. Bật 18+ để xem và sử dụng tư liệu giới hạn.',approvedAction:'Bật 18+'}})[locale] || {title:'18+ 访问权限',guest:'请先登录账号，确认已满18周岁后申请。管理员批准前，受限素材不可见、不可使用。',guestAction:'去登录',none:'确认已年满18周岁并提交申请。管理员批准后，仍需主动开启18+才能查看和使用受限素材。',noneAction:'我已成年 · 提交申请',pending:'申请已提交，正在等待管理员审批。批准前，受限素材不可见、不可使用。',pendingAction:'刷新审批状态',rejected:'申请未获批准。确认已年满18周岁后，可重新提交申请。',rejectedAction:'我已成年 · 重新申请',approved:'管理员已批准。开启18+后才能查看和使用受限素材，可随时关闭。',approvedAction:'开启18+'};
   }
 
   $('#adultSw').onclick = () => {
-    if (st.adult) { ageSet(false, 1); toast('已关闭成人向内容'); }
-    else if (LS('ageOk')) { ageSet(true, 1); toast('已显示成人向内容'); }
+    if (st.adult) { ageSet(false, 1); window.PoseWearAccount.setAdultEnabled(false).catch(error => toast(error.message)); }
     else ageAsk();
   };
-  $('#ageY').onclick = () => {
-    closeDialog($('#ageBox'));
-    ageSet(true, !ageCb);
-    toast('已显示成人向内容，可在「我的」中关闭');
-    const cb = ageCb;
-    ageCb = null;
-    cb?.();
+  $('#ageY').onclick = async () => {
+    const account = window.PoseWearAccount, snapshot = account?.getSnapshot();
+    if (snapshot?.status !== 'ready' || !snapshot.user) {closeDialog($('#ageBox')); await setTab('account'); $('#accountUsernameInput')?.focus(); return;}
+    $('#ageY').disabled = true;
+    try {
+      const state = snapshot.user.adultAccess?.status;
+      if (state === 'approved') {
+        await account.setAdultEnabled(true); closeDialog($('#ageBox'));
+        const cb = ageCb; ageCb = null; cb?.();
+      } else {if (state === 'pending') await account.refresh(); else await account.requestAdultAccess(); ageAsk(ageCb);}
+    } catch (error) {$('#ageP').textContent = error.message;}
+    finally {$('#ageY').disabled = false;}
   };
-  $('#ageN').onclick = $('#ageBox').onclick = e => {
-    if (e.target.id !== 'ageN' && e.target.id !== 'ageBox') return;
+  $('#ageN').onclick = $('#ageX').onclick = $('#ageBox').onclick = e => {
+    if (!['ageN', 'ageX', 'ageBox'].includes(e.target.id)) return;
     closeDialog($('#ageBox'));
     ageCb = null;
   };
   document.addEventListener('click', e => {
     if (!e.target.closest('[data-age]')) return;
-    if (st.adult) { ageSet(false); toast('已隐藏成人内容'); }
+    if (st.adult) { ageSet(false); window.PoseWearAccount.setAdultEnabled(false).catch(error => toast(error.message)); }
     else ageAsk();
   });
-  $('#privO').onclick = e => { e.preventDefault(); openDialog($('#privBox')); };
+  $('#privO').onclick = e => {
+    e.preventDefault(); $('#privacyDetails').open = false;
+    openDialog($('#privBox'));
+  };
+  $('#privacyFull').onclick = () => {
+    const details = $('#privacyDetails');
+    details.open = !details.open;
+    if (details.open) details.scrollIntoView({block:'nearest',behavior:'instant'});
+  };
+  $('#privacyDetails').ontoggle = () => $('#privacyFull').setAttribute('aria-expanded', String($('#privacyDetails').open));
   $('#privBox').onclick = e => {
     if (e.target.id === 'privBox' || e.target.closest('[data-close]')) closeDialog($('#privBox'));
   };
 
   addEventListener('hashchange', () => {
-    const id = location.hash.split('/')[1];
     if (!$('#lb').hidden) {
-      if (id) return;
+      if (closing) { setTimeout(route, 280); return; }
       lbPushed = false;
-      lbClose();
-      setTimeout(route, closing ? 280 : 0);
-      return;
+      lbClose(true, true);
     }
     route();
   });
@@ -2481,6 +2632,13 @@
       }).catch(error => toast('个人素材加载失败：' + error.message));
     },
     ok,
+    setAdultAccess: ageSet,
+    assertItems,
+    inputRefs,
+    refAllowed,
+    recordAllowed,
+    recordIsAdult,
+    verifyRefs,
     counterpartType,
     poseCounterpart,
     cardFace,
@@ -2501,11 +2659,16 @@
     sketchClose: () => window.PoseWearSketch?.close(),
     cmdOpen: () => window.PoseWearCommandPalette?.open(),
     cmdClose: () => window.PoseWearCommandPalette?.close(),
+    openHelp: () => openDialog($('#helpBox')),
+    openDialog,
+    closeDialog,
     openItem: (type, id) => setTab(type, id),
     applySearch,
     isTrayOpen: () => trayOpen,
     openTray,
     closeTray,
+    refreshTray: tray,
+    refreshFilters: () => {if (FDEF[st.tab]) drawFilters();},
     setLang,
     trapTab,
     preload,

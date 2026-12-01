@@ -95,7 +95,7 @@
     dirty: false,
     results: [],
     ri: 0,
-    cmp: true,
+    cmp: false,
     view: 'board',
   };
 
@@ -117,6 +117,7 @@
       count: $('#wbN').value,
       ratio: $('#wbAR').value,
     });
+    document.dispatchEvent(new Event('posewear:studio-prompt'));
   }
 
   // ---------- Helpers ----------
@@ -171,11 +172,13 @@
   }
 
   const libSrc = ref => {
+    if (!A.refAllowed(ref)) throw Error('参考素材无权使用');
     const it = A.ITEMS[ref.k];
     return it.angles ? it.angles[ref.ai ?? it.ai].i : it.i;
   };
 
   async function assetBlob(ref, signal) {
+    if (!A.refAllowed(ref)) throw Error('参考素材无权使用');
     if (ref.blob) return ref.blob;
     const src = ref.kind === 'portrait' ? A.ITEMS[ref.k].m : libSrc(ref);
     const resp = await fetch(src, { signal, referrerPolicy: A.ITEMS[ref.k].ref || '' });
@@ -360,6 +363,7 @@
       $('#wbPrompt').value = intent ? compose() : '';
       W.dirty = false;
     }
+    document.dispatchEvent(new Event('posewear:studio-prompt'));
   }
 
   // ---------- Board & Slot Rendering ----------
@@ -403,22 +407,49 @@
     const hasOut = W.results.length > 0;
     const sw = $('#wbCanvasSwitch');
     if (sw) {
-      sw.hidden = !hasOut;
+      sw.hidden = false;
       sw.querySelectorAll('[data-cv]').forEach(b => {
         const on = b.dataset.cv === W.view;
         b.classList.toggle('on', on);
         b.setAttribute('aria-pressed', String(on));
+        b.disabled = b.dataset.cv === 'result' && !hasOut;
       });
     }
     const showResult = hasOut && W.view === 'result';
+    $('#studio').dataset.result = String(showResult);
+    if (A.st.tab === 'studio') $('#shellPage').textContent = showResult ? '工作台结果' : '工作台参考画板';
     $('#wbPh0').hidden = showResult;
+    $('#studioBoardAdd').hidden = showResult || !allSelectedCount();
     $('#wbCmp').hidden = !showResult;
-    $('#wbRes').hidden = !showResult || W.results.length < 2;
+    $('#wbResultStrip').hidden = !showResult;
+    $('#wbResultTools').hidden = !showResult;
+    if (!showResult) $('#wbSentD').open = false;
+    $('#wbResultStatus').hidden = !showResult;
+    $('#wbResultStatus').textContent = W.busy ? '生成中…' : !$('#wbErr').hidden ? '生成失败' : '生成已完成，可进行下载或重新生成';
     $('#wbOutAct').hidden = !showResult;
     const sent = $('#wbSentD');
     if (sent) sent.hidden = !showResult || !W.results[W.ri]?.prompt;
     const exportBtn = $('#wbExportBoard');
-    if (exportBtn) exportBtn.hidden = showResult || !allSelectedCount();
+    if (exportBtn) {
+      exportBtn.hidden = showResult;
+      exportBtn.disabled = !allSelectedCount();
+    }
+    document.dispatchEvent(new Event('posewear:studio-change'));
+  }
+
+  function previewItems() {
+    if (W.view === 'result' && W.results.length) return W.results.filter(A.recordAllowed).map((record,index) => ({
+      id: `result:${record.t}:${index}`, resultIndex:index, active:index===W.ri, source:U(record.after), thumbnail:U(record.after),
+      title:`${window.PWLocale.t('生成结果')} ${index + 1}`, description:record.label || record.model || '', type:'result',
+    }));
+    return chosenBoardRefs().map(([type,ref],index) => {
+      const item = A.ITEMS[ref.k], angle = ref.ai ?? item?.ai ?? 0;
+      const source = ref.url || item?.angles?.[angle]?.i || item?.m || item?.i;
+      return {id:ref.k || `upload:${index}`, key:ref.k, angle, source,
+        thumbnail:source, title:item ? A.title(item) : ref.name || boardLabels[type],
+        description:item ? A.prompt({...item,ai:angle},A.st.lang) : '本地上传图片',
+        type:item?.type || type, referrerPolicy:item?.ref || ''};
+    });
   }
 
   function chosenBoardRefs() {
@@ -428,7 +459,7 @@
       ...W.poses.map(ref => ['pose', ref]),
       ...W.exprs.map(ref => ['expr', ref]),
       ...W.extraRefs.map(ref => [A.ITEMS[ref.k]?.type || 'other', ref]),
-    ];
+    ].filter(([,ref]) => A.refAllowed(ref));
   }
 
   function paintBoard() {
@@ -437,27 +468,28 @@
     const chosen = chosenBoardRefs();
     $('#studioReferenceCount').textContent = String(chosen.length);
     syncCanvasView();
-    $('#wbCanvasTitle').textContent = output ? '生成结果' : chosen.length ? '参考画板' : '预览';
+    $('#wbCanvasTitle').textContent = output ? '工作台结果' : chosen.length ? '参考画板' : '预览';
     const ratio = $('#wbAR').value;
     $('#wbCanvasRatio').textContent = !output && ratio !== 'auto' ? ratio : '';
     if (output) return;
 
     const refs = chosen;
     const cards = $('#wbBoardCards');
+    cards.dataset.count = String(refs.length);
     cards.classList.toggle('many', refs.length > 3);
     cards.innerHTML = refs
       .map(([type, ref], idx) => {
         const item = A.ITEMS[ref.k];
-        const source = thumbnail(ref, item);
+        const source = ref.url || (item.angles ? item.angles[ref.ai ?? item.ai].i : item.m || item.i);
         const material = item?.type || type;
         const label = item ? A.title(item) : ref.name || boardLabels[type];
-        const angle = item?.angles?.[ref.ai ?? item.ai]?.zh;
-        const idxBadge = `<i class="board-idx" aria-hidden="true">${idx + 1}</i>`;
-        const angBadge = angle ? `<em class="board-ang">${esc(angle)}</em>` : '';
-        return `<button class="board-card" data-pick="${material}" data-type="${material}"${item ? ` data-pk-key="${esc(item.k)}"` : ''} title="${esc(label)}"><img src="${esc(source)}" alt="${esc(label)}"${item?.ref ? ` referrerpolicy="${esc(item.ref)}"` : ''}><span>${idxBadge}<b class="board-label">${boardLabels[material]}</b>${angBadge}</span></button>`;
+        const iconSelector = type === 'portrait' ? '.person-step' : type === 'costume' ? '.garment-step' : type === 'pose' ? '[data-s="3"]' : '#wbOther';
+        const icon = $(iconSelector).querySelector('.material-icon').outerHTML;
+        return `<article class="board-card" tabindex="-1" data-type="${material}"${item ? ` data-pk-key="${esc(item.k)}"` : ''}><button type="button" class="board-image" data-pick="${material}" title="${esc(label)}"><img src="${esc(source)}" alt="${esc(label)}"${item?.ref ? ` referrerpolicy="${esc(item.ref)}"` : ''}></button><footer>${icon}<span class="board-caption"><b class="board-label" title="${esc(label)}" translate="no">${esc(label)}</b><small>${boardLabels[material]}</small></span><details class="board-menu"><summary aria-label="更多操作" title="更多操作">···</summary><div><button type="button" data-pick="${material}">选择参考</button><button type="button" data-board-remove="${idx}">移除参考</button></div></details></footer></article>`;
       })
       .join('');
 
+    if (refs.length) cards.insertAdjacentHTML('beforeend', '<section class="board-add-card" aria-label="添加参考"><span class="board-add-icon" aria-hidden="true">＋</span><b>继续添加参考</b><div class="board-add-types"><button type="button" data-pick="portrait">人物</button><button type="button" data-pick="costume">服装</button><button type="button" data-pick="pose">姿势</button><button type="button" data-pick="expr">其他素材</button></div></section>');
     $('#wbExamples').hidden = chosen.length > 0;
   }
 
@@ -534,7 +566,7 @@
   $('#wbShuffle')?.addEventListener('click', () => loadExample(true));
   $('#wbCanvasSwitch')?.addEventListener('click', e => {
     const b = e.target.closest('[data-cv]');
-    if (!b || !W.results.length) return;
+    if (!b || b.disabled) return;
     W.view = b.dataset.cv;
     paintBoard();
   });
@@ -667,7 +699,7 @@
     }
 
     const jobs = nJobs();
-    if (!W.busy) $('#wbGo').textContent = configured() ? '生成' : '配置生图服务';
+    if (!W.busy) $('#wbGo').textContent = '生成';
     $('#wbEst').textContent = `将生成 ${jobs} 张`;
     updateStart();
     paintBoard();
@@ -762,6 +794,16 @@
   $('#studio').addEventListener('click', e => {
     const t = e.target;
     let b;
+    if ((b = t.closest('[data-board-remove]'))) {
+      const [type, ref] = chosenBoardRefs()[Number(b.dataset.boardRemove)];
+      const slot = type === 'portrait' ? 'persons' : type === 'costume' ? 'garments' : type === 'pose' ? 'poses' : type === 'expr' ? 'exprs' : 'extraRefs';
+      W[slot] = W[slot].filter(value => value !== ref);
+      if (ref.blob) URL.revokeObjectURL(ref.url);
+      render();
+      const cards = $$('#wbBoardCards .board-image');
+      (cards[Math.min(Number(b.dataset.boardRemove), cards.length - 1)] || $('#studioReferences > summary')).focus({preventScroll: true});
+      return;
+    }
     if ((b = t.closest('[data-rm]'))) {
       const refs = { pose: W.poses, expr: W.exprs, costume: W.garments, other: W.extraRefs }[b.dataset.rm];
       const index = Number(b.dataset.i);
@@ -823,6 +865,7 @@
   $('#wbReP').onclick = () => { reprompt(true); saveDraft(); updateStart(); toast('已按当前选择重新生成提示词'); };
 
   function copyStudioBrief(text, inputs, lang) {
+    if (!A.inputRefs(inputs).every(A.refAllowed)) return toast('参考素材不可用；18+需登录、管理员批准并开启');
     if (!$('#copyRefs').checked) return A.copy(text, '提示词');
     const selected = [
       ...(inputs.persons || []),
@@ -849,6 +892,7 @@
   let pkTimer;
   let pkFav = false;
   let pkCat = '';
+  let pkGarment = '';
   let pkMatches = [];
   let pkRendered = 0;
 
@@ -869,6 +913,8 @@
     $('#pkQ').value = '';
     pkFav = false;
     pkCat = '';
+    pkGarment = '';
+    $('#pkMore').open = false;
     openDialog($('#pk'), $('#pkQ'), opener);
     showPickerType(type, null, initialKey);
   }
@@ -913,16 +959,49 @@
     }
     if (pkCat && !counts.has(pkCat)) pkCat = '';
     const entries = [...counts.entries()].sort((a, b) => b[1] - a[1]);
-    if (entries.length >= 2) {
-      catsEl.innerHTML =
+    const costume = pkType === 'costume';
+    const categories = entries.length >= 2
+      ?
         `<button type="button" class="chip ${!pkCat ? 'on' : ''}" data-pk-cat="" aria-pressed="${!pkCat}">全部</button>` +
-        entries.map(([cat, n]) => `<button type="button" class="chip ${pkCat === cat ? 'on' : ''}" data-pk-cat="${esc(cat)}" aria-pressed="${pkCat === cat}">${esc(cat)}<i>${n}</i></button>`).join('');
-      catsEl.hidden = false;
-    } else {
-      catsEl.innerHTML = '';
-      catsEl.hidden = true;
+        entries.map(([cat, n]) => `<button type="button" class="chip ${pkCat === cat ? 'on' : ''}" data-pk-cat="${esc(cat)}" aria-pressed="${pkCat === cat}">${esc(cat)}<i>${n}</i></button>`).join('')
+      : '';
+    catsEl.innerHTML = costume ? '' : categories;
+    catsEl.hidden = !catsEl.innerHTML;
+    $('#pkSourceCats').innerHTML = costume ? categories : '';
+    $('#pkSourceCats').hidden = !costume || !categories;
+    $('#pkGarmentCats').hidden = !costume;
+    $('#pkGarmentCats').innerHTML = costume ? ['', '上衣', '下装', '连衣裙', '外套', '套装', '内衣', '配饰'].map(value =>
+      `<button type="button" class="chip${pkGarment === value ? ' on' : ''}" data-pk-garment="${value}" aria-pressed="${pkGarment === value}">${value || '全部'}</button>`).join('') : '';
+    $('#pkMore').hidden = $('#pkMaterialTypes').hidden && $('#pkSourceCats').hidden;
+    bar.hidden = favBtn.hidden && catsEl.hidden && !costume && $('#pkMore').hidden;
+  }
+
+  function drawPickerSelection() {
+    const refs = pickerRefs();
+    const count = refs.length;
+    $('#pkSelectedCount').innerHTML = `<span>已选</span> <b>${count}</b> <span>项</span>`;
+    for (const button of [$('#pkDone'), $('#pkDoneBottom')]) button.textContent = `完成（${count}）`;
+    $('#pkSelected').innerHTML = refs.map((ref, index) => {
+      const item = A.ITEMS[ref.k];
+      const label = item ? A.title(item) : ref.name || '人物照片';
+      const src = thumbnail(ref, item);
+      return `<button type="button" data-pk-remove="${index}" title="移除 ${esc(label)}" aria-label="移除 ${esc(label)}"><img src="${esc(src)}" data-type="${item?.type || 'upload'}"${item?.ref ? ` referrerpolicy="${esc(item.ref)}"` : ''} alt=""></button>`;
+    }).join('');
+  }
+
+  function removePickerReference(index) {
+    const refs = pickerRefs(), ref = refs[index];
+    if (!ref) return;
+    if (pkSink) pkSink.toggle(ref.k, ref.ai);
+    else {
+      if (ref.blob) URL.revokeObjectURL(ref.url);
+      refs.splice(index, 1);
     }
-    bar.hidden = favBtn.hidden && catsEl.hidden;
+    drawPk();
+    drawPickerSelection();
+    if (poseType(pkType)) $('#pkT').textContent = pickerPoseTitle();
+    const buttons = $('#pkSelected').querySelectorAll('button');
+    (buttons[Math.min(index, buttons.length - 1)] || $('#pkDoneBottom')).focus({preventScroll:true});
   }
 
   async function showPickerType(type, anchor, initialKey) {
@@ -930,7 +1009,9 @@
     const prevPose = poseType(pkType) && poseType(type);
     pkType = type;
     pkItems = null;
-    if (!prevPose) { pkFav = false; pkCat = ''; }
+    if (!prevPose) { pkFav = false; pkCat = ''; pkGarment = ''; }
+    $('#pk').dataset.type = type;
+    $('#pkQ').placeholder = type === 'costume' ? '搜索服装关键词，如：连衣裙、外套…' : '搜索素材关键词…';
 
     const poses = poseType(type);
     $('#pkPoseTypes').hidden = !poses;
@@ -972,6 +1053,7 @@
       }
       drawPkFilters();
       drawPk(initialKey);
+      drawPickerSelection();
       if (initialKey) grid.querySelector(`[data-k="${CSS.escape(initialKey)}"]`)?.scrollIntoView({ block: 'nearest' });
       if (anchor) {
         for (const { item, angle, offset } of anchor.visible) {
@@ -1008,6 +1090,7 @@
       if (!A.ok(it)) return false;
       if (pkFav && !A.st.fav.has(it.k)) return false;
       if (pkCat && pkItemCat(it) !== pkCat) return false;
+      if (pkGarment && !(pkGarment === '配饰' ? window.PoseWearCostume.values(it, 'kind').includes('鞋包配饰') : window.PoseWearCostume.values(it, 'garment').includes(pkGarment))) return false;
       if (!words.length) return true;
       const text = [
         it.id, it.no, it.ti, it.zh, it.en, it.ja,
@@ -1071,25 +1154,35 @@
     if (!pkSink) render();
     pkSink = null;
     closeDialog(dialog);
-    if (opener?.dataset.pick && !opener.isConnected) {
+    if (opener?.dataset.pick && (!opener.isConnected || !opener.getClientRects().length)) {
       const type = opener.dataset.pick === 'depth' ? 'pose' : opener.dataset.pick;
       const key = opener.dataset.pkKey;
       const board = key && $('#wbBoardCards').querySelector(`[data-pk-key="${CSS.escape(key)}"]`);
+      const add = opener.closest('.board-add-card') && $('#wbBoardCards').querySelector(`.board-add-card [data-pick="${CSS.escape(type)}"]`);
       const slot = [...$$(`#studio .step [data-pick="${CSS.escape(type)}"]`)].find(el => el.getClientRects().length);
-      (board || slot || $('#wbOther summary')).focus({ preventScroll: true });
+      (add || board?.querySelector('.board-image') || $('#wbBoardCards .board-image') || slot || $('#studioReferences > summary')).focus({ preventScroll: true });
     }
   }
   $('#pkX').onclick = pkClose;
-  $('#pkDone').onclick = pkClose;
+  $('#pkDone').onclick = $('#pkDoneBottom').onclick = pkClose;
   $('#pk').onclick = e => {
     if (e.target.id === 'pk') return pkClose();
+    if (!e.target.closest('#pkMore')) $('#pkMore').open = false;
+    const remove = e.target.closest('[data-pk-remove]');
+    if (remove) return removePickerReference(+remove.dataset.pkRemove);
     if (e.target.closest('#pkFavOnly')) { pkFav = !pkFav; drawPkFilters(); drawPk(); return; }
+    const garment = e.target.closest('[data-pk-garment]');
+    if (garment) { pkGarment = garment.dataset.pkGarment; drawPkFilters(); drawPk(); return; }
     const catBtn = e.target.closest('[data-pk-cat]');
-    if (catBtn) { pkCat = catBtn.dataset.pkCat; drawPkFilters(); drawPk(); return; }
+    if (catBtn) { pkCat = catBtn.dataset.pkCat; $('#pkMore').open = false; drawPkFilters(); drawPk(); return; }
     const tab = e.target.closest('[data-pk-type]');
     if (tab) { if (tab.dataset.pkType !== pkType) showPickerType(tab.dataset.pkType, pickerAnchor()); return; }
     const material = e.target.closest('[data-pk-material]');
-    if (material) { if (material.dataset.pkMaterial !== pkType) showPickerType(material.dataset.pkMaterial); return; }
+    if (material) {
+      $('#pkMore').open = false;
+      if (material.dataset.pkMaterial !== pkType) showPickerType(material.dataset.pkMaterial);
+      return;
+    }
 
     const card = e.target.closest('#pkG [data-k]');
     if (!card) return;
@@ -1132,6 +1225,7 @@
     card.classList.toggle('on', on);
     card.setAttribute('aria-pressed', on);
     pkLastId = item.id;
+    drawPickerSelection();
   };
 
   // ---------- Neutral Wording Rewriter (reduces false safety flags without altering outfit/pose) ----------
@@ -1175,7 +1269,7 @@
   };
 
   const isAdultJob = (garments, set) =>
-    [...garments, ...set].some(g => g.kind === 'lib' && A.ITEMS[g.k] && A.ITEMS[g.k].a);
+    [...garments, ...set].some(g => g.adult || A.ITEMS[g.k]?.a);
 
   function neutralize(text, lang) {
     let out = text;
@@ -1234,6 +1328,8 @@
     $('#cfModel').value = settings.model;
     $('#cfModel').placeholder = P.model;
     $('#cfModels').innerHTML = P.models.map(m => `<option value="${m}">`).join('');
+    $('#cfModelMenu').innerHTML = P.models.map(m => `<button type="button" role="option" aria-selected="${m === settings.model}" data-model="${esc(m)}">${esc(m)}</button>`).join('');
+    setModelMenu(false);
     $('#cfField').value = settings.field;
     $('#cfProto').value = settings.proto;
     $('#cfProtoW').hidden = settings.prov !== 'custom';
@@ -1283,7 +1379,9 @@
 
   function cfgOpen() {
     $('#cfKey').type = 'password';
-    $('#cfEye').textContent = '显示';
+    $('#cfEye').setAttribute('aria-label', '显示密钥');
+    $('#cfEye').setAttribute('aria-pressed', 'false');
+    $('#cfAdvanced').open = false;
     cfgFill(cfg);
     openDialog($('#cfg'), $('[name=prov]:checked'));
   }
@@ -1308,7 +1406,33 @@
   $('#cfEye').onclick = () => {
     const k = $('#cfKey');
     k.type = k.type === 'password' ? 'text' : 'password';
-    $('#cfEye').textContent = k.type === 'password' ? '显示' : '隐藏';
+    $('#cfEye').setAttribute('aria-label', k.type === 'password' ? '显示密钥' : '隐藏密钥');
+    $('#cfEye').setAttribute('aria-pressed', String(k.type !== 'password'));
+  };
+  function setModelMenu(open) {
+    $('#cfModelMenu').hidden = !open;
+    $('#cfModel').setAttribute('aria-expanded', String(open));
+    $('#cfModelToggle').setAttribute('aria-expanded', String(open));
+  }
+  $('#cfModelToggle').onclick = () => {
+    setModelMenu($('#cfModelMenu').hidden);
+    if (!$('#cfModelMenu').hidden) $('#cfModelMenu button')?.focus();
+  };
+  $('#cfModelMenu').onclick = event => {
+    const button = event.target.closest('[data-model]');
+    if (!button) return;
+    $('#cfModel').value = button.dataset.model;
+    for (const option of $('#cfModelMenu').children) option.setAttribute('aria-selected', String(option === button));
+    $('#cfModel').dispatchEvent(new Event('input', {bubbles:true}));
+    setModelMenu(false); $('#cfModel').focus();
+  };
+  $('#cfg').addEventListener('pointerdown', event => {if (!event.target.closest('.api-model')) setModelMenu(false);});
+  $('#cfModelMenu').onkeydown = event => {
+    if (!['ArrowDown','ArrowUp','Escape'].includes(event.key)) return;
+    event.preventDefault(); event.stopPropagation();
+    if (event.key === 'Escape') {setModelMenu(false); $('#cfModelToggle').focus(); return;}
+    const options = [...$('#cfModelMenu').children], index = options.indexOf(document.activeElement);
+    options[(index + (event.key === 'ArrowDown' ? 1 : -1) + options.length) % options.length]?.focus();
   };
   async function persistConfig(next) {
     if (window.PoseWearAccount) return window.PoseWearAccount.saveConfig(next);
@@ -1416,9 +1540,12 @@
     panel.hidden = !on;
     go.classList.toggle('run', on);
     go.disabled = on;
+    $('#wbAgain').disabled = on;
+    $('#wbResultAdd').disabled = on;
     clearInterval(tick);
     if (!on) { render(); return; }
     go.textContent = '生成中…';
+    syncCanvasView();
     document.dispatchEvent(new Event('posewear:studio-preview'));
     const started = Date.now();
     const update = () => {
@@ -1477,7 +1604,7 @@
   function recordInputs(batch, job, imgs) {
     const ref = item => ({ k: item.k, ai: item.ai });
     return {
-      persons: batch.persons.map((p, i) => ({ k: p.k, w: p.w, h: p.h, ...(i ? { blob: imgs[i] } : {}) })),
+      persons: batch.persons.map((p, i) => ({ k: p.k, adult: p.adult || !!A.ITEMS[p.k]?.a, w: p.w, h: p.h, ...(i ? { blob: imgs[i] } : {}) })),
       garments: batch.garments.map(g => (g.kind === 'file' ? { name: g.name, blob: g.blob } : ref(g))),
       poses: job.set.map(ref),
       exprs: batch.exprs.map(ref),
@@ -1496,7 +1623,12 @@
       const need = updateStart();
       if (need.length) return toast('请先' + need.join('、'));
     }
-    const batch = opts.retry || jobBatch(opts);
+    let batch;
+    try {
+      if (!opts.selection) await A.verifyRefs(A.inputRefs(W));
+      batch = opts.retry || jobBatch(opts);
+      await A.verifyRefs([...batch.persons, ...batch.garments, ...batch.exprs, ...batch.extraRefs, ...batch.jobs.flatMap(job => job.set)]);
+    } catch (error) {outcome.errs.push(error); toast(error.message); return outcome;}
     if (!batch.jobs[0].original.trim()) { outcome.errs.push(Error('选择素材或输入提示词')); return outcome; }
     if (!configured()) { toast('请先配置你的 API'); cfgOpen(); outcome.nokey = true; return outcome; }
     const invalid = configError(cfg);
@@ -1530,6 +1662,7 @@
         try {
           const items = [...batch.persons, ...batch.garments, ...job.set, ...batch.exprs, ...batch.extraRefs];
           const imgs = await Promise.all(items.map(imageFor));
+          await A.verifyRefs(items);
           signal.throwIfAborted();
           stage(total > 1 ? `模型正在绘制… 共 ${total} 张` : '模型正在绘制…');
           W.lastSent = job.prompt;
@@ -1564,7 +1697,10 @@
           }
 
           if (result.warn) warnings.add(result.warn);
+          signal.throwIfAborted();
+          await A.verifyRefs(items);
           const rec = {
+            adult: items.some(ref => ref.adult || A.ITEMS[ref.k]?.a),
             t: Date.now() + Math.random(),
             prov: settings.prov,
             model: modelOf(settings),
@@ -1683,7 +1819,7 @@
   });
 
   $('#wbGo').onclick = () => run();
-  $('#wbAgain').onclick = () => run();
+  $('#wbAgain').onclick = () => { show(W.ri); run(); };
   $('#wbStop').onclick = () => W.busy?.abort();
 
   // ---------- Result Display & Comparison ----------
@@ -1693,65 +1829,133 @@
     return ru.get(blob);
   };
 
+  // Keep the comparison divider inside the actual image, including portrait results.
+  function sizeResultPreview() {
+    if ($('#studio').dataset.result !== 'true') return;
+    const image = $('#wbAfter'), stage = $('#wbStage');
+    if (!image.complete || !image.naturalWidth || !stage.clientHeight) return;
+    const style = getComputedStyle(stage);
+    const width = stage.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+    const height = stage.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
+    const scale = Math.min(width / image.naturalWidth, height / image.naturalHeight);
+    if (scale <= 0) return;
+    $('#wbCmp').style.width = `${image.naturalWidth * scale}px`;
+    $('#wbCmp').style.height = `${image.naturalHeight * scale}px`;
+  }
+  $('#wbAfter').addEventListener('load', sizeResultPreview);
+  new ResizeObserver(sizeResultPreview).observe($('#wbStage'));
+
   function setX(x) {
     $('#wbCmp').style.setProperty('--x', x + '%');
     $('#wbRange').value = x;
   }
   $('#wbRange').oninput = e => setX(e.target.value);
+  document.addEventListener('pointerdown', event => {
+    const details = $('#wbSentD');
+    if (details.open && !details.contains(event.target)) details.open = false;
+  });
+  $('#wbSentD').addEventListener('keydown', event => {
+    if (event.key !== 'Escape' || !event.currentTarget.open) return;
+    event.stopPropagation();
+    event.currentTarget.open = false;
+    event.currentTarget.querySelector('summary').focus();
+  });
+
+  function editResult() {
+    W.view = 'board';
+    paintBoard();
+    document.dispatchEvent(new Event('posewear:studio-edit'));
+  }
+  $('#wbResultAdd').onclick = editResult;
+
+  function resultFilmstrip(record, index) {
+    $('#wbResultCount').textContent = W.results.length;
+    $('#wbResultOriginal').innerHTML = record.before
+      ? `<button type="button" data-result-original aria-label="查看原图" aria-pressed="false"><img src="${U(record.before)}" alt="原始照片"></button>` : '';
+    $('#wbRes').innerHTML = W.results.map((result, i) =>
+      `<button type="button" data-ri="${i}" class="${i === index ? 'on' : ''}" aria-pressed="${i === index}" aria-label="${esc(window.PWLocale.t('生成结果'))} ${i + 1}"><img src="${U(result.after)}" alt="${esc(window.PWLocale.t('生成结果'))} ${i + 1}"><span class="result-index" translate="no">${i + 1}</span></button>`
+    ).join('');
+    const inputs = record.inputs || {};
+    const refs = [...(inputs.garments || []), ...(inputs.poses || []), ...(inputs.exprs || []), ...(inputs.extraRefs || [])];
+    $('#wbResultMaterials').innerHTML = refs.map((ref, i) => {
+      const item = A.ITEMS[ref.k];
+      const source = ref.blob ? U(ref.blob) : item && thumbnail(ref, item);
+      if (!source) return '';
+      const label = item ? A.title(item) : ref.name || '参考素材';
+      return `<button type="button" data-result-material="${i}" title="${esc(label)}" aria-label="${esc(label)}" aria-pressed="false"><img src="${esc(source)}" alt="${esc(label)}"${item?.ref ? ` referrerpolicy="${esc(item.ref)}"` : ''}></button>`;
+    }).join('');
+  }
+
+  function previewResultSource(source, label) {
+    W.resultSource = source;
+    $('#wbAfter').src = source;
+    $('#wbAfter').alt = label;
+    $('#wbResultViewing').textContent = label;
+    $('#wbCmp').classList.add('solo');
+    $('#wbDl').disabled = true;
+    $('#wbUse').disabled = true;
+    $('#wbCmpT').setAttribute('aria-pressed', 'false');
+    $$('#wbResultStrip .on').forEach(button => button.classList.remove('on'));
+    $$('#wbResultStrip [aria-pressed=true]').forEach(button => button.setAttribute('aria-pressed', 'false'));
+  }
+  $('#wbResultOriginal').onclick = () => {
+    const record = W.results[W.ri];
+    if (!record?.before) return;
+    previewResultSource(U(record.before), '原始照片');
+    $('#wbResultOriginal button').setAttribute('aria-pressed', 'true');
+  };
+  $('#wbResultMaterials').onclick = event => {
+    const button = event.target.closest('[data-result-material]');
+    if (!button) return;
+    previewResultSource(button.querySelector('img').src, button.querySelector('img').alt);
+    $('#wbResultOriginal button')?.setAttribute('aria-pressed', 'false');
+    $('#wbResultMaterials .on')?.classList.remove('on');
+    button.classList.add('on');
+    button.setAttribute('aria-pressed', 'true');
+  };
 
   function show(i, meta) {
     const r = W.results[i];
+    if (r && !A.recordAllowed(r)) return toast('此生成记录的受限素材当前无权访问');
     if (!r) return;
     W.view = 'result';
-    let details = $('#wbSentD');
-    if (!details) {
-      details = document.createElement('details');
-      details.id = 'wbSentD';
-      details.className = 'raw sent';
-      $('#wbOutAct').after(details);
-    }
+    const details = $('#wbSentD');
+    details.open = false;
     details.hidden = !r.prompt;
     details.innerHTML = r.prompt
-      ? `<summary>查看原始信息${r.neutral ? ' · 已减少误拦截' : ''}</summary><pre>${esc((r.orig ? '原提示词：\n' + r.orig + '\n\n实际发送：\n' : '实际发送：\n') + r.prompt)}</pre>`
+      ? `<summary>查看提示词${r.neutral ? ' · 已减少误拦截' : ''}</summary><pre>${esc((r.orig ? '原提示词：\n' + r.orig + '\n\n实际发送：\n' : '实际发送：\n') + r.prompt)}</pre>`
       : '';
 
     W.ri = i;
+    W.resultSource = null;
+    $('#wbDl').disabled = false;
+    $('#wbUse').disabled = false;
     const afterUrl = U(r.after);
     const hasBefore = !!r.before;
     $('#wbAfter').src = afterUrl;
+    $('#wbAfter').alt = '生成结果';
+    $('#wbResultViewing').textContent = `生成结果 ${i + 1} / ${W.results.length}`;
     if (hasBefore) $('#wbBefore').src = U(r.before);
     $('#wbCmp').classList.toggle('solo', !hasBefore || !W.cmp);
     $('#wbCmpT').hidden = !hasBefore;
-    $('#wbCmpT').textContent = W.cmp ? '关闭对比' : '前后对比';
-    syncCanvasView();
-    $('#wbCanvasTitle').textContent = '生成结果';
-    $('#wbCanvasRatio').textContent = '';
+    $('#wbCmpT').textContent = '对比原图';
+    $('#wbCmpT').setAttribute('aria-pressed', String(hasBefore && W.cmp));
     $('#wbErr').hidden = true;
+    syncCanvasView();
+    $('#wbCanvasTitle').textContent = '工作台结果';
+    $('#wbCanvasRatio').textContent = '';
     setX(50);
-    $('#wbZip').hidden = W.results.length < 2;
+    $('#wbZip').hidden = false;
 
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
       $('#wbAfter').animate(
         [{ opacity: 0, transform: 'scale(1.03)', filter: 'blur(8px)' }, { opacity: 1, transform: 'none', filter: 'none' }],
         { duration: 620, easing: 'cubic-bezier(.16,1,.3,1)' }
       );
-      if (hasBefore && W.cmp && !W._wig) {
-        W._wig = 1;
-        const t0 = performance.now();
-        const wiggle = t => {
-          const p = (t - t0) / 1400;
-          if (p >= 1) return setX(50);
-          setX(50 + Math.sin(p * Math.PI * 2) * 12 * (1 - p));
-          requestAnimationFrame(wiggle);
-        };
-        setTimeout(() => requestAnimationFrame(wiggle), 500);
-      }
     }
 
     $('#wbMeta').textContent = meta || ((PROV[r.prov] || { name: r.prov }).name + ' · ' + r.model + (r.label ? ' · ' + r.label : ''));
-    $('#wbRes').innerHTML = W.results
-      .map((x, j) => `<button data-ri="${j}" class="${j === i ? 'on' : ''}"><img src="${U(x.after)}" alt="结果 ${j + 1}"></button>`)
-      .join('');
+    resultFilmstrip(r, i);
     document.dispatchEvent(new Event('posewear:studio-preview'));
     const rect = $('#wbStage').getBoundingClientRect();
     if (rect.bottom < 0 || rect.top > innerHeight) {
@@ -1760,11 +1964,11 @@
   }
 
   $('#wbRes').onclick = e => { const b = e.target.closest('[data-ri]'); if (b) show(+b.dataset.ri); };
-  $('#wbCmpT').onclick = () => { W.cmp = !W.cmp; show(W.ri); };
+  $('#wbCmpT').onclick = () => { W.cmp = W.resultSource ? true : !W.cmp; show(W.ri); };
   $('#wbZip').onclick = async () => {
     if (!window.makeZip) return;
     const ts = stamp(new Date());
-    const files = W.results.map((r, i) => ({
+    const files = W.results.filter(A.recordAllowed).map((r, i) => ({
       name: `posewear-${r.mode === 'gen' ? 'gen' : 'tryon'}-${ts}-${String(i + 1).padStart(2, '0')}.png`,
       blob: r.after,
     }));
@@ -1799,7 +2003,7 @@
   };
   $('#wbDl').onclick = () => {
     const r = W.results[W.ri];
-    if (!r) return;
+    if (!r || !A.recordAllowed(r)) return;
     const link = document.createElement('a');
     link.href = U(r.after);
     link.download = `posewear-${r.mode === 'gen' ? 'gen' : 'tryon'}-${stamp(new Date(r.t))}-${String(W.ri + 1).padStart(2, '0')}.png`;
@@ -1807,9 +2011,11 @@
   };
   $('#wbUse').onclick = async () => {
     const r = W.results[W.ri];
-    if (!r) return;
+    if (!r || !A.recordAllowed(r)) return;
+    try {await A.verifyRefs(A.inputRefs(r.inputs));} catch (error) {return toast(error.message);}
     const x = await toJpeg(U(r.after), 1536);
-    W.persons = [{ blob: x.blob, url: URL.createObjectURL(x.blob), w: x.w, h: x.h }];
+    W.persons = [{ blob: x.blob, adult: A.recordIsAdult(r), url: URL.createObjectURL(x.blob), w: x.w, h: x.h }];
+    editResult();
     render();
     toast('已将结果设为新的人物照片');
   };
@@ -1856,6 +2062,8 @@
       return;
     }
     list.sort((a, b) => b.t - a.t);
+    await A.needKeys(list.flatMap(record => A.inputRefs(record.inputs).map(ref => ref.k).filter(Boolean)));
+    list = list.filter(A.recordAllowed);
     histUrls.forEach(URL.revokeObjectURL);
     histUrls = [];
     const recent = list.slice(0, 30);
@@ -1893,6 +2101,9 @@
     if (!card) return;
     const rec = W.hist.find(x => x.t == card.dataset.t);
     if (rec) {
+      const refs = ['garments', 'poses', 'exprs', 'extraRefs'].flatMap(key => rec.inputs?.[key] || []);
+      try { await A.needKeys(refs.map(ref => ref.k).filter(Boolean)); }
+      catch (error) { toast(window.PWLocale.t('历史参考素材加载失败') + ': ' + error.message); }
       W.results = [rec];
       show(0, `${(PROV[rec.prov] || { name: rec.prov }).name} · ${rec.model} · ${new Date(rec.t).toLocaleString('zh-CN')}`);
       $('#wbStage').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'nearest' });
@@ -1913,11 +2124,12 @@
   const libItem = ref => ({ kind: 'lib', k: ref.k, ai: ref.ai ?? A.ITEMS[ref.k]?.ai });
   const fileItem = (blob, name) => ({ kind: 'file', blob, name, url: URL.createObjectURL(blob) });
 
-  function groupLibraryRefs(refs) {
+  function groupLibraryRefs(refs, strict = true) {
     const groups = { portrait: [], garment: [], pose: [], expr: [], extra: [] };
     for (const ref of refs) {
       const item = A.ITEMS[ref.k];
-      if (item) groups[A.studioSlot(item.type)].push(libItem(ref));
+      if (!A.ok(item)) {if (strict) throw Error('参考素材不可用；18+需登录、管理员批准并开启'); continue;}
+      groups[A.studioSlot(item.type)].push(libItem(ref));
     }
     return groups;
   }
@@ -1929,7 +2141,7 @@
         const refs = [...(g0.r || []), ...(g0.g || []), ...(g0.p || []), ...(g0.e || []), ...(g0.x || [])]
           .map(saved => (Array.isArray(saved) ? { k: saved[0], ai: saved[1] } : { k: saved }));
         await A.needKeys(refs.map(ref => ref.k));
-        const groups = groupLibraryRefs(refs);
+        const groups = groupLibraryRefs(refs, false);
         if (!W.persons.length) W.persons = groups.portrait.slice(0, 3).map(libPortrait);
         if (!W.garments.length) W.garments = groups.garment.slice(0, 2);
         if (!W.poses.length) W.poses = groups.pose.slice(0, 6);
@@ -2044,6 +2256,7 @@
   }
 
   async function pick(it) {
+    await A.verifyRefs([it]);
     await init();
     if (it.type === 'pose' || it.type === 'depth') {
       if (!W.poses.some(p => p.k === it.k)) {
@@ -2074,6 +2287,8 @@
     const savedRefs = [...garments, ...(inputs?.poses || []), ...(inputs?.exprs || []), ...(inputs?.extraRefs || [])].filter(ref => ref.k);
     const personKeys = (inputs?.persons || []).filter(ref => ref.k).map(ref => ref.k);
     try { await A.needKeys([...personKeys, ...savedRefs.map(ref => ref.k)]); } catch { problems.push('部分素材库未能加载'); }
+    if (!A.recordAllowed(r)) throw Error('历史记录包含无权使用的参考素材');
+    await A.verifyRefs(A.inputRefs(inputs));
     if (savedRefs.some(ref => !A.ITEMS[ref.k])) problems.push('部分参考图需重选');
 
     const groups = groupLibraryRefs(savedRefs);
@@ -2099,7 +2314,7 @@
         const image = await createImageBitmap(blob).catch(() => null);
         if (image) { w = image.width; h = image.height; image.close(); }
       }
-      W.persons.push({ blob, k: p.k, w: w || '?', h: h || '?', url: URL.createObjectURL(blob) });
+      W.persons.push({ blob, k: p.k, adult: p.adult || r.adult, w: w || '?', h: h || '?', url: URL.createObjectURL(blob) });
     }
 
     autoMode = false;
@@ -2125,6 +2340,27 @@
 
   window.WB = {
     applyConfig,
+    restrictAdult() {
+      const affected = A.inputRefs(W).some(ref => ref.adult || A.ITEMS[ref.k]?.a);
+      if (affected || W.busy) W.busy?.abort();
+      pkClose();
+      for (const key of ['persons','garments','poses','exprs','extraRefs']) {
+        W[key] = W[key].filter(ref => {
+          const allowed = !ref.adult && (!ref.k || (A.ITEMS[ref.k] && !A.ITEMS[ref.k].a));
+          if (!allowed && ref.url?.startsWith('blob:')) URL.revokeObjectURL(ref.url);
+          return allowed;
+        });
+      }
+      W.results = W.results.filter(A.recordAllowed); retryBatch = null;
+      if (affected) {$('#wbPrompt').value=''; $('#wbExtra').value=''; W.dirty=false;}
+      if (!W.results.length) {
+        W.view='board';
+        for (const url of ru.values()) URL.revokeObjectURL(url); ru.clear();
+        for (const id of ['wbAfter','wbBefore']) $('#'+id).removeAttribute('src');
+        for (const id of ['wbRes','wbResultOriginal','wbResultMaterials']) $('#'+id).replaceChildren();
+      }
+      saveDraft(); render(); hist();
+    },
     resetAccount() {
       cfgClose(); pkClose();
       W.persons.forEach(ref => {if (ref.url?.startsWith('blob:')) URL.revokeObjectURL(ref.url);});
@@ -2153,6 +2389,9 @@
       };
     },
     copyStudioBrief,
+    previewItems,
+    resultCount: () => W.results.length,
+    selectPreviewResult: index => show(index),
     async show() {
       try {
         await init();
@@ -2198,6 +2437,15 @@
   addEventListener('keydown', e => {
     const dialog = !$('#pk').hidden ? $('#pk') : !$('#cfg').hidden ? $('#cfg') : null;
     if (!dialog) return;
+    if (dialog.id === 'cfg' && e.key === 'Escape' && !$('#cfModelMenu').hidden) {
+      e.preventDefault(); e.stopImmediatePropagation(); setModelMenu(false); $('#cfModelToggle').focus(); return;
+    }
+    if (dialog.id === 'pk' && (e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      $('#pkQ').focus();
+      return;
+    }
     if (e.key === 'Escape') {
       e.preventDefault();
       e.stopImmediatePropagation();

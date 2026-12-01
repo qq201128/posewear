@@ -30,7 +30,7 @@ const fs = require('fs');
   const n = await p.locator('#histGrid .hist-card').count();
   ok('记录页渲染 3 条', n === 3, 'cards=' + n);
   ok('导航计数 3', await p.evaluate(() => document.querySelector('#nHist').textContent == '3'), await p.evaluate(() => document.querySelector('#nHist').textContent));
-  ok('统计行含试穿/生图', await p.evaluate(() => /试穿/.test(document.querySelector('#histStats').textContent) && /生图/.test(document.querySelector('#histStats').textContent)), '');
+  ok('统计行显示真实总生成和近七天', await p.evaluate(() => document.querySelector('#histTotal').textContent === '3' && document.querySelector('#histWeek').textContent === '3'), '');
   // 全选
   await p.check('#histSelAll');
   await p.waitForTimeout(200);
@@ -50,7 +50,8 @@ const fs = require('fs');
   await p.locator('#lb').waitFor({state:'hidden'});
   ok('Esc 关闭灯箱', await p.evaluate(() => document.querySelector('#lb').hidden), '');
   // 删除一条
-  await p.click('#histGrid .hist-card [data-act="del"]');
+  await p.locator('#histGrid .hist-menu-footer summary').first().click();
+  await p.locator('#histGrid .hist-menu-footer [data-act="del"]').first().click();
   await p.waitForTimeout(600);
   ok('删除后剩 2 条', await p.evaluate(() => document.querySelectorAll('#histGrid .hist-card').length === 2), '');
   // 切回姿势库页面状态干净

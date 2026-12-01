@@ -10,7 +10,7 @@
 
   const state = {
     open: false,
-    dur: 60,
+    dur: 120,
     total: 10,
     pool: [],
     deck: [],
@@ -19,6 +19,7 @@
     rem: 60,
     last: 0,
     paused: false,
+    loading: false,
     sound: false,
     flip: false,
     grid: 0,
@@ -88,7 +89,7 @@
     if (favBtn) {
       favBtn.classList.toggle('on', isFav);
       favBtn.setAttribute('aria-pressed', String(isFav));
-      favBtn.textContent = isFav ? '♥ 已收藏' : '♡ 收藏';
+      favBtn.querySelector('span').textContent = isFav ? '已收藏' : '收藏';
     }
 
     const pairBtn = $('#sketch [data-skt="pair"]');
@@ -112,10 +113,22 @@
     }
   }
 
-  function showCard() {
+  function renderProgress() {
+    const cap = sessionCap(), label = `${state.i + 1} / ${cap || '∞'}`;
+    $('#skStep').textContent = $('#skProgressCount').textContent = label;
+    $('#skProg').style.transform = cap ? `scaleX(${(state.i + 1) / cap})` : 'scaleX(1)';
+    $('.sk-prog').setAttribute('aria-valuemax', String(cap || state.i + 1));
+    $('.sk-prog').setAttribute('aria-valuenow', String(state.i + 1));
+    $('.sk-prog').setAttribute('aria-valuetext', label);
+    $('.sk-prog').classList.toggle('unlimited', !cap);
+    $('#skPrev').disabled = state.i === 0;
+    $('#skTime').textContent = formatTime(Math.floor(state.dur - state.rem));
+    $('#skDuration').textContent = formatTime(state.dur);
+  }
+
+  function showCard(reset = true) {
     const it = state.deck[state.i];
     if (!it) return;
-    if (!state.seen.includes(it)) state.seen.push(it);
     const mate = app.poseCounterpart(it);
     const shown = state.pair && mate ? mate.item : it;
     const src = state.pair && mate
@@ -126,23 +139,34 @@
     const stage = $('#skStage');
     const frame = $('#skFrame');
     $('#skDone').hidden = true;
+    $('#skImageError').hidden = true;
     frame.hidden = false;
     stage.dataset.imgType = shown.type;
     img.referrerPolicy = shown.ref || '';
-    img.src = src;
+    state.loading = true;
+    const version = (img._version || 0) + 1; img._version = version;
+    img.onload = () => {
+      if (!state.open || img._version !== version) return;
+      state.loading = false; state.last = performance.now();
+      if (!state.seen.includes(it)) state.seen.push(it);
+      stage.removeAttribute('aria-busy');
+    };
+    img.onerror = () => {
+      if (!state.open || img._version !== version) return;
+      state.loading = true; frame.hidden = true; $('#skImageError').hidden = false;
+      stage.removeAttribute('aria-busy');
+    };
+    stage.setAttribute('aria-busy', 'true'); img.src = src;
     img.alt = app.title(shown);
 
-    const cap = sessionCap();
-    $('#skStep').textContent = `${state.i + 1} / ${cap || '∞'}`;
     const rawAng = it.angles?.[it.ai]?.zh;
     const locAng = rawAng ? (window.PWLocale ? window.PWLocale.t(rawAng) : rawAng) : '';
     $('#skName').textContent = app.title(it) + (locAng ? ' · ' + locAng : '');
 
-    state.rem = state.dur;
+    if (reset) state.rem = state.dur;
     state.beeped = 0;
     state.last = performance.now();
-    $('#skTime').textContent = formatTime(state.rem);
-    $('#skProg').style.transform = 'scaleX(1)';
+    renderProgress();
 
     const nextItem = state.deck[state.i + 1];
     if (nextItem) app.preload(app.big(nextItem));
@@ -159,14 +183,16 @@
     state.timer = null;
     state.paused = true;
     $('#skFrame').hidden = true;
+    $('#skImageError').hidden = true;
     $('#skDone').hidden = false;
-    $('#skProg').style.transform = 'scaleX(0)';
+    $('#skProg').style.transform = 'scaleX(1)';
     const unit = state.dur >= 60 ? `${Math.round(state.dur / 60)} 分钟` : `${state.dur} 秒`;
     $('#skSummary').textContent = `已完成 ${state.seen.length} 张参考练习（每张 ${unit}）`;
     $('#skRecap').innerHTML = state.seen
       .map(it => `<button type="button" data-sk-open="${esc(it.k)}" title="${esc(app.title(it))}"><img src="${esc(app.thumb(it))}" alt="${esc(app.title(it))}"${it.ref ? ` referrerpolicy="${esc(it.ref)}"` : ''}></button>`)
       .join('');
     chime(784, 0.25);
+    $('#skAgain').focus({preventScroll:true});
   }
 
   function step(delta) {
@@ -191,13 +217,12 @@
   }
 
   function tick() {
-    if (!state.open || state.paused || document.hidden) return;
+    if (!state.open || state.paused || state.loading || document.hidden) return;
     const now = performance.now();
     const dt = Math.min(0.5, (now - state.last) / 1000);
     state.last = now;
     state.rem = Math.max(0, state.rem - dt);
-    $('#skTime').textContent = formatTime(state.rem);
-    $('#skProg').style.transform = `scaleX(${Math.max(0, state.rem / state.dur)})`;
+    $('#skTime').textContent = formatTime(Math.floor(state.dur - state.rem));
     const ceil = Math.ceil(state.rem);
     if (ceil <= 3 && ceil >= 1 && state.beeped !== ceil) {
       state.beeped = ceil;
@@ -209,7 +234,8 @@
   function togglePause(force) {
     state.paused = force === undefined ? !state.paused : !!force;
     state.last = performance.now();
-    $('#skPause').textContent = state.paused ? '继续' : '暂停';
+    $('#skPauseLabel').textContent = state.paused ? '继续' : '暂停';
+    $('#skPause').setAttribute('aria-pressed', String(state.paused));
   }
 
   async function open(opts = {}) {
@@ -223,7 +249,10 @@
     }
     if (!pool.length) return app.toast('当前没有可用于速写的素材');
 
-    state.prevFocus = document.activeElement;
+    if (!state.open) {
+      state.prevFocus = document.activeElement;
+      state.previousPage = $('#shellPage').textContent;
+    }
     state.pool = pool.slice();
     state.deck = shuffle(pool.slice());
     state.i = 0;
@@ -236,6 +265,8 @@
     state.paused = false;
 
     $('#sketch').hidden = false;
+    document.body.classList.add('sketch-session');
+    $('#shellPage').textContent = '速写练习';
     document.body.style.overflow = 'hidden';
     $$('#skDur button').forEach(b => {
       const on = +b.dataset.sd === state.dur;
@@ -247,7 +278,7 @@
       b.classList.toggle('on', on);
       b.setAttribute('aria-pressed', String(on));
     });
-    $('#skPause').textContent = '暂停';
+    togglePause(false);
 
     showCard();
     clearInterval(state.timer);
@@ -261,6 +292,10 @@
     clearInterval(state.timer);
     state.timer = null;
     $('#sketch').hidden = true;
+    document.body.classList.remove('sketch-session');
+    $('#shellPage').textContent = state.previousPage;
+    $('#skImg')._version++;
+    $('#skImg').onload = $('#skImg').onerror = null;
     $('#skImg').removeAttribute('src');
     document.body.style.overflow = '';
     if (state.prevFocus?.isConnected) state.prevFocus.focus({ preventScroll: true });
@@ -269,6 +304,7 @@
 
   function handleKey(e) {
     if (!state.open) return false;
+    if (!$('#skDone').hidden && !['Escape', 'Tab'].includes(e.key)) return true;
     const k = (e.key || '').toLowerCase();
     if (e.key === 'Escape') { e.preventDefault(); close(); }
     else if (e.key === ' ' || e.code === 'Space') { e.preventDefault(); togglePause(); }
@@ -281,7 +317,7 @@
       const it = state.deck[state.i];
       if (it && app.poseCounterpart(it)) {
         state.pair = !state.pair;
-        showCard();
+        showCard(false);
       }
     } else if (k === 'f') {
       const it = state.deck[state.i];
@@ -308,6 +344,8 @@
     $('#skPause')?.addEventListener('click', () => togglePause());
     $('#skPrev')?.addEventListener('click', () => step(-1));
     $('#skNext')?.addEventListener('click', () => step(1));
+    $('#skSkip').onclick = () => step(1);
+    $('#skRetry').onclick = () => showCard();
     $('#skSound')?.addEventListener('click', () => {
       state.sound = !state.sound;
       renderTools();
@@ -327,8 +365,7 @@
         x.setAttribute('aria-pressed', String(on));
       });
       if ($('#skDone').hidden) {
-        $('#skTime').textContent = formatTime(state.rem);
-        $('#skProg').style.transform = 'scaleX(1)';
+        renderProgress();
       }
     });
 
@@ -341,7 +378,11 @@
         x.classList.toggle('on', on);
         x.setAttribute('aria-pressed', String(on));
       });
-      if ($('#skDone').hidden) $('#skStep').textContent = `${state.i + 1} / ${sessionCap() || '∞'}`;
+      $('#skCountMenu').open = false;
+      if ($('#skDone').hidden) {
+        if (sessionCap() && state.i >= sessionCap()) finish();
+        else renderProgress();
+      }
     });
 
     $('#sketch')?.addEventListener('click', e => {
@@ -354,7 +395,7 @@
         else if (action === 'gray') state.gray = !state.gray;
         else if (action === 'pair' && it && app.poseCounterpart(it)) {
           state.pair = !state.pair;
-          showCard();
+          showCard(false);
           return;
         } else if (action === 'fav' && it) {
           app.toggleFav(it.k);

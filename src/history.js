@@ -8,6 +8,21 @@
   const stamp = d => `${d.getFullYear()}${p2(d.getMonth() + 1)}${p2(d.getDate())}-${p2(d.getHours())}${p2(d.getMinutes())}`;
   const PROV_NAME = { openai: 'OpenAI', gemini: 'Gemini', seedream: '豆包', custom: '自定义' };
   const providerName = r => r.prov === 'local' ? (r.model || '本机引擎') : (PROV_NAME[r.prov] || r.prov);
+  const icon = paths => `<svg viewBox="0 0 24 24" aria-hidden="true">${paths}</svg>`;
+  const icons = {
+    download: icon('<path d="M5 16v5h14v-5M12 3v13m-5-5 5 5 5-5"/>'),
+    copy: icon('<rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 8V3H4v13h4"/>'),
+    more: icon('<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>'),
+    image: icon('<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8" cy="9" r="1.5"/><path d="m4 18 5-6 4 4 3-3 5 5"/>'),
+    calendar: icon('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 11h18m-13 4h3m2 0h3"/>'),
+    clock: icon('<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/>'),
+  };
+  const recordLabel = r => r.label || (r.prompt ? r.prompt.slice(0, 40) : (r.mode == 'gen' ? '自由生图' : '虚拟试穿'));
+  const recordMenu = placement => `<details class="hist-menu ${placement}" name="history-card-menu">
+    <summary aria-label="更多操作" title="更多操作">${icons.more}</summary>
+    <div class="hist-menu-panel"><button type="button" data-act="open">查看详情</button>
+      <button type="button" data-act="regen">用此设置重新生成</button>
+      <button type="button" data-act="del">删除记录</button></div></details>`;
 
   let L = [];
   let filterMode = 'all';
@@ -21,6 +36,7 @@
   const visibleRecords = () => {
     const words = filterQuery.trim().toLowerCase().split(/\s+/).filter(Boolean);
     return L.filter(r => {
+      if (!A.recordAllowed(r)) return false;
       if (filterMode === 'tryon' && r.mode == 'gen') return false;
       if (filterMode === 'gen' && r.mode != 'gen') return false;
       if (!words.length) return true;
@@ -36,6 +52,7 @@
     return u;
   };
   function copyRecord(r,text){
+    if (!A.recordAllowed(r)) return toast('此生成记录的受限素材当前无权访问');
     if(r.inputs)return window.WB.copyStudioBrief(text,r.inputs,r.inputs.lang||'zh');
     return A.copy(text,'提示词');
   }
@@ -104,7 +121,7 @@
     const total = L.length;
     const shown = V.length;
     const cntEl = $('#histCount');
-    if (cntEl) cntEl.innerHTML = total ? (shown === total ? `<b>${total}</b> 条记录` : `<b>${shown}</b> / ${total} 条记录`) : '';
+    if (cntEl) cntEl.innerHTML = shown === total ? `<span>共</span> <b>${total.toLocaleString()}</b> <span>条记录</span>` : `<b>${shown.toLocaleString()}</b> / ${total.toLocaleString()} 条记录`;
 
     const selN = sel.size;
     const selNEl = $('#histSelN');
@@ -141,22 +158,50 @@
   function renderStats() {
     const el = $('#histStats');
     if (!el) return;
-    if (!L.length) {
-      el.innerHTML = '';
-      return;
-    }
-    const tryon = L.filter(r => r.mode != 'gen').length;
-    const gen = L.length - tryon;
-    const provCount = {};
-    L.forEach(r => {
-      const p = providerName(r);
-      provCount[p] = (provCount[p] || 0) + 1;
-    });
-    const provStr = Object.entries(provCount).map(([k, v]) => `${esc(k)} ${v}`).join(' / ');
-    el.innerHTML = `<span class="hist-ratio" aria-hidden="true"><i style="width:${100*tryon/L.length}%"></i></span>
-      <span class="hist-key"><i></i><span>试穿</span> <b>${tryon}</b></span>
-      <span class="hist-key gen"><i></i><span>生图</span> <b>${gen}</b></span>
-      <span class="hist-providers">${provStr}</span>`;
+    const weekStart = new Date();
+    weekStart.setHours(0, 0, 0, 0);
+    weekStart.setDate(weekStart.getDate() - 6);
+    const now = Date.now();
+    const recent = L.filter(r => r.t >= weekStart.getTime() && r.t <= now).length;
+    const bytes = L.reduce((total, r) => total + recordBytes(r), 0);
+    const units = ['B', 'KB', 'MB', 'GB'];
+    const unit = bytes ? Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length - 1) : 0;
+    const size = `${Number((bytes / 1024 ** unit).toFixed(1))} ${units[unit]}`;
+    el.innerHTML = `<span>${icons.image}<span>总生成</span> <b id="histTotal">${L.length.toLocaleString()}</b></span>
+      <span>${icons.calendar}<span>近 7 天</span> <b id="histWeek">${recent.toLocaleString()}</b></span>
+      <span title="已保存图片大小，不含浏览器存储开销">${icons.clock}<span>占用空间</span> <b id="histStorage" translate="no">${size}</b></span>`;
+  }
+
+  function recordBytes(record) {
+    const blobs = new Set();
+    const collect = value => {
+      if (value instanceof Blob) blobs.add(value);
+      else if (Array.isArray(value)) value.forEach(collect);
+      else if (value && typeof value === 'object') Object.values(value).forEach(collect);
+    };
+    collect(record);
+    return [...blobs].reduce((total, blob) => total + blob.size, 0);
+  }
+
+  function renderCard(r, i) {
+    const d = new Date(r.t);
+    const time = `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())} ${p2(d.getHours())}:${p2(d.getMinutes())}`;
+    const label = recordLabel(r);
+    const selected = sel.has(r.t);
+    return `<article class="hist-card${selected ? ' selected' : ''}" data-t="${r.t}" data-i="${i}">
+      <div class="hph"><img src="${U(r.after)}" alt="${esc(label)}" loading="lazy">
+        <button class="hopen" type="button" aria-label="查看大图：${esc(label)}"></button>
+        <input type="checkbox" class="hsel" data-t="${r.t}" aria-label="选择此记录" ${selected ? 'checked' : ''}>
+        ${recordMenu('hist-menu-image')}
+      </div>
+      <div class="hinfo"><h3 title="${esc(label)}" translate="no">${esc(label)}</h3>
+        <div class="hist-card-bottom"><time class="sub" datetime="${d.toISOString()}" translate="no">${time}</time>
+          <div class="hist-card-actions"><button type="button" class="icon" data-act="dl" title="下载图片" aria-label="下载图片">${icons.download}</button>
+            <button type="button" class="icon" data-act="copy" title="复制提示词" aria-label="复制提示词" ${r.prompt ? '' : 'disabled'}>${icons.copy}</button>
+            ${recordMenu('hist-menu-footer')}
+          </div>
+        </div>
+      </div></article>`;
   }
 
   function renderGrid() {
@@ -166,6 +211,7 @@
     const bar = $('#histBar');
     const stats = $('#histStats');
     if (!grid) return;
+    document.body.classList.toggle('history-empty', !L.length);
 
     if (!L.length) {
       grid.innerHTML = '';
@@ -195,39 +241,7 @@
       return;
     }
 
-    grid.innerHTML = V.map((r, i) => {
-      const u = U(r.after);
-      const isSel = sel.has(r.t);
-      const d = new Date(r.t);
-      const timeStr = `${d.getMonth() + 1}/${d.getDate()} ${p2(d.getHours())}:${p2(d.getMinutes())}`;
-      const prov = providerName(r);
-      const label = r.label || (r.prompt ? r.prompt.slice(0, 40) : (r.mode == 'gen' ? '自由生图' : '虚拟试穿'));
-      const sub = [timeStr, prov, r.model !== prov && r.model].filter(Boolean).join(' · ');
-
-      return `<article class="hist-card${isSel ? ' selected' : ''}" data-t="${r.t}" data-i="${i}">
-        <div class="hph">
-          <img src="${u}" alt="${esc(label)}" loading="lazy">
-          <button class="hopen" type="button" aria-label="查看大图：${esc(label)}"></button>
-          <input type="checkbox" class="hsel" data-t="${r.t}" aria-label="选择此记录" ${isSel ? 'checked' : ''}>
-          <div class="hcbtns">
-            <button class="icon" data-act="dl" title="下载图片" aria-label="下载图片">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-            </button>
-            <button class="icon" data-act="regen" title="用相同设置重新生成" aria-label="重新生成">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.19"/></svg>
-            </button>
-            <button class="icon" data-act="del" title="删除记录" aria-label="删除记录">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
-            </button>
-          </div>
-          <span class="hmode">${r.mode == 'gen' ? '生图' : '试穿'}</span>
-        </div>
-        <div class="hinfo">
-          <h3 title="${esc(label)}">${esc(label)}</h3>
-          <div class="sub" title="${esc(sub)}">${esc(sub)}</div>
-        </div>
-      </article>`;
-    }).join('');
+    grid.innerHTML = V.map(renderCard).join('');
 
     renderStats();
     updateToolbar();
@@ -250,6 +264,7 @@
       await refresh();
     });
     await refresh();
+    $('#histGrid .hist-menu-footer summary, #histEmpty button')?.focus({preventScroll: true});
   }
 
   async function regen(r) {
@@ -266,6 +281,8 @@
 
   async function asPerson(r) {
     if (!r?.after || !window.WB) return;
+    if (!A.recordAllowed(r)) return toast('此生成记录的受限素材当前无权访问');
+    try {await A.verifyRefs(A.inputRefs(r.inputs));} catch(error) {return toast(error.message);}
     await WB.show();
     const W = WB._W;
     if (W) {
@@ -276,6 +293,7 @@
       W.view = 'board';
       W.persons = [{
         blob: r.after,
+        adult: A.recordIsAdult(r),
         url: URL.createObjectURL(r.after),
         w: w || undefined,
         h: h || undefined
@@ -356,6 +374,7 @@
   }
 
   function drawLb() {
+    $('#lb').dataset.mode = 'history';
     const V = visibleRecords();
     const r = V[curIndex];
     if (!r) return;
@@ -523,6 +542,23 @@
   });
 
   // Grid click interactions
+  function closeMenus(restoreFocus = false) {
+    $$('.hist-menu[open]').forEach(menu => {
+      menu.open = false;
+      if (restoreFocus) menu.querySelector('summary').focus({preventScroll: true});
+    });
+  }
+  document.addEventListener('pointerdown', e => {
+    if (!e.target.closest('.hist-menu')) closeMenus();
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape' || !$('.hist-menu[open]')) return;
+    e.preventDefault(); e.stopImmediatePropagation(); closeMenus(true);
+  }, true);
+  $('#histGrid')?.addEventListener('focusout', e => {
+    const menu = e.target.closest('.hist-menu');
+    if (menu && e.relatedTarget && !menu.contains(e.relatedTarget)) menu.open = false;
+  });
   $('#histGrid')?.addEventListener('click', async e => {
     const card = e.target.closest('.hist-card');
     if (!card) return;
@@ -548,11 +584,15 @@
     if (btn) {
       e.stopPropagation();
       const act = btn.dataset.act;
+      closeMenus();
+      if (act == 'open') openLb(i, card);
+      if (act == 'copy') copyRecord(r, r.prompt);
       if (act == 'dl') dlOne(r);
       if (act == 'del') await delOne(r);
       if (act == 'regen') await regen(r);
       return;
     }
+    if (e.target.closest('.hist-menu')) return;
 
     const ph = e.target.closest('.hph');
     if (ph) {
@@ -599,7 +639,7 @@
     if (!window.makeZip) return toast('未加载打包组件');
     const btn = $('#histZip');
     btn.disabled = true;
-    btn.textContent = '打包中…';
+    btn.querySelector('span').textContent = '打包中…';
     try {
       const ts = stamp(new Date());
       const files = selected.map((r, i) => ({
@@ -612,8 +652,8 @@
     } catch (err) {
       toast('打包失败，请重试');
     } finally {
-      btn.disabled = false;
-      btn.textContent = '打包下载';
+      updateToolbar();
+      btn.querySelector('span').textContent = '打包下载';
     }
   });
 
@@ -623,7 +663,7 @@
     if (!window.makeZip) return toast('未加载打包组件');
     const btn = $('#histExp');
     btn.disabled = true;
-    btn.textContent = '导出中…';
+    btn.querySelector('span').textContent = '导出中…';
     try {
       const ts = stamp(new Date());
       const metaList = [];
@@ -659,8 +699,8 @@
     } catch (err) {
       toast('导出失败，请重试');
     } finally {
-      btn.disabled = false;
-      btn.textContent = '导出 ZIP';
+      updateToolbar();
+      btn.querySelector('span').textContent = '导出 ZIP';
     }
   });
 
@@ -684,9 +724,11 @@
     const owner = window.PoseWearAccountStorage?.owner();
     try {
       const records = await getRecords();
+      await A.needKeys(records.flatMap(record => A.inputRefs(record.inputs).map(ref => ref.k).filter(Boolean)));
       if (owner !== window.PoseWearAccountStorage?.owner()) return;
-      L = records;
+      L = records.filter(A.recordAllowed);
     } catch {
+      document.body.classList.remove('history-empty');
       $('#histEmpty').hidden = true;
       $('#histBar').hidden = true;
       $('#histStats').hidden = true;
@@ -703,6 +745,8 @@
   }
 
   async function show() {
+    $('#personalLabel').textContent = '我的';
+    $('#q').placeholder = '搜索素材、模板或功能...';
     await refresh();
   }
 
@@ -720,7 +764,7 @@
 
   // Init badge count on load
   getRecords().then(list => {
-    L = list;
+    L = list.filter(A.recordAllowed);
     const nHist = $('#nHist');
     if (nHist) nHist.textContent = L.length || '';
     if (document.body.classList.contains('histview') || location.hash == '#history') {

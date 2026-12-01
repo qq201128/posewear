@@ -23,6 +23,7 @@ const {origin, serveSite} = require('./fixtures/site');
     await page.goto(origin+'/#studio');
     await page.click('#wbCfg');
     await page.locator('[name=prov][value=custom]').check();
+    await page.locator('#cfAdvanced > summary').click();
     await page.fill('#cfBase','https://relay.example/v1beta');
     await page.fill('#cfKey','fixture-only');
     await page.selectOption('#cfProto','gemini');

@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { chromium } = require('playwright');
+const {cardAngle} = require('./fixtures/site');
 
 const src = path.resolve(__dirname, '../src');
 const directions = {front:'正面', side:'侧面', top:'俯拍'};
@@ -61,7 +62,7 @@ async function checkGalleryFaces(browser, serve) {
       await incomplete.getByRole('button',{name:'俯拍',exact:true}).click();
       assert.equal(await incomplete.locator('[data-a=flip]:visible').count(),0);
     }
-    await row.getByRole('button',{name:'侧面',exact:true}).click();
+    await cardAngle(page,row,'侧面');
     const angles=await row.locator('.angs button').allTextContents();
     await image(origin,'side').waitFor();
     if (mobile) {
@@ -112,7 +113,7 @@ async function checkGalleryFaces(browser, serve) {
       assert.ok((await page.evaluate(()=>lastCopied)).includes('media/depth/'+paired+'/side.png'));
       await page.locator('#bbar [data-b=x]').click();
     }
-    await row.getByRole('button',{name:'正面',exact:true}).click();
+    await cardAngle(page,row,'正面');
     if(mobile)await flip.tap();else await flip.press('Space');
     await image(origin,'front').waitFor();
     assert.equal(await row.locator('.angs [aria-pressed=true]').textContent(),'正面');
@@ -179,10 +180,11 @@ async function run(){
     await (await delayed).finished();
     await page.waitForFunction(()=>document.querySelector('#lbImg').src.endsWith('/pose/full_stand_P001/side.png'));
     await variant(page,'depth').click();
+    await page.locator('#lbTaben').click();
     await side.locator('[data-c=en]').click();
     await page.waitForFunction(()=>window.lastCopied?.includes('Reference images'));
     assert.match(await page.evaluate(()=>lastCopied),new RegExp('media/depth/'+paired+'/side.png'));
-    await side.locator('.acts [data-x=sel]').click();
+    await side.locator('.lb-primary-actions [data-x=sel]').click();
     await page.keyboard.press('f');
     assert.deepEqual(await page.evaluate(()=>[...APP.st.fav,...APP.st.sel]),['d:'+paired,'d:'+paired]);
     await page.keyboard.press('ArrowDown');
@@ -203,6 +205,7 @@ async function run(){
     await variant(recipient,'pose').click();
     assert.equal(await recipient.locator('#lbImg').getAttribute('data-src'),'media/pose/'+paired+'/front.png');
     const download=recipient.waitForEvent('download');
+    await recipient.locator('.lb-more > summary').click();
     await recipient.locator('#lbSide [data-x=dlx]').click();
     assert.equal((await download).suggestedFilename(),'posewear-pose-'+paired+'.webp');
     assert.ok(images.some(([src,type])=>src==='media/pose/'+paired+'/front.png'&&type==='fetch'));
@@ -216,11 +219,10 @@ async function run(){
     assert.equal(await variant(recipient,'pose').count(),0);
     await recipient.close();
 
-    await page.locator('#personalMenu summary').click();
-    await page.locator('.tabs [data-tab=fav]').click();
+    await require('./fixtures/site').navigatePersonal(page,'fav');
     await card(page,'d:'+paired).click();
     await variant(page,'pose').click();
-    await side.locator('.acts [data-x=fav]').click();
+    await side.locator('.lb-primary-actions [data-x=fav]').click();
     await page.keyboard.press('Escape');
     await card(page,'p:'+paired).waitFor();
     assert.equal(await page.evaluate(()=>document.activeElement.closest('.card')?.dataset.k),'d:'+paired);
@@ -235,8 +237,7 @@ async function run(){
     assert.equal(await variant(page,'depth').count(),0);
     await side.locator('[data-ai="0"]').click();
     await page.keyboard.press('Escape');
-    await page.locator('#personalMenu summary').click();
-    await page.locator('.tabs [data-tab=recent]').click();
+    await require('./fixtures/site').navigatePersonal(page,'recent');
     await card(page,'p:'+partial).click();
     await variant(page,'depth').click();
     await page.keyboard.press('Escape');
@@ -245,6 +246,8 @@ async function run(){
     await page.locator('#libraryMenu summary').click();
     await page.locator('.tabs [data-tab=pose]').click();
     await page.evaluate(()=>APP.setTab('account'));
+    await require('./fixtures/adult-account').approvedAdultAccount(ctx,{'poses.json':pose,'depths.json':{items:depth}});
+    await page.evaluate(()=>PoseWearAccount.refresh());
     await page.locator('#adultSw').click();
     await page.locator('#ageY').click();
     await page.evaluate(()=>APP.setTab('pose'));
@@ -252,6 +255,7 @@ async function run(){
     await variant(page,'depth').click();
     const settings=await ctx.newPage();
     await settings.goto(site+'#account');
+    await settings.waitForFunction(()=>PoseWearAccount.getSnapshot().canUseAdult===true);
     await settings.locator('#adultSw').click();
     await page.locator('#lb').waitFor({state:'hidden'});
     assert.equal(await card(page,'p:'+gated).count(),0);

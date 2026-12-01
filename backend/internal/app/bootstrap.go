@@ -32,7 +32,7 @@ func (r *Runtime) Bootstrap(ctx context.Context) error {
 		if count != 0 {
 			return errors.New("administrator already initialized; refusing to overwrite accounts")
 		}
-		role := system.SysAuthority{AuthorityId: 888, AuthorityName: "衣姿管理员", DefaultRouter: "materials"}
+		role := system.SysAuthority{AuthorityId: 888, AuthorityName: "衣姿管理员", ParentId: utils.Pointer[uint](0), DefaultRouter: "materials"}
 		if e := tx.Create(&role).Error; e != nil {
 			return e
 		}

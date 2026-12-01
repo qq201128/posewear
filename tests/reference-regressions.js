@@ -1,4 +1,4 @@
-const {openQuick} = require('./fixtures/site');
+const {openQuick, openStudioPanel, chooseStudioOption} = require('./fixtures/site');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -39,10 +39,15 @@ async function run() {
     // Windows exposes CRLF through the clipboard; compare canonical line breaks.
     const clipboard=async()=>(await page.evaluate(()=>navigator.clipboard.readText())).replace(/\r\n/g,'\n');
     async function copied(button) {
+      if (await button.getAttribute('id') === 'wbCopyP') await openStudioPanel(page,'studioOptions');
       await page.evaluate(()=>navigator.clipboard.writeText(''));
       await button.click();
-      await page.waitForFunction(async()=>!!(await navigator.clipboard.readText()));
-      return clipboard();
+      for (let attempt=0;attempt<100;attempt++) {
+        const snapshot = await clipboard();
+        if(snapshot)return snapshot;
+        await page.waitForTimeout(20);
+      }
+      throw Error('Copy did not write to the clipboard');
     }
     const side=site+'p/i/side.webp';
     await card.locator('[data-a=ang][data-i="1"]').click();
@@ -73,6 +78,7 @@ async function run() {
     assert.ok(edited.startsWith('Keep this exact wording.\n\n'));
     assert.deepEqual(edited.match(/https:\/\/\S+/g),[site+outfit.m,side]);
     await page.locator('#trayMin').click();
+    await page.locator('[data-costume-more]').click();
     await page.locator('#batchBtn').click();
     await card.locator('.phk').click();
     assert.ok((await copied(page.locator('[data-b=cp]'))).includes(site+outfit.m));
@@ -81,24 +87,25 @@ async function run() {
     await page.locator('#composeFab:visible,#tgStudio:visible').click();
     await page.locator('#wbFile').setInputFiles(photo);
     await page.waitForFunction(()=>WB._W.persons.length===1);
-    await page.locator('.adv summary').click();
+    await openStudioPanel(page,'studioOptions');
     await page.locator('#wbPrompt').fill('keep my edit');
     const studio=await copied(page.locator('#wbCopyP'));
-    assert.ok(studio.startsWith('keep my edit\n\n'));
+    assert.ok(studio.startsWith('keep my edit\n\n'),JSON.stringify(studio));
     assert.match(studio,/(Image|图) 1 · (Attach|请另附)/);
     assert.match(studio,/(Image|图) 2 · /);
     assert.ok(studio.includes(site+outfit.m));
     assert.doesNotMatch(studio,/blob:|data:image|mk1\.png/);
     await page.locator('.adv summary').click();
     await page.locator('#wbExtra').fill('Side lighting');
-    await page.locator('#wbN').selectOption('2');
-    await page.locator('#wbAR').selectOption('3:4');
+    await chooseStudioOption(page,'wbN','2');
+    await chooseStudioOption(page,'wbAR','3:4');
     await page.reload();
     await page.locator('#wbG .pick').waitFor({state:'attached'});
     assert.equal(await page.locator('#wbPrompt').inputValue(),'keep my edit');
     assert.equal(await page.locator('#wbN').inputValue(),'2');
     assert.equal(await page.locator('#wbAR').inputValue(),'3:4');
     assert.equal(await page.locator('#wbExtra').inputValue(),'Side lighting');
+    await openStudioPanel(page,'studioOptions');
     await page.locator('#wbReP').click();
     await page.reload();
     await page.locator('#wbG .pick').waitFor({state:'attached'});
@@ -125,6 +132,7 @@ async function run() {
     await page.locator('#copyRefs').uncheck();
     await page.reload();
     await page.goto('https://posewear.test/#costume');
+    await card.hover();
     assert.equal(await copied(card.locator('[data-a=copy]')),'grey coat');
 
     // Earlier versions could save a prop in the garment slot.
@@ -157,6 +165,8 @@ async function run() {
     assert.ok((await copied(page.locator('#wbCopyP'))).includes(site+'t/i/side.webp'));
     assert.doesNotMatch(await clipboard(),/s\/m\/room\.webp/);
 
+    await openStudioPanel(page,'studioReferences');
+    await page.locator('#studioBrowse').click();
     await page.locator('#trayFab').click();
     assert.deepEqual(await page.locator('#tgAddRow > [data-add]').evaluateAll(els=>els.map(el=>el.dataset.add)),['portrait','costume','pose']);
     await page.locator('#tgMore summary').click();

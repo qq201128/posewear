@@ -8,48 +8,49 @@
 
 :root {
   --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "HarmonyOS Sans SC", "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
-  --bg: #fff;
+  --bg: #f6f7f9;
   --bg2: #fff;
-  --sf: #f5f5f5;
-  --sf2: #ebebeb;
-  --tx: #111;
-  --tx2: #555;
-  --mu: #6e6e6e;
-  --line: #f0f0f0;
-  --line2: #e3e3e3;
+  --sf: #f2f3f5;
+  --sf2: #e8eaee;
+  --tx: #1d2129;
+  --tx2: #4e5969;
+  --mu: #86909c;
+  --line: #eaecef;
+  --line2: #dcdfe6;
   --ac: #ff2442;
   --ac2: #e61e3a;
-  --acs: rgba(255, 36, 66, .07);
+  --acs: rgba(255, 36, 66, .08);
   --ok: #21a366;
   --bad: #e5243b;
-  --ph: #f3f3f3;
+  --ph: #eef0f3;
   --phw: #f4f4f4;
-  --sh1: 0 1px 3px rgba(0, 0, 0, .08);
-  --sh2: 0 4px 20px rgba(0, 0, 0, .08);
-  --sh3: 0 20px 60px rgba(0, 0, 0, .18);
-  --out: cubic-bezier(.2, .7, .2, 1);
-  --r: 14px;
+  --sh1: 0 1px 2px rgba(29, 33, 41, .04);
+  --sh2: 0 6px 20px rgba(29, 33, 41, .1), 0 0 0 1px var(--line);
+  --sh3: 0 12px 36px rgba(29, 33, 41, .12);
+  --out: cubic-bezier(.22, 1, .36, 1);
+  --r: 10px;
   --w: 1680px;
   color-scheme: light;
 }
 
 [data-theme=dark] {
-  --bg: #111;
-  --bg2: #1b1b1b;
-  --sf: #222;
-  --sf2: #2c2c2c;
-  --tx: #f2f2f2;
-  --tx2: #bbb;
-  --mu: #9a9a9a;
-  --line: #262626;
-  --line2: #333;
+  --bg: #121418;
+  --bg2: #1a1d24;
+  --sf: #242830;
+  --sf2: #30353e;
+  --tx: #eef0f5;
+  --tx2: #b0b8c6;
+  --mu: #929cac;
+  --line: #282d35;
+  --line2: #3b424e;
   --ac: #ff3b57;
   --ac2: #ff5a72;
-  --acs: rgba(255, 59, 87, .12);
-  --ph: #1e1e1e;
+  --acs: rgba(255, 59, 87, .14);
+  --ph: #242831;
   --phw: #ececec;
-  --sh2: 0 4px 20px rgba(0, 0, 0, .5);
-  --sh3: 0 20px 60px rgba(0, 0, 0, .7);
+  --sh1: 0 1px 2px rgba(0, 0, 0, .25);
+  --sh2: 0 8px 24px rgba(0, 0, 0, .45), 0 0 0 1px var(--line2);
+  --sh3: 0 16px 48px rgba(0, 0, 0, .55);
   color-scheme: dark;
 }
 
@@ -119,7 +120,7 @@ button, select, .btn {
   color: var(--tx);
   background: var(--sf);
   border: 0;
-  border-radius: 99px;
+  border-radius: 8px;
   padding: 9px 18px;
   cursor: pointer;
   transition: transform .18s cubic-bezier(.16, 1, .3, 1), background-color .2s, color .2s, box-shadow .2s, opacity .2s;
@@ -378,14 +379,14 @@ textarea:focus {
 }
 
 body.scrolled #top {
-  box-shadow: 0 1px 0 rgba(0, 0, 0, .06), 0 8px 24px rgba(0, 0, 0, .04);
-  background: rgba(255, 255, 255, .82);
-  -webkit-backdrop-filter: saturate(180%) blur(16px);
-  backdrop-filter: saturate(180%) blur(16px);
+  box-shadow: none;
+  background: var(--hdr-glass, rgba(255, 255, 255, .88));
+  -webkit-backdrop-filter: blur(12px) saturate(1.2);
+  backdrop-filter: blur(12px) saturate(1.2);
 }
 
 [data-theme=dark] body.scrolled #top {
-  background: rgba(17, 17, 17, .8);
+  background: var(--hdr-glass, rgba(26, 29, 36, .88));
 }
 
 .brand {
@@ -549,8 +550,7 @@ body.scrolled #top {
   margin: 0 8px 5px;
 }
 
-.library-menu button,
-.personal-menu button {
+.library-menu button {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -638,10 +638,6 @@ body.scrolled #top {
   color: var(--ac);
 }
 
-.personal-menu {
-  width: 12rem;
-  padding: 6px;
-}
 
 /* Search bar & suggestions */
 .top .search {
@@ -1041,7 +1037,6 @@ body.studio .filters,
 body.studio #grid,
 body.studio #empty,
 body.studio #sentinel,
-body.studio .top .search,
 body.studio .foot,
 body.studio .seoc,
 body.studio #toTop,
@@ -1059,7 +1054,6 @@ body.none0 #favTools,
 body.none0 #fBtn,
 body.none0 #sort,
 body.none0 #batchBtn,
-body.none0 #clrRec,
 body.none0 #active,
 body.none0 #count,
 body.none0 #filters,
@@ -1735,10 +1729,6 @@ html:lang(vi) .ph.err::after {
   transition: max-width .22s var(--out), opacity .18s;
 }
 
-.ph:has(.card-badges) .unrec {
-  top: 47px;
-}
-
 .cbtns {
   position: absolute;
   right: 10px;
@@ -1962,60 +1952,6 @@ html:lang(vi) .ph.err::after {
 .ssr h3 a {
   color: inherit;
   text-decoration: none;
-}
-
-/* Recent date groups & remove button */
-.rgrp {
-  grid-column: 1 / -1;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin: 14px 0 -10px;
-  font-size: 12.5px;
-  font-weight: 650;
-  color: var(--tx2);
-  letter-spacing: .03em;
-}
-
-.rgrp::after {
-  content: "";
-  flex: 1;
-  height: 1px;
-  background: var(--line);
-}
-
-.rgrp:first-child {
-  margin-top: 2px;
-}
-
-.unrec {
-  position: absolute;
-  left: 8px;
-  top: 8px;
-  z-index: 3;
-  width: 28px;
-  height: 28px;
-  padding: 0;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, .92);
-  color: #333;
-  font-size: 12px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, .12);
-  opacity: 0;
-  transition: opacity .2s, transform .2s var(--out);
-}
-
-.card:hover .unrec,
-.unrec:focus-visible {
-  opacity: 1;
-}
-
-.unrec:hover {
-  transform: scale(1.08);
-}
-
-.unrec:active {
-  transform: scale(.92);
 }
 
 /* Batch selection mode */
@@ -7047,8 +6983,7 @@ a.hlb-ref:hover {
     padding: 12px;
   }
   .library-menu { gap: 10px 8px; }
-  .library-menu button, .personal-menu button { min-height: 44px; }
-  .personal-menu { max-width: 23rem; margin: auto; }
+  .library-menu button { min-height: 44px; }
   .foot { padding: 16px 12px 24px; }
 
   .asw { position: relative; height: 34px; padding: 0 8px 0 5px; margin-right: 2px; font-size: 12px; gap: 5px; }
@@ -7074,8 +7009,7 @@ a.hlb-ref:hover {
 
   .chip { min-height: 36px; }
   .cbtns button { position: relative; width: 36px; height: 36px; font-size: 15px; }
-  .cbtns button::after, .unrec::after { content: ""; position: absolute; inset: -5px; }
-  .unrec { width: 34px; height: 34px; }
+  .cbtns button::after { content: ""; position: absolute; inset: -5px; }
   .angs { flex-wrap: nowrap; }
   .angs :is(span, button) { white-space: nowrap; flex: none; padding: 3px 7px; font-size: 11px; min-height: 26px; }
 
@@ -7146,7 +7080,6 @@ a.hlb-ref:hover {
 
 @media (max-width: 480px) {
   .card-badges { flex-direction: column; align-items: flex-start; gap: 0; }
-  .ph:has(.card-badges .age) .unrec { top: 69px; }
   #sketchBtn { width: 38px; padding: 0; justify-content: center; }
   #sketchBtn span { display: none; }
 }
@@ -7250,10 +7183,6 @@ a.hlb-ref:hover {
   html:lang(ja) .ph.depth .card-flip .flip-hint::after { content: "線画"; }
   html:lang(vi) .card-flip .flip-hint::after { content: "Độ sâu"; }
   html:lang(vi) .ph.depth .card-flip .flip-hint::after { content: "Phác thảo"; }
-}
-
-@media (hover: none) {
-  .unrec { opacity: 1; }
 }
 
 @media (pointer: coarse) {

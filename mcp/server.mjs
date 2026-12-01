@@ -3,12 +3,12 @@ import { StdioServerTransport } from '@modelcontextprotocol/server/stdio';
 import { z } from 'zod';
 import { catalogIndex, collections, publishedSite, readCatalog } from '../scripts/catalog-source.mjs';
 import { reference, formatBrief } from '../src/references.js';
+import {isAdult} from '../src/content-access.js';
 
 const server = new McpServer({ name:'posewear', version:'1.0.0' }, {
   instructions:'Find references by collection and ID. Use get_reference for available angles. The URL in a reference is a directly usable image.',
 });
 const source = process.env.POSEWEAR_CATALOG_URL || publishedSite;
-const showAdult = process.env.POSEWEAR_ALLOW_ADULT === '1';
 const collectionIds = Object.keys(collections);
 const collection = z.enum(collectionIds);
 const language = z.enum(['zh','en']).default('zh').describe('Prompt and reference-label language.');
@@ -32,7 +32,7 @@ function index() {
 function items(type) {
   if (!records.has(type)) {
     const loading = index().then(meta => readCatalog(meta,collections[type].file))
-      .then(catalog => catalog.items.filter(item => showAdult || !item.a))
+      .then(catalog => catalog.items.filter(item => !isAdult(item)))
       .catch(error => { records.delete(type); throw error; });
     records.set(type,loading);
   }

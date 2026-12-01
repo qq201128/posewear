@@ -19,15 +19,14 @@ async function check(browser, width) {
     page.on('pageerror',error=>errors.push(error.message));
     await page.goto(base+'/#studio');
     const board=page.locator('#wbBoardCards'),extras=page.locator('#wbOther'),picker=page.locator('#pk');
-    if(mobile)await page.locator('#studioPreviewTab').click();
     await board.locator('[data-pk-key="t:T001"]').waitFor();
     assert.deepEqual(await page.locator('.primary-materials .sh b').allTextContents(),['人物','服装','姿势']);
     assert.equal(await extras.getAttribute('open'),null);
     assert.equal(await page.locator('#wbOtherCount').textContent(),'1');
     assert.equal(await page.locator('#wbG .pick').count(),0);
-    assert.equal(await board.locator('[data-pk-key="t:T001"] .board-label').textContent(),'道具');
+    assert.equal(await board.locator('[data-pk-key="t:T001"] .board-label').textContent(),await page.evaluate(()=>APP.title(APP.ITEMS['t:T001'])));
+    assert.equal(await board.locator('[data-pk-key="t:T001"] .board-caption small').textContent(),'道具');
     assert.equal(await page.locator('#wbGo').isEnabled(),true);
-    if(mobile)await page.locator('#studioEditTab').click();
     assert.equal(await page.locator('#wbPrompt').isVisible(),true);
     await page.locator('#studioReferences > summary').click();
     await extras.locator('summary').click();
@@ -36,12 +35,13 @@ async function check(browser, width) {
     const angle=guitar.locator('select');
     await angle.selectOption({index:1});
     const changedSrc=await board.locator('[data-pk-key="t:T001"] img').getAttribute('src');
-    assert.equal(await guitar.locator('img').getAttribute('src'),changedSrc);
+    assert.equal(changedSrc,await page.evaluate(()=>APP.ITEMS['t:T001'].angles[1].i),'Board uses the full image for the selected angle');
     await extras.locator('[data-pick=expr]').click();
     const kinds=picker.locator('#pkMaterialTypes [data-pk-material]');
     assert.deepEqual(await kinds.evaluateAll(els=>els.map(el=>el.dataset.pkMaterial)),
       ['expr','hair','scene','light','prop','furn']);
     await picker.locator('#pkG button').first().click();
+    await picker.locator('#pkMore > summary').click();
     await picker.locator('[data-pk-material=prop]').click();
     await picker.locator('#pkG [data-k="t:T001"][aria-pressed=true]').waitFor();
     await picker.locator('#pkG [data-k="t:T002"]').click();
@@ -58,15 +58,17 @@ async function check(browser, width) {
     const open=page.locator('#wbG .empty0');
     await open.click();
     assert.deepEqual(await kinds.evaluateAll(els=>els.map(el=>el.dataset.pkMaterial)),['costume','anime','dyn']);
+    await picker.locator('#pkMore > summary').click();
     await picker.locator('[data-pk-material=dyn]').click();
     await picker.locator('#pkG button.dyn').first().click();
     await picker.locator('#pkDone').click();
     await page.locator('#wbG .pick[data-type=dyn]').waitFor();
-    assert.equal(await board.locator('[data-type=dyn] .board-label').textContent(),'历代服饰');
+    assert.equal(await board.locator('[data-type=dyn] .board-caption small').textContent(),'历代服饰');
     // A mode change cannot erase a manually edited brief.
     await page.locator('#studioRefsClose').click();
     const prompt=page.locator('#wbPrompt');
     await prompt.fill('Draw the guitar under soft lighting.');
+    await page.locator('#studioOptions > summary').click();
     await page.locator('[data-mode=gen]').click();
     assert.equal(await prompt.inputValue(),'Draw the guitar under soft lighting.');
     assert.deepEqual(errors,[]);

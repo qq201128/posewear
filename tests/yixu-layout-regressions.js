@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict');
 const {chromium} = require('playwright');
-const {origin, serveSite} = require('./fixtures/site');
+const {origin, serveSite, openStudioPanel, cardAction} = require('./fixtures/site');
 
 const sample = {id:'sample', ti:'参考样例', zh:'参考样例', en:'Reference sample', cat:'春季',
   t:'icon-192.png', m:'icon-192.png', i:'icon-192.png', o:'icon-192.png'};
@@ -10,10 +10,10 @@ const catalogs = {
 };
 
 async function go(page, tab) {
+  if (['account','fav','recent','history'].includes(tab)) return require('./fixtures/site').navigatePersonal(page,tab);
   const button = page.locator('.tabs [data-tab="'+tab+'"]');
   if (!await button.isVisible()) {
-    const menu = ['fav','recent','history'].includes(tab) ? '#personalMenu' : '#libraryMenu';
-    await page.locator(menu+' summary').click();
+    await page.locator('#libraryMenu summary').click();
   }
   await button.click();
   await page.waitForFunction(value => APP.st.tab === value, tab);
@@ -42,28 +42,28 @@ async function verifyStudio(page, width) {
       const r = element.getBoundingClientRect();
       return element.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
     }), 'Generate button is covered');
+    await openStudioPanel(page,'studioReferences');
     assert.ok(await page.locator('#wbClearAll').evaluate(element => {
       const r = element.getBoundingClientRect();
       return element.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
     }), 'Clear materials button is covered');
+    await page.locator('#studioRefsClose').click();
     return;
   }
-  const editor = page.locator('#studioEditTab');
-  const preview = page.locator('#studioPreviewTab');
   assert.ok(await page.locator('#studioEditor').isVisible());
-  assert.ok(await page.locator('#studioPreview').isHidden());
+  assert.ok(await page.locator('#studioPreview').isVisible());
+  await openStudioPanel(page,'studioOptions');
   await page.locator('details.adv > summary').click();
   await page.locator('#wbExtra').fill('keep this prompt');
-  await preview.click();
-  assert.ok(await page.locator('#studioEditor').isHidden());
-  await preview.press('ArrowLeft');
-  assert.equal(await editor.getAttribute('aria-selected'),'true');
+  await page.locator('#studioOptionsClose').click();
+  assert.ok(await page.locator('#studioEditor').isVisible());
   assert.equal(await page.locator('#wbExtra').inputValue(), 'keep this prompt');
+  if(!await page.locator('#wbCfg').isVisible())await openStudioPanel(page,'studioOptions');
   await page.locator('#wbCfg').click();
   await page.locator('#cfg').waitFor({state:'visible'});
   await page.locator('#cfSave').click();
   assert.ok(await page.locator('#wbPrompt').isVisible());
-  assert.ok(await editor.evaluate(element => element === document.activeElement) || await page.locator('#studioEditor').isVisible());
+  assert.ok(await page.locator('#studioEditor').isVisible());
 }
 
 async function run() {
@@ -79,12 +79,12 @@ async function run() {
       await page.locator('#grid .card').first().waitFor();
       assert.match(await page.title(), /衣序 YIXU/);
       assert.equal(await page.locator('#libraryMenu').getAttribute('open'), null);
-      assert.equal(await page.locator('#libraryCategories section').count(), 4);
-      assert.equal(await page.locator('#libraryCategories [data-library-tab]').count(), 12);
-      await inViewport(page, page.locator('#collectionTitle'));
+      assert.equal(await page.locator('#libraryCategories,.portrait-tabs').count(),0,'Gallery has no duplicate navigation');
+      assert.equal(await page.locator('#libraryMenu [data-tab]').count(),12,'Every library is available from the header');
+      await inViewport(page, page.locator(width>=1024 ? '#collectionTitle' : '#libraryLabel'));
       const card = page.locator('#grid .card').first();
       await card.hover();
-      await card.locator('[data-a=sel]').click();
+      await cardAction(card,'sel');
       const selected = await page.evaluate(() => [...APP.st.sel]);
       const before = await page.locator('#grid').boundingBox();
       await page.locator('#trayFab').click();
@@ -106,14 +106,9 @@ async function run() {
       assert.ok(await page.locator('#tray').isHidden());
       assert.ok(await page.locator('#trayFab').evaluate(element => element === document.activeElement));
       await verifyStudio(page,width);
-      if (width < 768) {
-        await page.locator('.history-nav').click();
-        await page.locator('#histSecT').waitFor();
-        assert.equal(await page.locator('.history-nav').getAttribute('aria-current'), 'page');
-      } else {
-        await go(page,'history');
-      }
-      await inViewport(page,page.locator('#histSecT'));
+      await go(page,'history');
+      assert.equal(await page.locator('#personalNav [data-tab=history]').getAttribute('aria-current'),'page');
+      await inViewport(page,page.locator('#histEmptyT'));
       assert.deepEqual(errors, []);
       await context.close();
       console.log('PASS YIXU '+width+'px navigation, workspace, studio and history');

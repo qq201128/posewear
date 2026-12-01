@@ -1,4 +1,4 @@
-const {openQuick} = require('./fixtures/site');
+const {openQuick, openStudioPanel} = require('./fixtures/site');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -61,15 +61,16 @@ async function run() {
       return route.fulfill({ status: 404, body: '' });
     });
 
-    // 1. Gallery: color swatch dots, angle switch in-place, filter drawer hide on single-row tabs, recent .rgrp headers
+    // 1. Gallery: color swatches, angle switching, compact filters and recent-card timestamps
     await page.goto('http://posewear.test/#costume');
     await page.locator('#grid .card').first().waitFor();
-    await page.locator('#fBtn').click();
+    await page.locator('[data-costume-more]').click();
     assert.ok(await page.locator('#filters .chip .csw').count() >= 2, 'Color chips should render swatch dots');
 
     // Lightbox on costume: grayscale value check (B) + auto extracted color palette (#lbPal)
     await page.locator('#grid .card').first().locator('.phk').click();
     await page.locator('#lbTools [data-lt=gray]').waitFor({ state: 'visible' });
+    await page.locator('.lb-more > summary').click();
     await page.locator('#lbPal .pal-sw').first().waitFor({ state: 'visible' });
     const swCount = await page.locator('#lbPal .pal-sw').count();
     assert.ok(swCount >= 3, 'Color costume lightbox should extract >= 3 dominant swatches');
@@ -107,6 +108,7 @@ async function run() {
     await page.locator('#sketchBtn').click();
     await page.locator('#sketch').waitFor({ state: 'visible' });
     assert.equal(await page.locator('#skStep').textContent(), '1 / 2');
+    await page.waitForFunction(()=>!document.querySelector('#skStage').hasAttribute('aria-busy'));
     await page.keyboard.press('Space');
     assert.equal(await page.locator('#skPause').textContent(), '继续');
     await page.keyboard.press('h');
@@ -115,6 +117,7 @@ async function run() {
     assert.equal(await page.locator('#skGrid').getAttribute('data-mode'), 'thirds');
     await page.keyboard.press('ArrowRight');
     assert.equal(await page.locator('#skStep').textContent(), '2 / 2');
+    await page.waitForFunction(()=>!document.querySelector('#skStage').hasAttribute('aria-busy'));
     await page.keyboard.press('ArrowRight'); // 2 poses in fixture -> completes session with recap sheet
     await page.locator('#skDone').waitFor({ state: 'visible' });
     assert.equal(await page.locator('#skRecap button').count(), 2, 'Recap sheet should display all practiced references');
@@ -166,15 +169,15 @@ async function run() {
     assert.equal(await page.locator('#lbPairImg').getAttribute('src'), null, 'Closing lightbox should clear compare image src');
     assert.ok(!(await page.locator('#lbStage').evaluate(el => el.classList.contains('zoomed') || el.classList.contains('flipped'))));
 
-    // Recent tab should render .rgrp heading and clean it up on card removal
-    await page.locator('#personalMenu summary').click();
-    await page.locator('.tabs [data-tab=recent]').click();
-    await page.locator('#grid .rgrp').first().waitFor({ state: 'visible' });
-    assert.equal(await page.locator('#grid .rgrp').count(), 1);
-    assert.equal(await page.locator('#grid .grp').count(), 0, 'Recent headers must use .rgrp, not .grp');
-    await page.locator('#grid .card .unrec').first().click();
-    await page.locator('#grid .card .unrec').first().click();
-    await page.waitForFunction(() => document.querySelectorAll('#grid .rgrp').length === 0);
+    // Recent cards show timestamps; removal is available through the footer menu.
+    await require('./fixtures/site').navigatePersonal(page,'recent');
+    await page.locator('#grid .recent-info time').first().waitFor();
+    assert.equal(await page.locator('#grid .rgrp').count(), 0, 'Recent uses a continuous grid');
+    for (let i = 0; i < 2; i++) {
+      await page.locator('#grid .recent-menu summary').first().click();
+      await page.locator('#grid .recent-menu [data-a=unrec]').first().click();
+    }
+    await page.waitForFunction(() => document.querySelectorAll('#grid .card').length === 0);
 
     // 3. Floating dock prompt reset
     await page.locator('#libraryMenu summary').click();
@@ -196,6 +199,7 @@ async function run() {
     await page.waitForFunction(() => window.WB && APP.st.tab === 'studio');
     assert.ok(await page.locator('#wbExportBoard').isVisible(), 'Collected references are carried into the studio');
 
+    await openStudioPanel(page,'studioOptions');
     await page.locator('#wbCfg').click();
     await page.locator('[name=prov][value=custom]').check();
     await page.fill('#cfBase', 'http://127.0.0.1:8188/v1');
@@ -205,6 +209,7 @@ async function run() {
     assert.equal(await page.evaluate(() => WB._cfg.base), 'http://127.0.0.1:8188/v1');
 
     // Official gemini still requires HTTPS
+    await openStudioPanel(page,'studioOptions');
     await page.locator('#wbCfg').click();
     await page.locator('[name=prov][value=gemini]').check();
     await page.fill('#cfBase', 'http://example.test');
@@ -213,13 +218,14 @@ async function run() {
     await page.click('#cfgX');
 
     // Shuffle + apply example -> numbered .board-idx badges + export PNG -> Clear all + Undo
+    await page.locator('#studioReferences > summary').click();
     await page.locator('#wbClearAll').click();
     await page.locator('#wbExamples > summary').click();
     await page.locator('#wbExampleCards img').first().waitFor();
     await page.locator('#wbShuffle').click();
     await page.locator('#wbExample').click();
-    await page.waitForFunction(() => document.querySelectorAll('#wbBoardCards .board-idx').length >= 2);
-    assert.equal(await page.locator('#wbBoardCards .board-idx').first().textContent(), '1');
+    await page.waitForFunction(() => document.querySelectorAll('#wbBoardCards .board-card').length >= 2);
+    assert.equal(await page.locator('#wbBoardCards .board-menu').count(),await page.locator('#wbBoardCards .board-card').count());
     assert.ok(await page.locator('#wbExportBoard').isVisible(), 'Export PNG button should appear once board has user references');
     const pngInfo = await page.evaluate(async () => {
       const b = await WB.exportBoardPng({ download: false });
@@ -230,21 +236,25 @@ async function run() {
     assert.ok(pngInfo.size > 4000, 'Exported board PNG should be non-trivial');
     assert.deepEqual(pngInfo.head, [137, 80, 78, 71], 'Exported board blob should start with PNG magic bytes');
 
+    await page.locator('#studioReferences > summary').click();
     assert.ok(await page.locator('#wbClearAll').isVisible());
     await page.locator('#wbClearAll').click();
     await page.waitForFunction(() => WB._W.garments.length === 0 && WB._W.poses.length === 0);
     assert.ok(await page.locator('#wbClearAll').isHidden());
-    assert.ok(await page.locator('#wbExportBoard').isHidden());
+    assert.ok(await page.locator('#wbExportBoard').isDisabled());
     await page.locator('#toast button').click(); // Undo clear all
     await page.waitForFunction(() => WB._W.garments.length >= 1 && WB._W.poses.length >= 1);
 
     // Picker category & favorites filter
+    await page.locator('#studioReferences > summary').click();
     await page.locator('.composer-add [data-pick=costume]').click();
     await page.locator('#pkBar').waitFor({ state: 'visible' });
     assert.equal(await page.locator('#pkG button').count(), 2);
-    await page.locator('#pkCats [data-pk-cat="制服"]').click();
+    await page.locator('#pkMore > summary').click();
+    await page.locator('#pkSourceCats [data-pk-cat="制服"]').click();
     assert.equal(await page.locator('#pkG button').count(), 1);
-    await page.locator('#pkCats [data-pk-cat=""]').click();
+    await page.locator('#pkMore > summary').click();
+    await page.locator('#pkSourceCats [data-pk-cat=""]').click();
     assert.equal(await page.locator('#pkG button').count(), 2);
     await page.locator('#pkFavOnly').click();
     assert.equal(await page.locator('#pkG button').count(), 1, 'Favorites filter should show only favorited costume');
@@ -261,18 +271,17 @@ async function run() {
     });
     await page.locator('#studioRecent > summary').click();
     await page.locator('#wbHist button').first().click();
-    assert.ok(await page.locator('#wbCanvasSwitch').isVisible());
     assert.ok(await page.locator('#wbCmp').isVisible());
     assert.ok(await page.locator('#wbPh0').isHidden());
     assert.ok(await page.locator('#wbExportBoard').isHidden(), 'Export PNG button should hide while viewing generated result');
-    await page.locator('#wbCanvasSwitch [data-cv=board]').click();
+    await page.locator('#wbResultAdd').click();
+    assert.ok(await page.locator('#wbCanvasSwitch').isVisible());
     assert.ok(await page.locator('#wbPh0').isVisible());
     assert.ok(await page.locator('#wbCmp').isHidden());
     assert.ok(await page.locator('#wbExportBoard').isVisible());
 
     // 5. History mode filter, search, empty-match reset, and lightbox reference strip + hidden artist tools
-    await page.locator('#personalMenu summary').click();
-    await page.locator('.tabs [data-tab=history]').click();
+    await require('./fixtures/site').navigatePersonal(page,'history');
     await page.waitForFunction(() => document.querySelectorAll('#histGrid .hist-card').length === 2);
 
     await page.locator('#histFilter [data-hf=tryon]').click();
@@ -302,13 +311,13 @@ async function run() {
     assert.equal(await page.locator('#histFilter [data-hf=all]').textContent(), 'All');
     await page.keyboard.press('Control+k');
     await page.locator('#cmdPal').waitFor({ state: 'visible' });
-    assert.equal(await page.locator('#cmdQ').getAttribute('placeholder'), 'Jump to a library, search, or run a command…');
+    assert.equal(await page.locator('#cmdQ').getAttribute('placeholder'), 'Search commands…');
     await page.keyboard.press('Escape');
     await page.selectOption('#uiLocale', 'ja');
     await page.waitForFunction(() => document.documentElement.lang === 'ja');
     assert.equal(await page.locator('#histFilter [data-hf=all]').textContent(), 'すべて');
-    assert.equal(await page.locator('#histQ').getAttribute('placeholder'), 'プロンプトやモデルを検索…');
-    assert.equal(await page.locator('#sketchBtn span').textContent(), 'クロッキー');
+    assert.equal(await page.locator('#histQ').getAttribute('placeholder'), 'キーワード検索：ワンピース、ポートレート、春服…');
+    assert.equal(await page.locator('#sketchBtn > span:not([aria-hidden])').textContent(), 'クロッキー');
     await page.evaluate(()=>APP.setTab('history'));
 
     assert.deepEqual(errors, []);

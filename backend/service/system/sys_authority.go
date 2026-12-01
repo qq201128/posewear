@@ -193,7 +193,7 @@ func (authorityService *AuthorityService) GetAuthorityInfoList(authorityID uint)
 	db := global.GVA_DB.Model(&system.SysAuthority{})
 	if global.GVA_CONFIG.System.UseStrictAuth {
 		// 当开启了严格树形结构后
-		if *authority.ParentId == 0 {
+		if authority.ParentId == nil || *authority.ParentId == 0 {
 			// 只有顶级角色可以修改自己的权限和以下权限
 			err = db.Preload("DataAuthorityId").Where("authority_id = ?", authorityID).Find(&authorities).Error
 		} else {
@@ -230,7 +230,7 @@ func (authorityService *AuthorityService) GetStructAuthorityList(authorityID uin
 			}
 		}
 	}
-	if *auth.ParentId == 0 {
+	if auth.ParentId == nil || *auth.ParentId == 0 {
 		list = append(list, authorityID)
 	}
 	return list, err
@@ -328,6 +328,9 @@ func (authorityService *AuthorityService) GetParentAuthorityID(authorityID uint)
 	err = global.GVA_DB.Where("authority_id = ?", authorityID).First(&authority).Error
 	if err != nil {
 		return
+	}
+	if authority.ParentId == nil {
+		return 0, nil
 	}
 	return *authority.ParentId, nil
 }

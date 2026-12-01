@@ -14,7 +14,7 @@ await pg.goBack();ok('back to previous tab',await W(pg,()=>APP.st.tab=='pose'));
 await pg.goForward();ok('forward',await W(pg,()=>APP.st.tab=='costume'));
 // fav in lightbox updates fav grid
 await pg.evaluate(()=>{APP.st.list.slice(0,3).forEach(i=>APP.st.fav.has(i.k)||APP.toggleFav(i.k,1))});
-await pg.click('#personalMenu summary');await pg.click('[data-tab=fav]');ok('fav grid',await W(pg,()=>APP.st.tab=='fav'&&document.querySelectorAll('#grid .card').length>=3));const nf=await pg.$$eval('#grid .card',x=>x.length);
+await require('./fixtures/site').navigatePersonal(pg,'fav');ok('fav grid',await W(pg,()=>APP.st.tab=='fav'&&document.querySelectorAll('#grid .card').length>=3));const nf=await pg.$$eval('#grid .card',x=>x.length);
 await pg.evaluate(()=>document.querySelector('#grid .card .phk').click());await W(pg,()=>!document.querySelector('#lb').hidden);await pg.waitForTimeout(400);await pg.keyboard.press('f');await pg.waitForTimeout(200);await pg.keyboard.press('Escape');
 ok('unfav in lb removes card',await W(pg,n=>document.querySelector('#lb').hidden&&document.querySelectorAll('#grid .card').length==n-1,nf));
 // refresh restore
@@ -31,7 +31,7 @@ const m=await (await b.newContext({viewport:{width:390,height:844},deviceScaleFa
 await m.goto(U+'/');await W(m,()=>document.querySelectorAll('#grid .card img.ld').length>=2);await m.waitForTimeout(400);await m.screenshot({path:S+'m-home.png'});
 // Transformed cards can report 33.99997px for a 34px control; compare CSS pixel sizes.
 let small=await m.evaluate(()=>[...document.querySelectorAll('.tabs button,.cbtns button,#adultSw,#theme')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&Math.round(r.height)<34}).map(e=>e.id||e.className||e.textContent));console.log(small);small=small.length;ok('mobile small targets '+small,small==0);
-await m.evaluate(()=>document.querySelector('#grid .card .phk').click());await W(m,()=>!document.querySelector('#lb').hidden);await m.waitForTimeout(900);ok('mobile sticky actions',await m.isVisible('.mact'));await m.screenshot({path:S+'m-lb.png'});
+await m.evaluate(()=>document.querySelector('#grid .card .phk').click());await W(m,()=>!document.querySelector('#lb').hidden);await m.waitForTimeout(900);ok('mobile lightbox actions',await m.locator('#lb .lb-primary-actions').evaluate(el=>{const r=el.getBoundingClientRect();return r.width>0&&r.top>=0&&r.bottom<=innerHeight}));await m.screenshot({path:S+'m-lb.png'});
 await m.goto(U+'/#studio');await W(m,()=>APP.st.tab=='studio');await m.waitForTimeout(700);await m.screenshot({path:S+'m-studio.png'});
 await m.goto(U+'/#fav');await W(m,()=>APP.st.tab=='fav');await m.waitForTimeout(800);await m.screenshot({path:S+'m-fav.png'});
 if(process.env.LIVE){for(const p of ['/pose/full_single_P001/','/costume/SPR-0001/','/nope-x']){await pg.goto(U+p);await pg.waitForTimeout(600);await pg.screenshot({path:S+'d'+p.replace(/\W+/g,'-')+'.png'})}}

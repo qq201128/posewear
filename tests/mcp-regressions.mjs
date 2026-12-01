@@ -18,6 +18,7 @@ for (const [type,{file}] of Object.entries(collections)) {
   if (type === 'costume') items = [{...sample,id:'skirt',en:'light petticoat'},sample,{...sample,id:'outerwear',en:'wool coat'},{...sample,id:'hidden-only',a:1}];
   if (type === 'pose') items = [{id:'standing',zh:'站立',en:'standing',line:'单人',lineEn:'solo',
     angles:[{zh:'正面',en:'front',i:'p/i/front.webp'},{zh:'侧面',en:'side',i:'p/i/side.webp'}]}];
+  if (type === 'depth') items = [{id:'unflagged-depth',zh:'受限深度',line:'全身·性感',angles:[{zh:'正面',en:'front',i:'d/adult.png'}]}];
   if (type === 'hair') items = [{...sample,id:'H001', ext:1,
     angles:[{zh:'棕发',en:'brown',i:'https://charadb-2fi.pages.dev/img/H001.jpg'}]}];
   if (type === 'prop') items = [{id:'lute',ti:'琵琶',zh:'琵琶',en:'lute',o:'o/t/lute.webp'}];
@@ -39,7 +40,7 @@ await new Promise(resolve => web.listen(0,'127.0.0.1',resolve));
 const script = fileURLToPath(new URL('../mcp/server.mjs',import.meta.url));
 const client = new Client({name:'posewear-smoke',version:'1'});
 const transport = new StdioClientTransport({command:process.execPath,args:[script],
-  env:{POSEWEAR_CATALOG_URL:'http://127.0.0.1:'+web.address().port+'/'}});
+  env:{POSEWEAR_CATALOG_URL:'http://127.0.0.1:'+web.address().port+'/',POSEWEAR_ALLOW_ADULT:'1'}});
 async function call(name,args) {
   const response = await client.callTool({name:'posewear_'+name,arguments:args});
   assert(!response.isError,JSON.stringify(response.content));
@@ -58,6 +59,7 @@ try {
   const page2 = await call('search_references',{query:'',limit:1,offset:1});
   assert.equal(page2.nextOffset,2);
   assert.equal((await call('search_references',{query:'hidden-only'})).total,0);
+  assert.equal((await call('search_references',{query:'unflagged-depth'})).total,0);
   const side = {collection:'pose',id:'standing',angle:1};
   const pose = await call('get_reference',{...side,language:'en'});
   assert.equal(pose.angles[1].en,'side');
@@ -70,7 +72,7 @@ try {
     site+'p/i/side.webp',site+'c/m/coat.webp','https://charadb-2fi.pages.dev/img/H001.jpg',media+'o/t/lute.webp']);
   assert.match(handoff.brief,/^Keep this composition\.\n\nReference images/);
   for (const image of handoff.references) assert(handoff.brief.includes(image.url));
-  for (const input of [{...side,angle:8},{collection:'costume',id:'hidden-only'}]) {
+  for (const input of [{...side,angle:8},{collection:'costume',id:'hidden-only'},{collection:'depth',id:'unflagged-depth'}]) {
     const response = await client.callTool({name:'posewear_get_reference',arguments:input});
     assert.equal(response.isError,true);
   }

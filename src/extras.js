@@ -79,7 +79,7 @@
   X.fly = fly;
   X.pop = pop;
 
-  const favTab = () => $('#personalMenu summary');
+  const favTab = () => $('#personalNav:not([hidden]) [data-tab=fav]') || $('#personalMenu');
 
   // ---------- Batch Selection Mode ----------
   const selectedKeys = new Set();
@@ -105,13 +105,15 @@
     if (!card) return;
     const key = card.dataset.show || card.dataset.k;
 
-    if (document.body.classList.contains('batch')) {
+    if (document.body.classList.contains('batch') || btn?.dataset.a === 'portrait-pick') {
       e.preventDefault();
       e.stopPropagation();
       togglePick(key);
-      grid.querySelectorAll('.card').forEach(c =>
-        c.classList.toggle('picked', selectedKeys.has(c.dataset.show || c.dataset.k))
-      );
+      grid.querySelectorAll('.card').forEach(c => {
+        const picked = selectedKeys.has(c.dataset.show || c.dataset.k);
+        c.classList.toggle('picked', picked);
+        c.querySelector('.portrait-pick')?.setAttribute('aria-pressed', String(picked));
+      });
       return;
     }
 
@@ -165,11 +167,13 @@
     if (!on) {
       selectedKeys.clear();
       $$('.card.picked').forEach(c => c.classList.remove('picked'));
+      $$('.portrait-pick').forEach(button => button.setAttribute('aria-pressed', 'false'));
     }
     updateBatchBar();
   }
 
   function updateBatchBar() {
+    window.PoseWearPortrait?.selectionChanged(selectedKeys);
     $('#bbN').textContent = '已选 ' + selectedKeys.size;
     batchBar.querySelectorAll('[data-b]:not([data-b=x]):not([data-b=all])').forEach(b => {
       b.disabled = !selectedKeys.size;
@@ -181,7 +185,7 @@
   batchBar.onclick = async e => {
     const target = e.target.closest('[data-b]');
     if (!target) return;
-    const items = [...selectedKeys].map(k => A.ITEMS[k]).filter(Boolean);
+    const items = [...selectedKeys].map(k => A.ITEMS[k]).filter(A.ok);
     const mode = target.dataset.b;
 
     if (mode === 'x') return setBatchMode(false);
@@ -261,8 +265,10 @@
     if (e.key === 'Escape' && document.body.classList.contains('batch')) setBatchMode(false);
   });
   X.closeBatch = () => {
-    if (document.body.classList.contains('batch')) setBatchMode(false);
+    if (document.body.classList.contains('batch') || selectedKeys.size) setBatchMode(false);
   };
+  X.clearPicks = () => setBatchMode(false);
+  X.addPicksToTray = () => batchBar.querySelector('[data-b=stu]').click();
 
   // ---------- Search Suggestions ----------
   const searchInput = $('#q');

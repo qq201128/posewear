@@ -9,7 +9,7 @@ import { Readable } from 'node:stream';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { catalogNames } from '../scripts/catalog-source.mjs';
-import { openQuick } from './fixtures/site.js';
+import { openQuick, openStudioPanel } from './fixtures/site.js';
 
 const input = fileURLToPath(new URL('./fixtures/person.png', import.meta.url));
 const output = await readFile(new URL('./fixtures/mk1.png', import.meta.url));
@@ -116,6 +116,8 @@ async function check(browser, profile) {
       // An older local preset can lack a checkpoint. It still needs a model before generating.
       await page.evaluate(()=>localStorage.setItem('wbCfg',JSON.stringify({prov:'local',model:'',key:''})));
       await page.reload();
+      await page.locator('#libraryMenu summary').click();
+      await page.locator('#libraryMenu [data-tab=expr]').click();
       await page.locator('#trayFab').click();
       await openQuick(page);
       await page.locator('#tgPrompt').fill('Missing checkpoint');
@@ -160,6 +162,8 @@ async function check(browser, profile) {
     }
     let expectedReference;
     if (comfy) {
+      await page.locator('.tabs [data-tab=studio]').click();
+      await openStudioPanel(page,'studioOptions');
       await page.locator('[data-mode=gen]').click();
       await page.locator('#wbGFile').setInputFiles(input);
       await page.locator('#studioReferences > summary').click();
@@ -168,14 +172,19 @@ async function check(browser, profile) {
         const bytes = await crypto.subtle.digest('SHA-256',await WB._W.garments[0].blob.arrayBuffer());
         return [...new Uint8Array(bytes)].map(b=>b.toString(16).padStart(2,'0')).join('');
       });
+      await openStudioPanel(page,'studioOptions');
       await page.locator('details.adv summary').click();
       await page.locator('#wbNeutral').uncheck();
       await page.locator('#wbPrompt').fill(prompt);
       await page.locator('#wbGo').click();
       await page.locator('#wbAfter[src^=blob]').waitFor();
-      await page.locator('#personalMenu summary').click();
-      await page.locator('.tabs [data-tab=history]').click();
+      await page.locator('#personalMenu').click();
+      await page.locator('#personalNav [data-tab=history]').click();
     } else {
+      if (await page.evaluate(()=>APP.st.tab==='studio')) {
+        await page.locator('#libraryMenu summary').click();
+        await page.locator('#libraryMenu [data-tab=expr]').click();
+      }
       await page.locator('#trayFab').click();
       assert.equal(await page.locator('#tgProv').textContent(),name);
       await page.locator('#tray [data-add=costume]').click();
@@ -191,7 +200,9 @@ async function check(browser, profile) {
     const card = page.locator('#histGrid .hist-card');
     await card.waitFor();
     const recordedModel = standard ? checkpoints[1] : name;
-    assert.ok((await card.innerText()).includes(recordedModel));
+    await card.locator('.hopen').click();
+    assert.ok((await page.locator('#lbSide').innerText()).includes(recordedModel));
+    await page.keyboard.press('Escape');
     await page.reload();
     await card.waitFor();
     const record = await page.evaluate(async () => {

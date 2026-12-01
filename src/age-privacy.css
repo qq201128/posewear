@@ -1,0 +1,50 @@
+/* 21-age-privacy: two independent dialogs, sharing the existing preference state. */
+:is(#ageBox,#privBox) { padding: 24px; background: rgb(32 35 42 / .42); backdrop-filter: blur(2px); }
+:is(#ageBox,#privBox) .hb { position: relative; max-width: none; max-height: calc(100dvh - 48px); overflow: auto; border: 1px solid var(--line); border-radius: 16px; background: var(--bg2); box-shadow: 0 18px 60px rgb(25 29 38 / .15); }
+.dialog-close { position: absolute; top: 19px; right: 20px; display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border-radius: 8px; background: transparent; color: var(--mu); font-size: 31px; font-weight: 300; line-height: 1; }
+.dialog-close:hover { color: var(--tx); background: var(--sf); }
+#ageBox .age-card { width: min(562px,100%); padding: 52px 80px 50px; text-align: center; }
+.age-brand { display: block; width: 56px; height: 54px; margin: 0 auto 12px; object-fit: contain; }
+.age-brand { mix-blend-mode: multiply; }
+[data-theme=dark] .age-brand { mix-blend-mode: screen; filter: invert(1) hue-rotate(180deg); }
+#ageBox #ageT { margin: 0 0 18px; font-size: 32px; line-height: 1.4; }
+#ageBox #ageP { margin: 0 -14px 44px; color: var(--mu); font-size: 19px; line-height: 1.65; }
+#ageBox .row { justify-content: center; gap: 32px; }
+#ageBox .row button { flex: 1; min-width: 0; min-height: 52px; padding: 10px 16px; border: 1px solid var(--line); border-radius: 13px; background: transparent; color: var(--tx); font-size: 19px; }
+#ageBox .row .pri { background: var(--ac); border-color: var(--ac); color: #fff; box-shadow: none; }
+#privBox .privacy-card { display: flex; flex-direction: column; width: min(580px,100%); padding: 28px 30px; overflow: hidden; }
+.privacy-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+#privBox #privT { margin: 0 40px 14px 0; font-size: 25px; line-height: 1.4; }
+#privBox .privacy-intro { margin: 0; font-size: 17px; line-height: 1.6; color: var(--mu); }
+.privacy-points { display: grid; gap: 20px; margin: 16px 0 8px; padding: 16px 0; border-block: 1px solid var(--line); }
+.privacy-points section { display: flex; align-items: flex-start; gap: 18px; }
+.privacy-points svg { flex: none; width: 28px; height: 28px; margin: 3px 3px 0; fill: none; stroke: var(--tx); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.privacy-check { stroke: var(--ac); }
+.privacy-points h4 { margin: 0 0 4px; font-size: 18px; line-height: 1.5; font-weight: 600; }
+#privBox .privacy-points p { margin: 0; color: var(--mu); font-size: 15px; line-height: 1.7; }
+.privacy-footer { display: flex; flex: none; align-items: center; justify-content: space-between; gap: 18px; padding-top: 12px; }
+#privacyFull { justify-content: flex-start; padding: 0; min-height: 44px; background: none; color: var(--mu); font-size: 17px; text-align: left; }
+#privacyFull { flex: 1; min-width: 0; white-space: normal; }
+#privBox .privacy-footer .pri { flex: none; min-width: 149px; min-height: 50px; padding: 10px 20px; border-radius: 13px; font-size: 18px; box-shadow: none; }
+#privacyDetails:not([open]) { display: none; }
+#privacyDetails { margin-bottom: 22px; padding: 16px; border-radius: 12px; background: var(--sf); }
+#privacyDetails summary { margin-bottom: 12px; font-weight: 600; cursor: pointer; }
+#privacyDetails .pl { margin: 0; }
+:is(#ageBox,#privBox) button:focus-visible { outline: 2px solid var(--ac); outline-offset: 3px; }
+@media(max-width:600px) {
+  :is(#ageBox,#privBox) { padding: 16px; }
+  :is(#ageBox,#privBox) .hb { max-height: calc(100dvh - 32px); }
+  #ageBox .age-card { padding: 48px 24px 28px; }
+  #ageBox #ageT { font-size: 27px; }
+  #ageBox #ageP { margin: 0 0 28px; font-size: 16px; }
+  #ageBox .row { gap: 14px; }
+  #ageBox .row button { font-size: 16px; }
+  #privBox .privacy-card { padding: 25px 22px; }
+  #privBox #privT { font-size: 23px; }
+  #privBox .privacy-intro { font-size: 15px; }
+  .privacy-points section { gap: 12px; }
+  .privacy-points h4 { font-size: 16px; }
+  #privBox .privacy-points p { font-size: 14px; }
+  #privacyFull { font-size: 14px; }
+  #privBox .privacy-footer .pri { min-width: 104px; font-size: 16px; }
+}

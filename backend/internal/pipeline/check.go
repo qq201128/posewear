@@ -66,6 +66,9 @@ func Check(root string) error {
 		}
 		seen := map[string]bool{}
 		for _, r := range rows {
+			if Adult(r) {
+				return fmt.Errorf("public catalog contains restricted record: %s", c.File)
+			}
 			id := assets.S(r, "id")
 			if !validID(id) || seen[id] {
 				return fmt.Errorf("invalid/duplicate catalog ID %s", id)

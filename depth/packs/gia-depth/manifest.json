@@ -12,9 +12,9 @@
   "credit": "素材来自 ai-pose-depth-gallery，作者ギア（https://x.com/giaaibusi）",
   "unofficial": "非官方汉化",
   "referrerPolicy": "no-referrer",
-  "note": "双人互动默认隐藏，需打开右上角「18+」并确认已满 18 岁。",
+  "note": "敏感系列和分类默认隐藏，须登录、确认成年、经管理员批准并主动开启18+后查看和使用；与线稿姿势采用相同分类规则。",
   "items": "items.json",
-  "gatedLines": ["2人絡み"],
+  "gatedLines": ["2人絡み", "全身1人・セクシー系"],
   "fields": {
     "id": "id",
     "line": "系統",

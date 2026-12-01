@@ -1,0 +1,43 @@
+/* 18-command-palette: a centered command list with real navigation/actions. */
+#cmdPal { place-items: center; padding: 24px; background: rgb(27 31 40 / .38); backdrop-filter: blur(2px); }
+#cmdPal .cmd-box { width: min(774px,100%); height: 644px; max-height: calc(100dvh - 48px); border: 1px solid var(--line); border-radius: 19px; }
+#cmdPal .cmd-in { flex: none; gap: 18px; min-height: 80px; padding: 22px 34px; }
+#cmdPal .cmd-in svg { width: 24px; height: 24px; stroke: var(--tx); stroke-width: 1.8; }
+#cmdPal #cmdQ { font-size: 21px; outline: 0; }
+#cmdShortcut { padding: 6px 11px; border: 0; border-radius: 9px; background: var(--sf2); color: var(--mu); font-size: 16px; }
+#cmdClose { display: none; padding: 0; min-width: 32px; min-height: 32px; background: none; color: var(--mu); font-size: 24px; }
+#cmdPal .cmd-list { padding: 5px 19px 0; scrollbar-width: thin; }
+#cmdPal .cmd-g { padding: 10px 13px 5px; font-size: 16px; color: var(--tx); letter-spacing: 0; }
+#cmdPal .cmd-g:not(:first-child) { margin: 12px 13px 0; padding: 16px 0 5px; border-top: 1px solid var(--line); }
+#cmdPal .cmd-it { min-height: 72px; padding: 10px 20px; gap: 32px; border-radius: 14px; }
+#cmdPal .cmd-it[data-command^="act:"] { min-height: 60px; padding-block: 4px; }
+#cmdPal .cmd-it.on { color: var(--tx); background: var(--acs); }
+#cmdPal .cmd-it.on::before { display: none; }
+#cmdPal .cmd-it > svg { flex: none; width: 26px; height: 26px; fill: none; stroke: var(--tx); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+#cmdPal .cmd-it.on > svg, #cmdPal .cmd-it.on .cmd-arrow { color: var(--ac); stroke: var(--ac); }
+#cmdPal .cmd-copy { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; white-space: normal; }
+#cmdPal .cmd-copy b { font-size: 19px; line-height: 1.4; font-weight: 600; }
+#cmdPal .cmd-copy > span { color: var(--mu); font-size: 16px; line-height: 1.4; overflow-wrap: anywhere; }
+#cmdPal .cmd-it small { padding: 6px 10px; border-radius: 8px; color: var(--mu); background: var(--sf); font-size: 15px; white-space: nowrap; }
+.cmd-arrow { flex: none; color: var(--mu); font-size: 23px; font-style: normal; }
+#cmdPal .cmd-foot { display: flex; flex: none; flex-wrap: wrap; gap: 14px; min-height: 59px; padding: 12px 32px; background: color-mix(in srgb,var(--sf) 40%,var(--bg2)); font-size: 15px; color: var(--tx2); }
+#cmdHelp { display: flex; align-items: center; gap: 10px; margin-right: auto; padding: 0; background: transparent; color: var(--tx2); font-size: inherit; }
+#cmdHelp > span { font-size: 20px; }
+#cmdPal .cmd-foot kbd { border: 0; border-radius: 6px; background: var(--sf2); font-size: 14px; }
+#cmdPal .cmd-empty { padding: 50px 20px; font-size: 17px; }
+#cmdPal button:focus-visible { outline: 2px solid var(--ac); outline-offset: -2px; }
+@media(max-width:767px) {
+  #cmdPal { padding: 16px 12px; }
+  #cmdPal .cmd-box { max-height: calc(100dvh - 32px); }
+  #cmdPal .cmd-in { gap: 12px; min-height: 66px; padding: 16px 20px; }
+  #cmdPal #cmdQ { font-size: 17px; }
+  #cmdShortcut { display: none; }
+  #cmdClose { display: grid; place-items: center; }
+  #cmdPal .cmd-list { padding-inline: 10px; }
+  #cmdPal .cmd-it { gap: 16px; padding: 10px 13px; }
+  #cmdPal .cmd-copy b { font-size: 17px; }
+  #cmdPal .cmd-copy > span { font-size: 14px; }
+  #cmdPal .cmd-it small { font-size: 12px; padding: 5px 7px; }
+  #cmdPal .cmd-foot { padding: 12px 20px; gap: 10px; font-size: 12px; }
+  #cmdHelp { flex-basis: 100%; min-height: 30px; }
+}

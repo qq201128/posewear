@@ -10,7 +10,7 @@
       references: (read('sel') || []).map(k => ({k, ai: angles[k] || 0})),
       preferences: {theme: raw('theme') || 'system', uiLocale: raw('pwUiLocale') || 'zh',
         lang: read('lang') || 'zh', tl: read('tl') || 'zh', copyRefs: read('copyRefs') !== false,
-        adult: read('adult') === true, ageConfirmedAt: read('ageConfirmedAt') || null}};
+        adult: window.PoseWearAccount?.getSnapshot().canUseAdult === true, ageConfirmedAt: read('ageConfirmedAt') || null}};
   }
   function hydrateUI() {
     window.PoseWearTheme.select(raw('theme') || 'system');
@@ -35,7 +35,7 @@
     return {favorites: decode(values, 'fav', []), references: refs.map(k => ({k, ai: angles[k] || 0})),
       preferences: {theme: values?.theme || 'system', uiLocale: values?.pwUiLocale || 'zh',
         lang: decode(values, 'lang', 'zh'), tl: decode(values, 'tl', 'zh'), copyRefs: decode(values, 'copyRefs', true),
-        adult: decode(values, 'adult', false), ageConfirmedAt: decode(values, 'ageConfirmedAt', null)},
+        adult: false, ageConfirmedAt: null},
       config: decode(values, 'wbCfg', null)};
   }
   window.PoseWearAccountSync = {capture, apply, hydrateUI, guestState};

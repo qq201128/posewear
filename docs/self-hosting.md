@@ -4,6 +4,10 @@
 
 ## 首次部署
 
+18+升级需先执行数据库`migrate`，更新Go、管理端及Nginx配置，再从冻结快照重新发布，生成公开目录与`.private/`受限目录/媒体索引。旧账号默认未申请。Nginx不能直接读取`/assets/`或媒体卷，必须经过Go过滤和鉴权。不要将`.private/`或完整冻结目录上传公共静态站。历史公开CDN目录/成人媒体对象与旧缓存须在源站清理或私有化；第三方热链不受本站撤回控制。
+
+受限图片改为同源鉴权地址。媒体卷缺图时，Go兼容读取已配置`POSEWEAR_ASSET_HOST`，仅允许当前版本索引内路径，禁止重定向、限制30秒/64MiB并校验光栅图片类型，响应标记`X-PoseWear-Media-Source: origin`且不缓存。设置`POSEWEAR_MEDIA_ORIGIN_PROXY=0`可关闭此兼容读取，改为只使用本机媒体卷；回源失败明确报错，不换成其他图片。
+
 需要 Linux、Docker Compose、自有域名及 TLS 证书。域名解析到服务器；证书放在 deploy/tls/fullchain.pem 和 deploy/tls/privkey.pem。
 
     cp deploy/env.example deploy/.env

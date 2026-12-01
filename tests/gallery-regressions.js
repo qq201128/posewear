@@ -1,4 +1,4 @@
-const {openQuick} = require('./fixtures/site');
+const {openQuick, chooseLibraryOption} = require('./fixtures/site');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -54,6 +54,7 @@ async function run() {
     assert.equal(await page.evaluate(() => document.activeElement.id), 'grid');
 
     await card.locator('.phk').press('Enter');
+    await page.locator('.lb-more > summary').click();
     await page.locator('#lbSide .acts [data-x=try]').press('Enter');
     await page.locator('#composeFab').click();
     await page.waitForFunction(() => APP.st.tab === 'studio' && WB._W.garments.length === 1);
@@ -61,6 +62,7 @@ async function run() {
     await page.locator('.tabs [data-tab=costume]').click();
     assert.ok(await page.locator('#trayFab').isVisible());
 
+    await page.locator('[data-costume-more]').click();
     await page.locator('#batchBtn').click();
     await page.locator('#bbar [data-b=all]').click();
     assert.equal(await page.locator('#bbN').textContent(), '已选 80');
@@ -125,8 +127,7 @@ async function run() {
       const pic = await (await fetch('icon-192.png')).blob();
       for (const t of [1,2]) await WB.db.put({t, after:pic, mode:'gen', prompt:'历史样例 '+t, prov:'openai'});
     });
-    await page.locator('#personalMenu summary').click();
-    await page.locator('.tabs [data-tab=history]').click();
+    await require('./fixtures/site').navigatePersonal(page,'history');
     const row = page.locator('.hist-card').first();
     await row.waitFor();
     await Promise.all([page.waitForEvent('download'),row.locator('[data-act=dl]').press('Enter')]);
@@ -145,7 +146,7 @@ async function run() {
     await page.evaluate(()=>APP.setTab('account'));
     await page.locator('#adultSw').click();
     await page.locator('#ageY').click();
-    assert.equal(await page.locator('#adultSw').getAttribute('aria-checked'), 'true');
+    assert.equal(await page.locator('#adultSw').getAttribute('aria-checked'), 'false','Guest age confirmation cannot grant access');
     await page.evaluate(()=>APP.setTab('history'));
 
     await page.evaluate(() => {
@@ -165,11 +166,13 @@ async function run() {
     await page.goto('http://posewear.test/#costume');
     await card.waitFor();
     await page.locator('#trayFab').click();
+    await page.locator('#tgMore > summary').click();
     await page.locator('#trayClear').click();
     await page.locator('#trayMin').click();
     await page.locator('#q').fill('dress');
     await page.waitForFunction(()=>APP.st.q==='dress');
-    await page.locator('#sort').selectOption('shuf');
+    if(!await page.locator('[data-library-choice=sort]').isVisible()) await page.locator('[data-costume-more]').click();
+    await chooseLibraryOption(page,'sort','shuf');
     const deepCard=page.locator('#grid .card').nth(26);
     await deepCard.scrollIntoViewIfNeeded();
     await deepCard.hover();
@@ -184,7 +187,8 @@ async function run() {
     assert.deepEqual(await page.locator('#grid .card').evaluateAll(cards=>cards.slice(0,30).map(c=>c.dataset.k)),order);
     assert.ok(Math.abs(await page.evaluate(()=>scrollY)-scroll)<50,'return to the same gallery row');
     await page.locator('#qx').click();
-    await page.locator('#sort').selectOption('def');
+    await page.locator('[data-costume-more]').click();
+    await chooseLibraryOption(page,'sort','def');
 
     assert.deepEqual(errors, []);
     console.log('PASS gallery navigation, selection, keyboard and history regressions');

@@ -6,6 +6,10 @@
 
 # YIXU
 
+Automatic prompts assign pose and camera angle to pose references, identity to person photos and clothing to outfit references. Neutral wording no longer adds a relaxed-pose instruction. Depth maps remain ordinary image references for general models, without guaranteed skeletal control. Verify: `node tests/pose-guidance-regressions.js`.
+
+Generation reads references from the configured image CDN, including depth maps, through the site's media route without changing R2 CORS. External hotlinks keep their original URLs; download failures are reported explicitly. See [self-hosting](docs/self-hosting.md). Verify: `node tests/material-download-regressions.js`.
+
 Studio results use a compact centered workspace with visible edit, regenerate and download actions. Results, original and references have separate labeled groups. Images open complete, with optional centered comparison and a visible prompt entry. Verify: `node tests/studio-result-regressions.js`.
 
 Studio prompts have a dedicated full-width row with wrapping, automatic height and expanded editing. References and generation controls sit below; drafts and generation share the same text. Check: `node tests/studio-composer-regressions.js`.
@@ -16,7 +20,7 @@ The guest account page uses a centered compact desktop layout: sign-in/registrat
 
 “My” now opens the personal center directly. Favorites, recent views and generation history remain visible as local navigation throughout the personal area, with localized mobile, keyboard and browser-history support. Check: `node tests/personal-navigation-regressions.js`.
 
-18+ references are hidden and unusable by default. Sign in, confirm your age, obtain administrator approval and explicitly enable access. Local flags and saved history cannot grant access. Admins can approve, reject and revoke requests. Database migration and republishing are required; see [accounts](docs/accounts.md).
+18+ references are hidden and unusable by default. Access is tucked into the collapsed “Content access” section in My account, inside “System settings” on mobile; the header no longer shows an 18+ button. Sign in, confirm your age, obtain administrator approval and explicitly enable access. Local flags and saved history cannot grant access. Admins can approve, reject and revoke requests. Database migration and republishing are required; see [accounts](docs/accounts.md).
 
 Pose and depth-pose libraries share the same sensitive categories, including legacy records with missing flags. Each exposes 98 public references; 190 require approval and explicit activation. Deploying this fix requires republishing catalogs and media permissions.
 
@@ -47,7 +51,7 @@ Pose and depth-pose libraries share the same sensitive categories, including leg
 
 Studio style, ratio and count controls share application popover styling. Ratio/count menus support arrow and boundary keys, confirmation, cancellation and outside clicks, with localized/theme-aware surfaces kept inside the viewport. Existing values still drive drafts and generation. Run `node tests/studio-choices-regressions.js`; use `--preview` for live screenshots.
 
-Libraries show twelve direct links below the header, highlighting the current route and scrolling horizontally on phones; the grouped header menu remains available. Misleading group/page tabs are removed. Portrait filters and library sorting use application dropdowns with brand accents, rounded surfaces, light/dark themes, keyboard controls, cancellation and actual state synchronization. Checks: `tests/library-navigation-regressions.js` and `tests/library-controls-regressions.js`.
+Libraries show twelve direct links and counts below the header, highlighting the current route and scrolling horizontally on phones. The Library link returns directly to the last library visited during the session; the category dropdown is removed and the current library name is a plain heading. Portrait filters and library sorting use application dropdowns with brand accents, rounded surfaces, light/dark themes, keyboard controls, cancellation and actual state synchronization. Checks: `tests/library-navigation-regressions.js` and `tests/library-controls-regressions.js`.
 
 All pages share Library, Studio and My navigation, with a 78px header at ≥1024px and the active library named on mobile. Returning from Studio restores gallery search, filters, sorting and scroll. Workspace/account header search opens commands; dialogs retain keyboard ownership, phone previews match downloads and fullscreen closes on navigation or desktop resize. See [UI flow audit](docs/ui-flow-audit.md); run `node tests/ui-flow-regressions.js`.
 
@@ -69,15 +73,15 @@ Favorites uses a centered layout capped at 1280px, compact actions and four colu
 
 The scene library at `#scene` follows `04-library-scene.png` with a compact header, category chips, recommended ordering and five landscape columns. Cards show actual image counts; “Other” keeps catalog, series and camera filters. Details, favorites, copying and basket actions remain available, with four languages, themes and two mobile columns. Run `node tests/scene-library-regressions.js` for eight widths and interactions; add `--preview` for real local screenshots.
 
-The portrait library at `#portrait` follows `03-library-portrait.png` with six portrait columns, dropdown filters, grid/list views and a floating selection bar. Checked portraits enter the basket only after confirmation. Filters use real catalog metadata and prompts, with unspecified fields shown explicitly. Run `node tests/portrait-library-regressions.js` for eight widths, four languages and interactions; add `--preview` for real local screenshots.
+The portrait library at `#portrait` shares the depth library heading, description, compact toolbar and first type filter. More filters contains additional facets and grid/list controls. Six portrait columns and the floating selection bar remain; checked references enter the basket after confirmation. Filters use real metadata and prompts. Run `node tests/portrait-library-regressions.js` for eight widths, four languages and interactions; add `--preview` for real local screenshots.
 
-The desktop pose library follows `01-library-pose.png` with six image columns and header settings; body category navigation has been removed. More filters exposes bulk selection. Images and counts use the real catalog. Run `node tests/pose-library-regressions.js` for eight viewport checks; add `--preview` to capture the running local preview.
+The pose library reuses the depth library's compact toolbar, visible series filter and group/image counts. Bulk selection, sorting, sketch and random stay visible; six image columns and the shared header remain. Images and counts use the real catalog. Run `node tests/pose-library-regressions.js` for eight viewport checks; add `--preview` to capture the running local preview.
 
 Pose and depth-pose cards both keep real names and descriptions visible; phones retain names and categories. Long names are truncated to avoid overlapping adjacent cards.
 
-The costume library at `#costume` follows `02-library-costume.png`: five square image columns, category chips, color and garment filters, and footer stars for favorites. Images and names use the real catalog; random selection, copying, references, try-on and advanced filters remain available. Run `node tests/costume-library-regressions.js` for eight widths, four languages and interactions; add `--preview` for local screenshots.
+The costume library at `#costume` shares the common heading, description and compact toolbar, with its first category row visible and costume groups, swatches and garment types under More filters. Random and bulk selection stay visible. Five square image columns, footer favorite stars, copying, references and try-on remain available. Run `node tests/costume-library-regressions.js` for eight widths, four languages and interactions; add `--preview` for local screenshots.
 
-Top navigation and a full-width library keep references in focus. All twelve libraries have direct links and a grouped header menu, with body headings, filters and images aligned. Selected references appear in a compact bottom strip. The studio uses a full-width canvas and a bottom composer containing reference shortcuts, a prompt and generation controls. Detailed references and advanced settings open on demand. Optional samples load as uncropped thumbnails. Phones switch between editor and preview. Public UI visuals are polished to the design mockups (restrained brand red, card radii, overlay hierarchy) while favorites, history, API settings, languages and appearance preferences remain compatible.
+Top navigation and a full-width library keep references in focus. All twelve libraries have direct links, and the header returns directly to the library, with body headings, filters and images aligned. Selected references appear in a compact bottom strip. The studio uses a full-width canvas and a bottom composer containing reference shortcuts, a prompt and generation controls. Detailed references and advanced settings open on demand. Optional samples load as uncropped thumbnails. Phones switch between editor and preview. Public UI visuals are polished to the design mockups (restrained brand red, card radii, overlay hierarchy) while favorites, history, API settings, languages and appearance preferences remain compatible.
 
 Main flow: pick references in the library, collect them in the basket, then choose Create to edit and generate. More references preserves uploads, handwritten prompts and settings while restoring browsing position. Quick generation is optional and collapsed in the basket.
 

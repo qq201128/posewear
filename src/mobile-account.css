@@ -60,7 +60,6 @@
   body.accountview #mobileAccountSettingsBody .account-api-body { display: block; min-height: 0; text-align: left; }
   body.accountview #mobileAccountSettingsBody #accountApiOpen { width: 100%; min-height: 44px; margin: 10px 0 0; padding: 10px; font-size: 15px; }
   body.accountview #mobileAccountSettingsBody #accountApiHint { margin: 8px 0; font-size: 13px; line-height: 22px; }
-  body.accountview #mobileAccountSettingsBody .account-row { display: none; }
   body.accountview #mobileAccountSettingsBody .account-member-setting { display: block; min-height: 0; padding-block: 10px; }
   body.accountview #mobileAccountSettingsBody #accountMemberLocale { width: 100%; margin-top: 10px; }
   body.accountview #mobileAccountSettingsBody #accountMemberThemes { margin-top: 10px; }

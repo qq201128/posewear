@@ -78,10 +78,7 @@ body.accountview.account-member #accountMemberThemes button { display: flex; jus
 body.accountview.account-member #accountMemberThemes button[aria-pressed=true] { border-color: color-mix(in srgb,var(--ac) 55%,var(--bg2)); background: var(--bg2); color: var(--ac); }
 #accountMemberThemes svg { width: 27px; height: 27px; flex: none; }
 body.accountview.account-member #accountMemberLocale { min-height: 52px; padding: 10px 20px; border-radius: 14px; background: var(--bg2); font-size: 20px; line-height: 30px; }
-body.accountview.account-member #accountPreferences > :is(details,.account-row) { display: none; }
-body.accountview.account-member #accountAdult .asw { flex: none; }
-body.accountview.account-member #accountAdult .asw::after { display: none; }
-body.accountview.account-member #accountAdult .trk { width: 30px; flex: none; }
+body.accountview.account-member #accountPreferences > :is(#languageMenu,#themeMenu) { display: none; }
 body.accountview.account-member .account-grid > section:nth-child(4) { padding-top: 32px; padding-bottom: 20px; }
 body.accountview.account-member .account-links { display: none; }
 body.accountview.account-member #accountMemberLinks h2 { margin-bottom: 12px; }
@@ -96,14 +93,15 @@ body.accountview.account-member #accountImport:not([hidden]) { margin-top: 24px;
 
 @media (min-width: 1280px) {
   body.accountview.account-member #top { grid-template: 'brand nav context search tools' 88px / auto auto auto minmax(150px,1fr) auto; gap: 0; padding-inline: 40px; background: var(--bg2); }
-  body.accountview.account-member .brand { gap: 12px; }
-  body.accountview.account-member .mark { width: 44px; height: 46px; background: none; box-shadow: none; }
-  body.accountview.account-member .mark svg { display: none; }
+  body.accountview.account-member .brand { gap: 10px; }
+  body.accountview.account-member .mark { width: 36px; height: 36px; background: none; box-shadow: none; }
+  body.accountview.account-member .mark svg,
   body.accountview.account-member .mark .pose-brand { display: none; }
-  body.accountview.account-member .mark .costume-brand { display: block; width: 44px; height: 46px; object-fit: contain; }
-  body.accountview.account-member .wm { flex-direction: column; align-items: flex-start; gap: 0; }
-  body.accountview.account-member .wm b { font-size: 25px; line-height: 30px; font-weight: 650; letter-spacing: .04em; }
-  body.accountview.account-member .wm small { color: var(--tx); font-size: 14px; line-height: 18px; letter-spacing: .2em; font-weight: 600; }
+  body.accountview.account-member .mark .costume-brand { display: block; width: 36px; height: 36px; object-fit: contain; }
+  body.accountview.account-member .wm { display: flex; flex-direction: row; align-items: baseline; gap: 6px; }
+  body.accountview.account-member .wm b,
+  body.accountview.account-member .wm small { color: var(--tx); font-size: 18px; line-height: 26px; font-weight: 550; letter-spacing: 0; }
+  body.accountview.account-member .wm small::before { content: '/ '; }
   body.accountview.account-member .tabs { align-self: stretch; margin-left: 80px; gap: 52px; }
   body.accountview.account-member .tabs .shell-menu { height: 100%; }
   body.accountview.account-member .tabs .nav-trigger { height: 100%; padding: 0; border-radius: 0; background: transparent; color: var(--tx); font-size: 20px; font-weight: 500; }
@@ -123,13 +121,6 @@ body.accountview.account-member #accountImport:not([hidden]) { margin-top: 24px;
   body.accountview.account-member .tools :is(.settings-label,#favoriteLocale,#trayFab,.recent-language-icon) { display: none; }
   body.accountview.account-member .tools .icon { width: 40px; height: 44px; }
   body.accountview.account-member .tools .icon svg { width: 26px; height: 26px; }
-  body.accountview.account-member #adultSw { flex-direction: row-reverse; gap: 10px; min-height: 44px; padding: 6px 12px 6px 16px; border: 1px solid var(--line); border-radius: 999px; background: var(--sf); }
-  body.accountview.account-member #adultSw b { font-size: 18px; font-weight: 400; }
-  body.accountview.account-member #adultSw::after { display: none; }
-  body.accountview.account-member #adultSw .trk { width: 46px; height: 28px; background: var(--line2); }
-  body.accountview.account-member #adultSw .kn { top: 3px; left: 3px; width: 22px; height: 22px; }
-  body.accountview.account-member #adultSw[aria-checked=true] .trk { background: var(--ac); }
-  body.accountview.account-member #adultSw[aria-checked=true] .kn { transform: translateX(18px); }
 }
 @media (min-width: 1280px) and (max-width: 1500px) {
   body.accountview.account-member #top { padding-inline: 24px; }

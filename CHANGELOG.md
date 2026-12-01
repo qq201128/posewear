@@ -1,5 +1,40 @@
 # 衣序 YIXU · 版本记录 · Release notes · 更新履歴
 
+## 2026-12-01 · 姿势参考优先级（未发布）
+
+- 中文：自动提示词明确以姿势参考作为动作与机位依据，匹配四肢和触地关系，不沿用人物或服装图动作；“减少误拦截”移除额外的自然放松动作要求。保留手改提示词。添加中英、开关两态及三图实际上传回归；模拟测试不代表模型能精确复现姿态。
+- English: automatic prompts prioritize pose references for posture and camera angle, including limb placement and ground contact, instead of copying person/outfit poses. Neutral wording no longer requests a relaxed pose. Preserves custom prompts; tests both languages, toggle states and three-image uploads. Mock tests do not establish model pose fidelity.
+- 日本語：自動プロンプトで参考ポーズの動作・机位・四肢・接地を優先し、人物・衣装画像の動作を流用しないよう指定。「誤判定を減らす」のリラックス動作指定を削除し、手入力を維持。中英・切替状態・三画像送信を検証し、モデルの姿態再現精度は未検証。
+- Tiếng Việt: mô tả tự động ưu tiên ảnh tư thế cho động tác, góc máy, tay chân và tiếp đất; không sao chép tư thế từ ảnh người hay quần áo. Bỏ yêu cầu thư giãn trong chế độ giảm chặn nhầm, giữ mô tả tự sửa. Kiểm tra hai ngôn ngữ, hai trạng thái và gửi ba ảnh; chưa xác nhận độ chính xác tư thế của mô hình thực.
+
+## 2026-12-01 · 深度参考图同源读取（未发布）
+
+- 中文：生图准备素材时，将已配置图片CDN上的图库图片通过本站已有媒体路径读取，避免深度图被CDN跨域限制拦截；无需修改R2。保留素材索引和18+鉴权、外站热链，素材网络错误独立显示，不再误报服务商连接失败。添加同源上传、机位、外站地址、错误与取消回归测试。
+- English: generation reads configured CDN references through existing same-origin media routes, avoiding depth-map CORS failures without R2 changes. Preserves indexed media authorization, 18+ checks and external hotlinks; reports reference network errors separately. Adds upload, angle, external-URL, failure and cancellation regressions.
+- 日本語：生成時に自サイトCDNの参考素材を既存の同一オリジン経路で取得し、R2を変更せず深度画像のCORS失敗を解消。画像索引、18+認証、外部直リンクを維持し、素材取得エラーを個別表示。アップロード・角度・外部URL・失敗・中止の回帰テストを追加。
+- Tiếng Việt: tạo ảnh đọc tư liệu CDN đã cấu hình qua đường dẫn cùng nguồn hiện có, tránh lỗi CORS của bản đồ độ sâu mà không sửa R2. Giữ kiểm tra chỉ mục, quyền 18+ và URL ngoài; báo riêng lỗi tải tư liệu. Thêm kiểm tra tải lên, góc nhìn, URL ngoài, lỗi và hủy.
+
+## 2026-12-01 · 三库工具栏统一（未发布）
+
+- 中文：姿势、人像、服装库统一复用深度姿势库的标题、间距、紧凑工具栏与首行筛选；批量、排序、速写、随机常显，专用条件收进更多筛选。姿势数量统一显示组数和图片数，人像与服装补齐四语副标题；保留图片布局与选材流程。
+- English: unified pose, portrait and costume headings, spacing, compact toolbars and first filter rows with depth poses. Bulk selection, sorting, sketch and random stay visible; specialized facets open under More filters. Pose counts show groups/images, descriptions support four languages, and image layouts and reference selection remain available.
+- 日本語：ポーズ・人物・衣装集の見出し、余白、操作列、先頭条件を深度ポーズ集に統一。一括選択・並べ替え・クロッキー・ランダムを常設し、詳細条件は追加フィルター内へ配置。組数/画像数と四言語の説明を整え、画像配置と参考選択を維持。
+- Tiếng Việt: thống nhất tiêu đề, khoảng cách, thanh công cụ gọn và hàng lọc đầu của ba thư viện với tư thế chiều sâu. Luôn hiện chọn hàng loạt, sắp xếp, ký họa và ngẫu nhiên; bộ lọc riêng mở theo yêu cầu. Đồng bộ số nhóm/ảnh, mô tả bốn ngôn ngữ và giữ bố cục ảnh cùng chọn tư liệu.
+
+## 2026-12-01 · 素材库直接切换（未发布）
+
+- 中文：移除素材库分类下拉与当前库名称旁的菜单箭头；顶栏直接返回本次会话上次浏览的图库，十二库通过常驻链接切换，保留真实数量、四语、手机横向滚动、键盘、新标签页和浏览器历史。
+- English: removed the category dropdown and current-library menu arrow. The header returns directly to the last library visited during the session; twelve direct links retain real counts, localization, mobile scrolling, keyboard access, new tabs and browser history.
+- 日本語：分類メニューと現在の素材集名の矢印を削除。ヘッダーから同一セッションで最後に閲覧した素材集へ直接戻り、十二の常設リンクで切替。実件数・四言語・スマホ横スクロール・キー操作・別タブ・履歴を維持。
+- Tiếng Việt: bỏ menu phân nhóm và mũi tên cạnh tên thư viện. Đầu trang trở lại thư viện vừa xem trong phiên; mười hai liên kết giữ số lượng thật, bản dịch, cuộn điện thoại, bàn phím, tab mới và lịch sử trình duyệt.
+
+## 2026-12-01 · 18+入口收纳（未发布）
+
+- 中文：移除顶栏18+入口，将原开关收进「我的 → 内容访问」折叠项；手机端位于「系统设置」内。采用中性文字和小开关，保留登录、成年确认、管理员审批及主动开启流程。
+- English: moved the 18+ switch from the header into a collapsed Content access section in My account, inside System settings on mobile. Used neutral text and a compact switch; retained sign-in, age confirmation, administrator approval and explicit activation.
+- 日本語：ヘッダーの18+入口を廃止し、マイページの折りたたみ式アクセス設定へ移動。スマホではシステム設定内に配置。控えめな文字と小さなスイッチに変更し、ログイン・年齢確認・管理者承認・本人による有効化を維持。
+- Tiếng Việt: chuyển nút 18+ từ thanh đầu trang vào mục quyền truy cập thu gọn ở trang cá nhân, trong cài đặt hệ thống trên điện thoại. Dùng chữ trung tính và công tắc nhỏ; giữ đăng nhập, xác nhận tuổi, phê duyệt và chủ động bật.
+
 ## 2026-12-01 · 工作台生成结果布局（未发布）
 
 - 中文：收紧结果页宽度、标题与操作；“继续编辑”常显，设为原图/对比拆分，提示词入口不再悬停才出现。结果、原图和参考素材分别标注，默认完整预览；对比从中间开始并贴合实际图片，去除自动摆动。保留真实下载/打包、生成重试、草稿、权限和手机预览。

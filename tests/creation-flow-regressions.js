@@ -24,10 +24,7 @@ async function contextFor(browser,width,withKey=true) {
 }
 
 async function library(page,tab) {
-  const button=page.locator('.tabs [data-tab='+tab+']');
-  if(!await button.isVisible())await page.locator('#libraryMenu summary').click();
-  await button.click();
-  await page.waitForFunction(tab=>APP.st.tab===tab,tab);
+  await require('./fixtures/site').navigateLibrary(page,tab);
   try { await page.locator('#grid .card').first().waitFor(); }
   catch(error) {
     console.error('Library state',await page.evaluate(()=>({tab:APP.st.tab,q:APP.st.q,filters:APP.st.f,size:APP.st.list.length,classes:document.body.className,empty:document.querySelector('#empty').textContent})));

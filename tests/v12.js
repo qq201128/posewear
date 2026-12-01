@@ -6,7 +6,7 @@ await pg.goto(U+'/');ok('home grid',await W(pg,()=>document.querySelectorAll('#g
 // tab switch timing
 const tt=await pg.evaluate(async()=>{const o=[];for(const t of ['costume','portrait','pose']){const t0=performance.now();document.querySelector(`[data-tab=${t}]`).click();await new Promise(r=>{const f=()=>APP.st.tab==t&&document.querySelector('#grid .card')&&!document.querySelector('#grid .skel')?r():requestAnimationFrame(f);f()});o.push(Math.round(performance.now()-t0))}return o});ok('tab switch ms '+tt,Math.max(...tt)<400);
 // back behaviour
-await pg.click('#libraryMenu summary');await pg.click('[data-tab=costume]');await W(pg,()=>APP.st.tab=='costume'&&document.querySelector('#grid .card'));
+await require('./fixtures/site').navigateLibrary(pg,'costume');await W(pg,()=>APP.st.tab=='costume'&&document.querySelector('#grid .card'));
 await pg.evaluate(()=>document.querySelector('#grid .card .phk').click());ok('lb open',await W(pg,()=>!document.querySelector('#lb').hidden&&location.hash.includes('/')));
 await pg.waitForTimeout(600);await pg.screenshot({path:S+'d-lb.png'});
 await pg.goBack();ok('back closes lb',await W(pg,()=>document.querySelector('#lb').hidden&&location.hash=='#costume'));

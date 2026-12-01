@@ -1,4 +1,4 @@
-/* The desktop pose library follows 01-library-pose.png; other views keep their own layouts. */
+/* Pose cards follow 01-library-pose.png; headings and controls use the shared library UI. */
 .pose-brand, .pose-sketch-icon, #poseLibraryDescription, .sketch-switch, .filter-chevron { display: none; }
 .cbtns [data-a=fav] svg {
   width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.6;
@@ -69,41 +69,6 @@
   body[data-tab=pose] #themeMenu { padding-left: 34px; border-left: 1px solid var(--line2); }
   body[data-tab=pose] #themeMenu .shell-pop { left: auto; right: 0; }
 
-  body[data-tab=pose] #bar { padding: 10px 36px; }
-  body[data-tab=pose] .tbar { gap: 16px; }
-  body[data-tab=pose] #count { min-width: 158px; margin-right: 20px; color: #656971; font-size: 20px; }
-  body[data-tab=pose] #count b { color: inherit; font-weight: 400; }
-  body[data-tab=pose] .bar .tbar :is(#fBtn,#sort,#sketchBtn,#rand) {
-    min-height: 50px; padding: 10px 22px; border: 0; border-radius: 16px; font-size: 20px; font-weight: 400;
-  }
-  body[data-tab=pose] .bar .tbar :is(#fBtn,#sort,#sketchBtn) { color: var(--tx); }
-  body[data-tab=pose] #fBtn { gap: 8px; color: var(--tx); }
-  body[data-tab=pose] #fBtn > svg { width: 24px; height: 24px; }
-  body[data-tab=pose] #fBtn > .filter-chevron { display: block; width: 18px; height: 18px; stroke: var(--mu); }
-  body[data-tab=pose] #fN:empty { display: none; }
-  body[data-tab=pose] #sort { min-width: 146px; color: var(--tx); }
-  body[data-tab=pose] .pose-sort-control { display: block; position: relative; }
-  body[data-tab=pose] .pose-sort-control > svg {
-    display: block; position: absolute; top: 16px; right: 18px; width: 18px; height: 18px;
-    fill: none; stroke: var(--mu); stroke-width: 1.8; pointer-events: none;
-  }
-  body[data-tab=pose] .bar .tbar #sort { padding-right: 38px; }
-  body[data-tab=pose] .bar .tbar #sketchBtn {
-    position: relative; gap: 8px; margin-left: 32px; padding-inline: 14px; color: var(--tx);
-  }
-  body[data-tab=pose] #sketchBtn::before { content: ""; position: absolute; left: -25px; height: 30px; border-left: 1px solid var(--line2); }
-  body[data-tab=pose] #sketchBtn > svg { display: none; }
-  body[data-tab=pose] .pose-sketch-icon { display: block; }
-  body[data-tab=pose] .sketch-switch { display: block; width: 48px; height: 26px; border-radius: 20px; background: var(--line2); }
-  body[data-tab=pose] .sketch-switch > span { display: block; width: 20px; height: 20px; margin: 3px; border-radius: 50%; background: white; }
-  body[data-tab=pose] #rand { min-width: 162px; gap: 10px; box-shadow: none; }
-  body[data-tab=pose] #rand svg { display: block; width: 24px; height: 24px; }
-  body[data-tab=pose] #batchBtn { display: none; }
-  body[data-tab=pose]:has(#filters.open) #batchBtn { display: inline-flex; }
-  body[data-tab=pose].batch #batchBtn { display: inline-flex; }
-  body[data-tab=pose] #filters:not(.open) { visibility: hidden; height: 0; min-height: 0; overflow: hidden; padding-block: 0; }
-  body[data-tab=pose] #filters.open { padding: 8px 36px 16px; }
-
   body[data-tab=pose] #grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; padding: 8px 36px 44px; }
   body[data-tab=pose] .card { position: relative; }
   body[data-tab=pose] .card .ph { flex: none; width: 100%; aspect-ratio: 1.03; border-radius: 18px; border-color: var(--line); background: var(--bg2); }
@@ -130,7 +95,6 @@
   [data-theme=dark] body[data-tab=pose] .mark svg { display: block; width: 40px; height: 40px; color: var(--ac); }
   [data-theme=dark] body[data-tab=pose] .pose-sketch-icon { filter: invert(1); mix-blend-mode: screen; }
   [data-theme=dark] body[data-tab=pose] .card .ph.pose { background: var(--phw); }
-  [data-theme=dark] body[data-tab=pose] #count { color: var(--mu); }
 }
 
 @media (min-width: 1280px) and (max-width: 1500px) {

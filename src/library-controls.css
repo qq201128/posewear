@@ -5,7 +5,7 @@
   overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin;
 }
 .library-nav a {
-  position: relative; display: inline-flex; align-items: center; flex: none;
+  position: relative; display: inline-flex; align-items: center; flex: none; gap: 6px;
   min-height: 47px; padding: 10px 14px; color: var(--tx2); font: 14px/22px var(--sans);
   text-decoration: none; white-space: nowrap;
 }
@@ -13,19 +13,14 @@
 .library-nav a[aria-current=page] { color: var(--ac); font-weight: 600; }
 .library-nav a[aria-current=page]::after { content: ''; position: absolute; inset: auto 14px 0; height: 2px; background: var(--ac); }
 .library-nav a:focus-visible { outline-offset: -4px; }
+.library-nav .nav-count { color: var(--mu); font: normal 11px/1.4 var(--sans); font-variant-numeric: tabular-nums; }
+.library-nav .nav-count b { font-weight: 400; }
+.library-nav a[aria-current=page] .nav-count { color: var(--ac); }
 html body #top #shellPage {
-  position: relative; align-items: center; min-height: 36px; margin: 0; padding: 4px 20px 4px 0;
-  border: 0; border-radius: 6px; background: none; font-family: var(--sans); text-align: left;
+  position: relative; align-items: center; margin: 0; padding: 4px 0;
+  border: 0; background: none; font-family: var(--sans); text-align: left; cursor: default;
 }
-html body #top #shellPage:not(:disabled):hover { color: var(--ac); }
-html body #top #shellPage:disabled { opacity: 1; cursor: default; padding-right: 0; }
-html body #top #shellPage::before { content: none; }
-html body #top #shellPage:not(:disabled)::after {
-  display: block; content: ''; position: absolute; left: auto; right: 3px; top: 50%; bottom: auto;
-  width: 6px; height: 6px; border: solid currentColor; border-width: 0 1.5px 1.5px 0;
-  background: none; transform: translateY(-70%) rotate(45deg);
-}
-html body #top .tabs #libraryMenu .nav-trigger > svg:last-child { display: block; width: 14px; height: 14px; margin-left: 7px; }
+html body #top #shellPage::before, html body #top #shellPage::after { content: none; }
 .has-library-choice > svg { display: none !important; }
 .library-choice-native, body.none0 [data-library-choice=sort] { display: none !important; }
 .library-choice {
@@ -39,7 +34,7 @@ html body #top .tabs #libraryMenu .nav-trigger > svg:last-child { display: block
 .library-choice:hover, .library-choice[aria-expanded=true] { color: var(--tx); background: var(--sf); }
 .library-choice:focus-visible { outline: 2px solid var(--ac); outline-offset: 2px; }
 .pose-sort-control .library-choice { width: auto; min-height: 34px; padding: 5px 12px; font-size: 13px; }
-.portrait-select .library-choice { min-height: 46px; padding: 0 2px 0 10px; border: 0; background: none; font-size: 18px; line-height: 26px; }
+.portrait-select .library-choice { min-height: 34px; padding: 5px 12px; border-radius: 8px; font-size: 13px; line-height: 22px; }
 .portrait-select.active .library-choice { color: var(--ac); }
 .scene-sort .library-choice { min-height: 40px; padding: 7px 18px 7px 22px; border: 0; border-radius: inherit; background: none; font-size: inherit; line-height: 26px; }
 #libraryChoicePanel {
@@ -56,12 +51,6 @@ html body #top .tabs #libraryMenu .nav-trigger > svg:last-child { display: block
 #libraryChoicePanel > button[aria-selected=true] { background: var(--acs); color: var(--ac); font-weight: 600; }
 #libraryChoicePanel > button > :last-child { flex: none; visibility: hidden; }
 #libraryChoicePanel > button[aria-selected=true] > :last-child { visibility: visible; }
-@media(min-width:1280px) {
-  body[data-tab=pose] .pose-sort-control .library-choice { min-width: 146px; min-height: 50px; padding: 10px 18px 10px 22px; border: 0; border-radius: 16px; color: var(--tx); font-size: 20px; font-weight: 400; }
-}
-@media(min-width:1280px) and (max-width:1539px) {
-  .portrait-select .library-choice { font-size: 16px; padding-left: 4px; }
-}
 @media(max-width:1023px) {
   .library-nav:not([hidden]) { gap: 0; padding-inline: 8px; min-height: 44px; }
   .library-nav a { min-height: 43px; padding: 8px 12px; font-size: 13px; }

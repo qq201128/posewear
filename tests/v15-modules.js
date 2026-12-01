@@ -7,8 +7,7 @@ const ctx=await b.newContext({viewport:{width:1440,height:900}});const pg=await 
 await pg.goto(U+'/');ok('home grid',await W(pg,()=>document.querySelectorAll('#grid .card img.ld').length>=5));
 // A tab can become active before its view-transition callback paints the new cards.
 async function openLibrary(type) {
-  await pg.click('#libraryMenu summary');
-  await pg.click(`[data-tab=${type}]`);
+  await require('./fixtures/site').navigateLibrary(pg,type);
   await pg.waitForFunction(t => {
     const card = document.querySelector('#grid:not(.gbusy) .card');
     return APP.st.tab === t && APP.ITEMS[card?.dataset.k]?.type === t;

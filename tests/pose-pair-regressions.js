@@ -226,8 +226,7 @@ async function run(){
     await page.keyboard.press('Escape');
     await card(page,'p:'+paired).waitFor();
     assert.equal(await page.evaluate(()=>document.activeElement.closest('.card')?.dataset.k),'d:'+paired);
-    await page.locator('#libraryMenu summary').click();
-    await page.locator('.tabs [data-tab=pose]').click();
+    await require('./fixtures/site').navigateLibrary(page,'pose');
     await card(page,'p:'+extension).click();
     assert.equal(await variant(page,'depth').count(),0);
     await page.keyboard.press('Escape');
@@ -243,11 +242,12 @@ async function run(){
     await page.keyboard.press('Escape');
     await card(page,'d:'+partial).waitFor();
     assert.equal(await page.evaluate(()=>document.activeElement.closest('.card')?.dataset.k),'p:'+partial);
-    await page.locator('#libraryMenu summary').click();
-    await page.locator('.tabs [data-tab=pose]').click();
+    await require('./fixtures/site').navigateLibrary(page,'pose');
     await page.evaluate(()=>APP.setTab('account'));
     await require('./fixtures/adult-account').approvedAdultAccount(ctx,{'poses.json':pose,'depths.json':{items:depth}});
     await page.evaluate(()=>PoseWearAccount.refresh());
+    await page.locator('#personalMenu').click();
+    await page.locator('#accountContentAccess > summary').click();
     await page.locator('#adultSw').click();
     await page.locator('#ageY').click();
     await page.evaluate(()=>APP.setTab('pose'));
@@ -256,6 +256,7 @@ async function run(){
     const settings=await ctx.newPage();
     await settings.goto(site+'#account');
     await settings.waitForFunction(()=>PoseWearAccount.getSnapshot().canUseAdult===true);
+    await settings.locator('#accountContentAccess > summary').click();
     await settings.locator('#adultSw').click();
     await page.locator('#lb').waitFor({state:'hidden'});
     assert.equal(await card(page,'p:'+gated).count(),0);

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {navigateLibrary} from './fixtures/site.js';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { readFile } from 'node:fs/promises';
@@ -116,8 +117,7 @@ async function check(browser, profile) {
       // An older local preset can lack a checkpoint. It still needs a model before generating.
       await page.evaluate(()=>localStorage.setItem('wbCfg',JSON.stringify({prov:'local',model:'',key:''})));
       await page.reload();
-      await page.locator('#libraryMenu summary').click();
-      await page.locator('#libraryMenu [data-tab=expr]').click();
+      await navigateLibrary(page,'expr');
       await page.locator('#trayFab').click();
       await openQuick(page);
       await page.locator('#tgPrompt').fill('Missing checkpoint');
@@ -182,8 +182,7 @@ async function check(browser, profile) {
       await page.locator('#personalNav [data-tab=history]').click();
     } else {
       if (await page.evaluate(()=>APP.st.tab==='studio')) {
-        await page.locator('#libraryMenu summary').click();
-        await page.locator('#libraryMenu [data-tab=expr]').click();
+        await navigateLibrary(page,'expr');
       }
       await page.locator('#trayFab').click();
       assert.equal(await page.locator('#tgProv').textContent(),name);

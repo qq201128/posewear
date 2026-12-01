@@ -44,7 +44,7 @@ async function geometry(page,width,locale) {
   assert.deepEqual(issues,[],`content overflow ${width}/${locale}`);
   if (width>=1280) {
     assert.equal(await page.locator('#languageMenu').evaluate(el=>el.parentElement.className),'tools');
-    for (const selector of ['.brand','.tabs','.shell-context','#top .search','#adultSw','#languageMenu','#themeMenu']) {
+    for (const selector of ['.brand','.tabs','.shell-context','#top .search','#languageMenu','#themeMenu']) {
       const r=await page.locator(selector).boundingBox();
       assert.ok(r && r.x>=0 && r.x+r.width<=width+1,`header bounds ${selector} ${width}/${locale}`);
     }
@@ -91,6 +91,8 @@ async function interactions(page,api) {
   assert.equal(api.requests.some(r=>r.pathname.endsWith('/password')),false);
   await page.locator('[data-account-section=overview]').click();
   assert.equal(await page.locator('#accountPasswordForm').isVisible(),false);
+  assert.equal(await page.locator('#adultSw').isVisible(),false,'Member content access starts collapsed');
+  await page.locator('#accountContentAccess > summary').click();
   await page.locator('#adultSw').click();
   await page.locator('#ageY').click();
   await page.waitForFunction(()=>PoseWearAccount.getSnapshot().user.adultAccess?.status==='pending');

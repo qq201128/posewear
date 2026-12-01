@@ -42,8 +42,7 @@ async function settingsInAccount(page) {
   assert.equal(await page.locator('#accountAdult #adultSw').count(),1);
   assert.equal(await page.locator('.tools #languageMenu').count(),1,'Desktop guest settings follow the account header design');
   assert.equal(await page.locator('#adultSw').count(),1,'Settings must keep one shared control');
-  await page.locator('#libraryMenu summary').click();
-  await page.locator('#libraryMenu [data-tab=pose]').click();
+  await require('./fixtures/site').navigateLibrary(page,'pose');
 }
 
 async function verifyLanguages(page, width) {
@@ -59,7 +58,8 @@ async function verifyLanguages(page, width) {
 }
 
 async function verifyDesktop(page, width) {
-  assert.equal(await page.locator('.tools #adultSw').count(),1);
+  assert.equal(await page.locator('#accountAdult #adultSw').count(),1);
+  assert.equal(await page.locator('#adultSw').isVisible(),false);
   assert.equal(await page.locator('.tools #languageMenu').count(),1);
   const layout = await page.evaluate(() => {
     const grid = document.querySelector('#grid');
@@ -70,7 +70,8 @@ async function verifyDesktop(page, width) {
   assert.equal(layout.columns,6);
   assert.equal(layout.top,78);
   assert.ok(Math.abs(layout.card.width/layout.card.height-1.03)<.02,'Cards keep the reference aspect ratio');
-  assert.ok(await page.locator('#filters').isHidden());
+  assert.equal(await page.locator('#filters .frow:visible').count(),1,'The first filter row stays visible like other libraries');
+  assert.ok(await page.locator('#batchBtn').isVisible(),'Bulk selection stays in the shared toolbar');
   await page.locator('#fBtn').click();
   assert.ok(await page.locator('#filters').isVisible());
   assert.ok(await page.locator('#batchBtn').isVisible(),'Bulk selection is available through more filters');
@@ -93,13 +94,11 @@ async function verifyDesktop(page, width) {
   await page.locator('#collectionTitle').hover();
   assert.ok(await first.locator('[data-a=sel]').isVisible(),'Selected references stay available');
   await settingsInAccount(page);
-  assert.equal(await page.locator('.tools #adultSw').count(),1);
+  assert.equal(await page.locator('#accountAdult #adultSw').count(),1);
   await page.setViewportSize({width:1024,height:941});
-  await page.locator('.tools #adultSw').waitFor({state:'attached'});
-  assert.equal(await page.locator('.tools #adultSw').count(),1);
+  assert.equal(await page.locator('#accountAdult #adultSw').count(),1);
   await page.setViewportSize({width,height:941});
-  await page.locator('.tools #adultSw').waitFor({state:'attached'});
-  assert.equal(await page.locator('.tools #adultSw').count(),1);
+  assert.equal(await page.locator('#accountAdult #adultSw').count(),1);
   if(width===1280) await verifyLanguages(page,width);
 }
 
@@ -115,13 +114,13 @@ async function verifyWidth(browser, width) {
     await verifyCardText(page,width);
     if(width>=1280) await verifyDesktop(page,width);
     else if (width >= 1024) {
-      assert.equal(await page.locator('.tools #adultSw').count(),1);
+      assert.equal(await page.locator('#accountAdult #adultSw').count(),1);
       for(const selector of ['#rand','[data-library-choice=sort]','#count']) {
         const box=await page.locator(selector).boundingBox();
         assert.ok(box && box.x>=0 && box.x+box.width<=width+1,selector+' must stay in the viewport');
       }
     } else {
-      assert.equal(await page.locator('.tools #adultSw').count(),1);
+      assert.equal(await page.locator('#accountAdult #adultSw').count(),1);
       assert.ok(await page.locator('.mobile-library-controls').isVisible());
       assert.ok(await page.locator('#composeFab').isVisible());
     }

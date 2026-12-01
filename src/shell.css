@@ -84,7 +84,6 @@ body:is(.studio, .histview, .accountview) .top { margin-bottom: 0; }
   position: static; grid-area: nav; display: flex; align-items: center; flex-direction: row;
   padding: 0; margin: 0; width: auto; height: auto; gap: 2px; overflow: visible; border: 0; background: none;
 }
-.tabs .shell-menu { position: relative; flex: none; }
 .tabs .nav-trigger {
   position: relative;
   width: auto;
@@ -96,16 +95,11 @@ body:is(.studio, .histview, .accountview) .top { margin-bottom: 0; }
   font-weight: 500;
   background: transparent;
   color: var(--tx2);
+  text-decoration: none;
   transition: background-color 150ms var(--out), color 150ms var(--out);
 }
 .tabs .nav-trigger > svg { width: 16px; height: 16px; flex: none; }
-.tabs summary.nav-trigger > svg:last-child {
-  width: 11px; height: 11px; opacity: .7;
-  transition: transform 180ms var(--out);
-}
-.tabs details[open] > summary.nav-trigger > svg:last-child { transform: rotate(180deg); }
-.tabs .nav-trigger:hover,
-.shell-menu[open] > .nav-trigger {
+.tabs .nav-trigger:hover {
   background: var(--sf);
   color: var(--tx);
 }
@@ -130,49 +124,6 @@ body:is(.studio, .histview, .accountview) .top { margin-bottom: 0; }
   transform: translateX(-50%);
 }
 .tabs .history-nav { display: none; }
-.tabs .shell-pop {
-  position: absolute;
-  top: calc(100% + 10px);
-  left: 0;
-  bottom: auto;
-  margin: 0;
-  max-height: calc(100dvh - var(--hdr) - 24px);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--bg2);
-  box-shadow: var(--sh2);
-  overflow-y: auto;
-  animation: shellReveal .18s var(--out);
-}
-.library-menu {
-  width: 400px;
-  padding: 14px;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px 14px;
-}
-.library-menu h2 {
-  font-size: 11px; font-weight: 500; color: var(--mu); margin: 0 8px 6px; letter-spacing: .02em;
-}
-.library-menu button {
-  min-width: 0; min-height: 36px; font-size: 13px; padding: 7px 10px;
-  background: transparent; border-radius: 8px;
-  transition: background-color 150ms var(--out), color 150ms var(--out);
-}
-.library-menu button > span:first-child {
-  min-width: 0; white-space: normal; overflow-wrap: anywhere; line-height: 1.35;
-}
-.library-menu button::before {
-  width: 6px; height: 6px; border-radius: 50%;
-}
-.nav-count { min-width: 24px; flex: none; }
-.nav-count::after { display: none; }
-.tabs .shell-pop button:hover { background: var(--sf); color: var(--tx); }
-.tabs .shell-pop button.on {
-  background: var(--acs);
-  color: var(--ac);
-  font-weight: 600;
-}
 .top .search { grid-area: search; min-width: 0; width: 100%; max-width: 540px; justify-self: center; }
 #q {
   padding-block: 10px; font-size: 13px;
@@ -452,24 +403,16 @@ body:is(.studio, .histview, .accountview) .gallery-heading { display: none; }
     display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
     width: 100%; align-self: stretch; gap: 3px;
   }
-  .tabs .shell-menu { width: 100%; min-width: 0; }
   .tabs .nav-trigger, .tabs .history-nav {
     display: flex; justify-content: center; align-items: center; flex-direction: row;
     min-height: 34px; width: 100%; padding: 6px 3px; font-size: 11px; gap: 4px;
   }
   .tabs .nav-trigger > svg { width: 14px; height: 14px; }
-  .tabs summary.nav-trigger > svg:last-child { display: none; }
   .tabs .nav-trigger > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   .tabs .nav-trigger.on::after,
   .tabs .current > .nav-trigger::after {
     bottom: 2px; width: 12px; height: 2px;
   }
-  .tabs .shell-pop {
-    position: fixed; top: calc(var(--hdr) + 6px); left: 8px; right: 8px; bottom: auto;
-    width: auto; max-height: calc(100dvh - var(--hdr) - 24px); padding: 12px;
-  }
-  .library-menu { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 8px; }
-  .library-menu button { min-height: 42px; font-size: 12px; padding: 8px; }
   #q { padding: 8px 7px 8px 30px; font-size: 12px; min-height: 34px; border-radius: 8px; }
   .sic { left: 9px; width: 14px; height: 14px; }
   .top .search:focus-within {

@@ -84,8 +84,7 @@ async function check(browser, width, height, deviceScaleFactor) {
     assert.equal(await page.locator('#trayItems [data-k^="c:"]').count(),3);
     await openQuick(page);
     await page.locator('#tgPrompt').fill('Keep this edited studio draft.');
-    await activate(page.locator('#libraryMenu summary'));
-    await activate(page.locator('#libraryMenu [data-tab=pose]'));
+    await require('./fixtures/site').navigateLibrary(page,'pose');
     const pose = page.locator('#grid .card[data-k^="p:"]').first();
     await pose.waitFor();
     assert.equal(await panel.isVisible(),!overlay,'narrow browsing must close the overlay');

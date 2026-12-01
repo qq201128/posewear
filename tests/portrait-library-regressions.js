@@ -103,7 +103,14 @@ async function layout(browser, width) {
     const card=await page.locator('#grid .card').first().boundingBox();
     if(width>=1024) assert.ok(Math.abs(card.height/card.width-326/242)<.01);
     else {const photo=await page.locator('#grid .ph').first().boundingBox();assert.ok(Math.abs(photo.width/photo.height-1)<.01,'Mobile uses square reference previews');}
-    if(width===1672) assert.equal(card.y,305,'First row follows the title, quick library links and filters');
+    if(width>=1024) {
+      assert.equal(await page.locator('#filters .frow:visible').count(),1,'The first filter row stays visible');
+      assert.ok(await page.locator('#bar').isVisible(),'Portraits reuse the common toolbar');
+      assert.ok(await page.locator('.portrait-toolbar').isHidden(),'Advanced portrait controls open on demand');
+      const filters = await page.locator('#filters').boundingBox();
+      assert.ok(card.y>=filters.y+filters.height,'Cards follow the shared heading, toolbar and filters');
+      await page.locator('#fBtn').click();
+    }
     for(const locale of ['en','ja','vi','zh']) {
       await page.evaluate(value=>PWLocale.select(value),locale);
       const issues=await page.evaluate(()=>{
@@ -132,23 +139,19 @@ async function layout(browser, width) {
     }
     if(width>=1280) {
       assert.equal(await page.locator('.mark :is(svg,img):visible').count(),1);
-      await page.locator('#shellPage').click();
-      assert.ok(await page.locator('#libraryMenu').evaluate(el=>el.open),'Header library control opens navigation');
-      await page.locator('#shellPage').click();
-      assert.ok(await page.locator('#libraryMenu').evaluate(el=>!el.open),'Clicking the header control again closes navigation');
-      await page.locator('#shellPage').focus();
-      await page.keyboard.press('Enter');
-      assert.ok(await page.locator('#libraryMenu').evaluate(el=>el.open),'Header library control works with the keyboard');
-      await page.locator('#collectionTitle').click();
+      assert.equal(await page.locator('#shellPage').evaluate(el=>el.tagName),'SPAN','Current library name is a plain heading');
+      assert.equal(await page.locator('#libraryMenu').count(),0,'Category dropdown is removed');
+      await page.locator('#libraryHome').press('Enter');
+      assert.equal(await page.evaluate(()=>APP.st.tab),'portrait','Header link keeps the current library');
     }
     if(width===1280) {
       await page.locator('#themeMenu summary').click();
       await page.locator('[data-theme-choice=dark]').click();
       assert.equal(await page.locator('.mark :is(svg,img):visible').count(),1,'Dark mode has one brand mark');
       await page.setViewportSize({width:1024,height:941});
-      await page.locator('.tools #adultSw').waitFor({state:'attached'});
+      assert.equal(await page.locator('.tools #adultSw').count(),0);
       await page.setViewportSize({width,height:941});
-      await page.locator('.tools #adultSw').waitFor({state:'attached'});
+      assert.equal(await page.locator('#accountAdult #adultSw').count(),1);
       assert.equal(await page.locator('#adultSw').count(),1,'Resizing reuses the shared setting');
     }
     if(width===1672)await interactions(page);
@@ -165,6 +168,7 @@ async function preview(browser) {
     page.on('console',message=>{if(message.type()==='error')errors.push(message.text());});
     await page.goto('http://127.0.0.1:8787/#portrait');
     await page.locator('#grid .ph.done').nth(11).waitFor({timeout:30000});
+    await page.locator('#fBtn').click();
     await facet(page,'gender','女性');
     await page.locator('.portrait-pick').nth(1).click();
     await page.locator('.portrait-pick').nth(3).click();

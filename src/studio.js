@@ -180,10 +180,17 @@
   async function assetBlob(ref, signal) {
     if (!A.refAllowed(ref)) throw Error('参考素材无权使用');
     if (ref.blob) return ref.blob;
-    const src = ref.kind === 'portrait' ? A.ITEMS[ref.k].m : libSrc(ref);
-    const resp = await fetch(src, { signal, referrerPolicy: A.ITEMS[ref.k].ref || '' });
-    if (!resp.ok) throw Error(`素材下载失败（${resp.status}）`);
-    const url = URL.createObjectURL(await resp.blob());
+    const src = A.materialURL(ref.kind === 'portrait' ? A.ITEMS[ref.k].m : libSrc(ref));
+    let blob;
+    try {
+      const resp = await fetch(src, { signal, referrerPolicy: A.ITEMS[ref.k].ref || '' });
+      if (!resp.ok) throw Error(`素材下载失败（${resp.status}）`);
+      blob = await resp.blob();
+    } catch (error) {
+      if (error.name === 'AbortError' || !(error instanceof TypeError)) throw error;
+      throw Error(window.PWLocale.t('参考素材下载失败：网络或跨域限制，请检查图片地址或本站素材服务。'), { cause: error });
+    }
+    const url = URL.createObjectURL(blob);
     try {
       return (await toJpeg(url, ref.kind === 'portrait' ? 1536 : 1280)).blob;
     } finally {
@@ -243,7 +250,9 @@
       ? (sheet ? `Pose: draw ${groups.length} panels in one image, one per pose, with the same subject and outfit, even spacing and no text. ` : 'Pose: ')
       : (sheet ? `姿势：在同一张图中画 ${groups.length} 格，每格对应一个姿势，人物与服装保持一致，均匀留白，不写文字。` : '姿势：');
     const types = new Set(groups.flat().map(ref => A.ITEMS[ref.k].type));
-    const guides = [];
+    const guides = [en
+      ? 'The pose references are the authority for body posture and camera angle. Match the torso, shoulders, hips, elbow and knee bends, hand and foot placement, and contact with the ground. Do not copy poses from the person or outfit images.'
+      : '以姿势参考图作为身体动作与机位的依据，匹配躯干、肩胯、肘膝弯曲、手脚位置及身体与地面的接触关系。不要沿用人物照片或服装图中的动作。'];
     if (types.has('pose')) {
       guides.push(en ? 'Use the sketch for body posture, weight and limb placement. Omit its guide lines.' : '按线稿还原身体姿态、重心和四肢位置，省略辅助线。');
     }
@@ -1257,8 +1266,8 @@
   ];
 
   const FRAME = {
-    en: 'Professional e-commerce fashion try-on photo for a clothing catalog. The subject is an adult, fully clothed in exactly the reference garments (same design, color and cut, nothing added or removed), keeping the same identity, in a natural, relaxed, non-suggestive pose, in a tasteful studio or lifestyle setting.',
-    zh: '服装电商的专业试穿照片，用于商品目录。人物是成年人，完整穿着参考图中的服装（款式、颜色、剪裁完全一致，不增不减），保持同一人的长相，姿势自然放松，场景为简洁的影棚或生活场景。',
+    en: 'Professional e-commerce fashion try-on photo for a clothing catalog. The subject is an adult, fully clothed in exactly the reference garments (same design, color and cut, nothing added or removed), keeping the same identity. Preserve any explicitly requested pose and camera angle instead of replacing them with a generic catalog stance. Keep the presentation non-suggestive, in a tasteful studio or lifestyle setting.',
+    zh: '服装电商的专业试穿照片，用于商品目录。人物是成年人，完整穿着参考图中的服装（款式、颜色、剪裁完全一致，不增不减），保持同一人的长相。保留明确指定的姿势与机位，不要改成通用商品展示站姿。画面表达得体，场景为简洁的影棚或生活场景。',
   };
 
   const neutralOn = () => LS('wbNeutral') !== false;

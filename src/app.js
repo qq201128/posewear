@@ -145,6 +145,12 @@
 
   const needKeys = keys => Promise.all([...new Set(keys.map(k => KT[k[0]]).filter(Boolean))].map(load));
   const ath = url => (url.startsWith('http') || url.startsWith('/') ? url : AH + url);
+  function materialURL(src) {
+    const url = new URL(src, location.href);
+    if (!AH || url.origin !== new URL(AH, location.href).origin) return src;
+    // Use the existing indexed media route; third-party hotlinks keep their original origin.
+    return /^\/(p|c|a|r|e|h|y|s|l|t|f|o|d)\//.test(url.pathname) ? url.pathname + url.search : src;
+  }
   const thumb = it => ath(it.angles ? it.angles[it.ai].t : it.t);
   const big = it => (it.angles ? it.angles[it.ai].i : (innerWidth * (devicePixelRatio || 1) > 1500 ? it.i : it.m));
   const orig = it => it.ext ? '' : ath(it.angles ? it.angles[it.ai].o : it.o);
@@ -223,9 +229,7 @@
   }
 
   function counts() {
-    const bars = $$('#libraryMenu [data-tab]');
-    const quantities = [];
-    for (const button of bars) {
+    for (const button of $$('#libraryNav [data-tab]')) {
       const stat = button.querySelector('[data-stat]');
       const items = DATA[button.dataset.tab];
       if (items) {
@@ -234,10 +238,7 @@
       }
       const count = Number((st.adult && stat.dataset.na) || stat.dataset.n);
       stat.textContent = String(count);
-      quantities.push(count);
     }
-    const maximum = Math.max(1, ...quantities);
-    bars.forEach((button, index) => button.style.setProperty('--share', quantities[index] / maximum));
     const favCount = [...st.fav].filter(k => !ITEMS[k] || ok(ITEMS[k])).length;
     $('#nFav').textContent = favCount || '';
     $('#nRec').textContent = st.rec.filter(k => !ITEMS[k] || ok(ITEMS[k])).length || '';
@@ -319,16 +320,18 @@
     const portraitFilters = st.tab === 'portrait' ? PoseWearPortrait.render(items, st.f, st.sort) : '';
     const sceneFilters = st.tab === 'scene' ? PoseWearScene.render(items, st.f, st.sort) : '';
     const mobileFilters = PoseWearMobileLibrary.narrow.matches ? PoseWearMobileLibrary.filters({items,tab:st.tab,selected:st.f,fields:FDEF[st.tab],sort:st.sort,read:val}) : '';
-    filters.innerHTML = mobileFilters + '<div class="dh"><b>筛选</b><button class="sm pri" data-done>完成</button></div>' + costumeFilters + portraitFilters + sceneFilters + rowList.join('');
+    const sharedRows = rowList.join('');
+    const pageFilters = st.tab === 'scene' ? sceneFilters + sharedRows : sharedRows + costumeFilters + portraitFilters;
+    filters.innerHTML = mobileFilters + '<div class="dh"><b>筛选</b><button class="sm pri" data-done>完成</button></div>' + pageFilters;
     if (mobileFacet) filters.querySelector(`[data-mobile-facet="${CSS.escape(mobileFacet)}"]`)?.setAttribute('open','');
     if (st.tab === 'portrait') PoseWearPortrait.restoreFilters();
     if (st.tab === 'costume') {
-      $('.costume-random').append(random);
+      if (PoseWearMobileLibrary.narrow.matches) $('.costume-random').append(random);
       $('.costume-more-colors').open = moreColorsOpen;
     }
     filters.dataset.filterTab = st.tab;
 
-    const hasMoreRows = rowList.length > 1 || st.tab === 'pose';
+    const hasMoreRows = rowList.length > 1 || st.tab === 'pose' || !!(costumeFilters || portraitFilters);
     $('#fBtn').hidden = !hasMoreRows;
     if (!hasMoreRows) drawer(false);
 
@@ -352,16 +355,10 @@
 
   function countMarkup(list, all) {
     const imageCount = arr => arr.reduce((n, it) => n + (it.angles ? it.angles.length : 1), 0);
-    if (st.tab === 'depth') {
+    if (st.tab === 'pose' || st.tab === 'depth') {
       return list.length === all.length
         ? `共 <b>${all.length}</b> 组 · ${imageCount(all)} 张`
         : `<b>${list.length}</b> / ${all.length} 组 · ${imageCount(list)} 张`;
-    }
-    if (st.tab === 'pose') {
-      const total = all.length.toLocaleString('en-US');
-      return list.length === all.length
-        ? `共 <b>${total}</b> 个结果`
-        : `<b>${list.length.toLocaleString('en-US')}</b> / ${total} 个结果`;
     }
     return list.length === all.length
       ? `共 <b>${all.length}</b> 项`
@@ -1336,7 +1333,7 @@
     $('#q').focus({preventScroll:true});
   };
   $('#sort').onchange = e => { st.sort = e.target.value; viewT(apply); };
-  $('#qDone').onclick = () => $('#libraryMenu summary').focus({ preventScroll: true });
+  $('#qDone').onclick = () => $('#libraryHome').focus({ preventScroll: true });
   let qt;
   $('#q').oninput = e => {
     $('#qx').hidden = !e.target.value;
@@ -1380,17 +1377,6 @@
 
   // Tabs & shell menus
   const navigationWidth = matchMedia('(min-width: 768px)');
-  $('#libraryNav').innerHTML = [...$$('#libraryMenu [data-tab]')].map(button => {
-    const collection = C.COLLECTIONS.find(item => item.id === button.dataset.tab);
-    return `<a href="#${collection.id}" data-tab="${collection.id}">${esc(collection.label)}</a>`;
-  }).join('');
-  $('#shellPage').onclick = () => {
-    $('#libraryMenu').open = !$('#libraryMenu').open;
-    $('#libraryMenu summary').focus({preventScroll: true});
-  };
-  $('#libraryMenu').addEventListener('toggle', () => {
-    $('#shellPage').setAttribute('aria-expanded', String($('#libraryMenu').open));
-  });
   function syncNavigation() {
     for (const menu of $$('.tabs details,.shell-context details')) {
       const focusedChild = menu.contains(document.activeElement) && !document.activeElement.closest('summary');
@@ -1406,24 +1392,23 @@
     document.body.classList.toggle('grouped-library', !!collection?.description);
     $('#poseLibraryDescription').textContent = collection?.description || '';
     const personal = ['account','fav','recent','history'].includes(tab);
-    const active = $(`.tabs [data-tab="${personal ? 'account' : tab}"]`);
-    const library = active.closest('#libraryMenu');
+    const libraryHome = $('#libraryHome');
+    if (collection) {
+      libraryHome.dataset.tab = tab;
+      libraryHome.href = '#' + tab;
+    }
     $('#personalNav').hidden = !personal;
     $('#libraryNav').hidden = !collection;
-    $('#libraryLabel').textContent = library && !navigationWidth.matches ? TNAME[tab] : '素材库';
+    $('#libraryLabel').textContent = collection && !navigationWidth.matches ? TNAME[tab] : '素材库';
     $('#personalLabel').textContent = '我的';
     $('#collectionTitle').textContent = TNAME[tab];
     $('#shellPage').textContent = TNAME[tab];
-    $('#shellPage').disabled = !collection;
     for (const button of $$('.tabs [data-tab],.tabs [data-nav],#personalNav [data-tab],#libraryNav [data-tab]')) {
-      const parent = button.id === 'personalMenu' && personal;
+      const parent = (button.id === 'personalMenu' && personal) || (button === libraryHome && !!collection);
       const current = parent || (button.dataset.tab || button.dataset.nav) === tab;
       button.classList.toggle('on', current);
       if (current) button.setAttribute('aria-current', parent && tab !== 'account' ? 'true' : 'page');
       else button.removeAttribute('aria-current');
-    }
-    for (const menu of $$('.tabs details')) {
-      menu.classList.toggle('current', menu === library);
     }
     syncNavigation();
     const link = $(`#personalNav [data-tab="${tab}"]`);
@@ -2681,6 +2666,7 @@
     thumb,
     big,
     ath,
+    materialURL,
     title,
     prompt,
     toast,

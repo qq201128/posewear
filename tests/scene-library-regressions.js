@@ -76,8 +76,9 @@ async function interactions(page) {
   assert.ok(await page.locator('#lb').isVisible(),'Reference details still work');
   await page.keyboard.press('Escape');
   await chooseLibraryOption(page,'scene-sort','def');
-  await page.locator('#shellPage').press('Enter');
-  if(await page.locator('#shellPage').isVisible()) assert.ok(await page.locator('#libraryMenu').evaluate(el=>el.open));
+  await page.locator('#libraryHome').press('Enter');
+  assert.equal(await page.evaluate(()=>APP.st.tab),'scene','Header link keeps the current library');
+  assert.equal(await page.locator('#libraryMenu').count(),0,'No category dropdown');
 }
 
 async function layout(browser,width) {

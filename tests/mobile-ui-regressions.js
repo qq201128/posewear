@@ -83,16 +83,33 @@ async function account(page) {
   assert.equal(await page.locator('#mobileReferenceCount').textContent(),'1');
   assert.ok(await page.locator('.mobile-membership-banner button').isDisabled());
   assert.ok(await page.locator('.mobile-notifications').isDisabled());
-  await page.locator('#mobileAccountSettings summary').click();
+  assert.equal(await page.locator('#top #adultSw').count(),0);
+  assert.equal(await page.locator('#adultSw').isVisible(),false);
+  await page.locator('#mobileAccountSettings > summary').click();
+  assert.equal(await page.locator('#adultSw').isVisible(),false,'Content access needs a separate expansion');
+  await page.locator('#accountContentAccess > summary').click();
+  assert.ok(await page.locator('#adultSw').isVisible());
+  await bounds(page,'#accountContentAccess summary,#accountContentAccess .account-row,#adultSw');
+  await page.locator('#adultSw').click();
+  assert.equal(await page.locator('#ageY').textContent(),'去登录');
+  await page.locator('#ageX').click();
   await page.locator('#accountApiOpen').click();assert.ok(await page.locator('#cfg').isVisible());await page.keyboard.press('Escape');
-  await page.locator('#mobileAccountSettings summary').click();
+  await page.locator('#mobileAccountSettings > summary').click();
   await page.locator('#mobileAccountHelp').click();assert.ok(await page.locator('#helpBox').isVisible());await page.keyboard.press('Escape');
   await page.locator('#mobileAccountAbout').click();assert.ok(await page.locator('#privBox').isVisible());await page.keyboard.press('Escape');
+  await page.locator('#mobileAccountSettings > summary').click();
   for(const locale of ['zh','en','ja','vi']) {
     await page.evaluate(value=>PWLocale.select(value),locale);
     await bounds(page,'#mobileAccountContent button:visible,#mobileAccountContent h2,#accountMobileLogin,#mobileAccountContent a:visible');
+    await bounds(page,'#accountContentAccess summary,#accountContentAccess .account-row,#adultSw');
   }
   await page.evaluate(()=>PWLocale.select('zh'));
+  if(page.viewportSize().width===390) {
+    await page.waitForFunction(()=>!document.querySelector('#toast').classList.contains('on'));
+    await page.evaluate(()=>{document.activeElement.blur();scrollTo({top:0,behavior:'instant'});});
+    await page.screenshot({path:path.join(output,'account-content-access-390.png'),fullPage:true});
+  }
+  await page.locator('#mobileAccountSettings > summary').click();
   await page.locator('#accountMobileLogin').click();
   await page.locator('#accountUsernameInput').fill('mobile_user');await page.locator('#accountPassword').fill('passphrase123');await page.locator('#accountSubmit').click();
   await page.waitForFunction(()=>!!PoseWearAccount.getSnapshot().user);

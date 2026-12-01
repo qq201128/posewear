@@ -49,24 +49,23 @@ async function run() {
       assert.ok(await page.locator('#rand svg').isVisible(), 'Random control in advanced filters retains its icon');
       await page.locator('[data-mobile-more]').tap();
       assert.equal(await description.textContent(),sample.zh);
-      assert.equal(await page.locator('#libraryMenu section').count(),4);
-      assert.equal(await page.locator('#libraryMenu button[data-tab]').count(),12);
-      await tapVisible(page,'#libraryMenu summary');
-      await tapVisible(page,'#libraryMenu [data-tab=furn]');
+      assert.equal(await page.locator('#libraryMenu').count(),0);
+      assert.equal(await page.locator('#libraryNav a[data-tab]').count(),12);
+      await page.locator('#libraryNav [data-tab=furn]').scrollIntoViewIfNeeded();
+      await tapVisible(page,'#libraryNav [data-tab=furn]');
       assert.equal(await page.evaluate(() => location.hash),'#furn');
       assert.equal(await page.locator('#libraryLabel').textContent(),'家具库');
-      await tapVisible(page,'#libraryMenu summary');
-      await tapVisible(page,'#libraryMenu [data-tab=costume]');
+      await page.locator('#libraryNav [data-tab=costume]').scrollIntoViewIfNeeded();
+      await tapVisible(page,'#libraryNav [data-tab=costume]');
       await description.waitFor({state:'attached'});
       await tapVisible(page,'#q');
       assert.ok((await page.locator('.top .search').boundingBox()).width >= width - 24);
       await tapVisible(page,'#qDone');
-      // Primary personal navigation is a direct page link and closes the library.
-      await page.locator('#libraryMenu summary').tap();
+      // Primary personal navigation is a direct page link and hides library links.
       await tapVisible(page,'#personalMenu');
       await page.waitForFunction(()=>APP.st.tab==='account');
       assert.ok(await page.locator('#personalNav [data-tab=account]').isVisible());
-      assert.ok(await page.locator('#libraryMenu [data-tab=pose]').isHidden());
+      assert.ok(await page.locator('#libraryNav [data-tab=pose]').isHidden());
       await page.evaluate(()=>APP.setTab('costume'));
       assert.equal(await page.locator('#noticeMenu').count(),0);
       assert.equal(await page.locator('footer #credits').count(),1);
@@ -76,13 +75,11 @@ async function run() {
         await chooseLocale(page,locale);
         assert.equal(await nav.innerText(),label);
         assert.equal(await description.textContent(),sample.zh);
-        await page.locator('#libraryMenu summary').tap();
-        assert.ok(await page.locator('#libraryMenu button > span').evaluateAll(labels => labels.every(element => {
+        assert.ok(await page.locator('#libraryNav a > span').evaluateAll(labels => labels.every(element => {
           const label = element.getBoundingClientRect();
           const button = element.parentElement.getBoundingClientRect();
           return label.right <= button.right && element.scrollWidth <= element.clientWidth+1;
-        })), 'Translated category labels must fit their buttons');
-        await page.locator('#libraryMenu summary').tap();
+        })), 'Translated library labels must fit their links');
         await page.reload();
         await description.waitFor({state:'attached'});
         assert.equal(await page.locator('html').getAttribute('lang'),lang);

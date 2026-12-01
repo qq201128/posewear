@@ -42,13 +42,13 @@ async function run() {
     const openImage = card.locator('.phk');
     await openImage.hover();
     assert.equal(await openImage.evaluate(el => getComputedStyle(el).backgroundColor), 'rgba(0, 0, 0, 0)');
-    const library = page.locator('#libraryMenu summary');
-    await library.press('ArrowDown');
-    assert.equal(await page.evaluate(() => document.activeElement.dataset.tab),'pose');
-    await page.keyboard.press('End');
-    assert.equal(await page.evaluate(() => document.activeElement.dataset.tab),'furn');
-    await page.keyboard.press('Escape');
-    assert.ok(await library.evaluate(el => el === document.activeElement && !el.parentElement.open), 'Escape closes the category menu and returns focus');
+    const library = page.locator('#libraryHome');
+    await library.press('Enter');
+    assert.equal(await page.evaluate(() => APP.st.tab),'costume');
+    assert.equal(await page.locator('#libraryMenu').count(),0,'Library link does not open a category menu');
+    await page.locator('#libraryNav [data-tab=pose]').focus();
+    await page.keyboard.press('Tab');
+    assert.equal(await page.evaluate(() => document.activeElement.dataset.tab),'depth','Direct links use native keyboard navigation');
     await page.locator('.skip').press('Enter');
     assert.equal(await page.evaluate(() => location.hash), '#costume');
     assert.equal(await page.evaluate(() => document.activeElement.id), 'grid');
@@ -58,20 +58,17 @@ async function run() {
     await page.locator('#lbSide .acts [data-x=try]').press('Enter');
     await page.locator('#composeFab').click();
     await page.waitForFunction(() => APP.st.tab === 'studio' && WB._W.garments.length === 1);
-    await page.locator('#libraryMenu summary').click();
-    await page.locator('.tabs [data-tab=costume]').click();
+    await require('./fixtures/site').navigateLibrary(page,'costume');
     assert.ok(await page.locator('#trayFab').isVisible());
 
-    await page.locator('[data-costume-more]').click();
+    await page.locator('#fBtn').click();
     await page.locator('#batchBtn').click();
     await page.locator('#bbar [data-b=all]').click();
     assert.equal(await page.locator('#bbN').textContent(), '已选 80');
     await page.locator('#bbar [data-b=x]').click();
 
-    await page.locator('#libraryMenu summary').click();
-    await Promise.all([page.waitForRequest('**/depths.json'),page.locator('.tabs [data-tab=depth]').click()]);
-    await page.locator('#libraryMenu summary').click();
-    await page.locator('.tabs [data-tab=expr]').click();
+    await Promise.all([page.waitForRequest('**/depths.json'),page.locator('#libraryNav [data-tab=depth]').click()]);
+    await require('./fixtures/site').navigateLibrary(page,'expr');
     await card.waitFor();
     assert.equal(typeof failDepth, 'function');
     await failDepth();
@@ -90,8 +87,7 @@ async function run() {
     await page.waitForFunction(() => APP.st.tab === 'studio' && WB._W.exprs.length === 1);
     assert.equal(await page.evaluate(() => WB._W.garments[0].k), 'c:dress0');
 
-    await page.locator('#libraryMenu summary').click();
-    await page.locator('.tabs [data-tab=prop]').click();
+    await require('./fixtures/site').navigateLibrary(page,'prop');
     await card.locator('[data-a=try]').press('Enter');
     await page.locator('#trayFab').click();
     await page.locator('#trayComboBox summary').click();
@@ -102,8 +98,7 @@ async function run() {
     await page.getByRole('button', {name:'移除 木吉他'}).press('Enter');
     assert.deepEqual(await page.evaluate(()=>APP.st.sel.slice().sort()), ['c:dress0','e:sample']);
     await page.locator('#trayMin').click();
-    await page.locator('#libraryMenu summary').click();
-    await page.locator('.tabs [data-tab=pose]').click();
+    await require('./fixtures/site').navigateLibrary(page,'pose');
     await card.locator('[data-a=sel]').press('Enter');
     await card.locator('[data-a=ang][data-i="1"]').press('Enter');
     await page.locator('#trayFab').click();
@@ -171,7 +166,7 @@ async function run() {
     await page.locator('#trayMin').click();
     await page.locator('#q').fill('dress');
     await page.waitForFunction(()=>APP.st.q==='dress');
-    if(!await page.locator('[data-library-choice=sort]').isVisible()) await page.locator('[data-costume-more]').click();
+    assert.ok(await page.locator('[data-library-choice=sort]').isVisible(),'Sorting stays in the common toolbar');
     await chooseLibraryOption(page,'sort','shuf');
     const deepCard=page.locator('#grid .card').nth(26);
     await deepCard.scrollIntoViewIfNeeded();
@@ -187,7 +182,6 @@ async function run() {
     assert.deepEqual(await page.locator('#grid .card').evaluateAll(cards=>cards.slice(0,30).map(c=>c.dataset.k)),order);
     assert.ok(Math.abs(await page.evaluate(()=>scrollY)-scroll)<50,'return to the same gallery row');
     await page.locator('#qx').click();
-    await page.locator('[data-costume-more]').click();
     await chooseLibraryOption(page,'sort','def');
 
     assert.deepEqual(errors, []);

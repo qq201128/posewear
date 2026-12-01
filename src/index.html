@@ -67,46 +67,15 @@
     </a>
 
     <nav class="tabs" aria-label="栏目">
-      <details class="shell-menu" name="header-popover" id="libraryMenu">
-        <summary class="nav-trigger" aria-label="素材库" title="素材库">
+      <a class="nav-trigger" id="libraryHome" href="#pose" data-tab="pose" aria-label="素材库" title="素材库">
           <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
             <rect x="3.5" y="3.5" width="6.5" height="6.5" rx="1.6"/>
             <rect x="14" y="3.5" width="6.5" height="6.5" rx="1.6"/>
             <rect x="3.5" y="14" width="6.5" height="6.5" rx="1.6"/>
             <rect x="14" y="14" width="6.5" height="6.5" rx="1.6"/>
           </svg>
-          <span id="libraryLabel">姿势库</span>
-          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
-            <path d="m8 10 4 4 4-4"/>
-          </svg>
-        </summary>
-        <div class="shell-pop library-menu stats">
-          <section data-category-group="姿态">
-            <h2>姿态</h2>
-            <button type="button" data-tab="pose"><span>姿势</span><i class="nav-count" id="nPose"><b data-stat="pose" data-n="288">0</b></i></button>
-            <button type="button" data-tab="depth"><span>深度姿势</span><i class="nav-count" id="nDepth"><b data-stat="depth" data-n="288">0</b></i></button>
-          </section>
-          <section data-category-group="人物造型">
-            <h2>人物造型</h2>
-            <button type="button" data-tab="portrait"><span>人像</span><i class="nav-count" id="nPor"><b data-stat="por" data-n="1499">0</b></i></button>
-            <button type="button" data-tab="expr"><span>表情</span><i class="nav-count" id="nExp"><b data-stat="exp" data-n="95">0</b></i></button>
-            <button type="button" data-tab="hair"><span>发型</span><i class="nav-count" id="nHair"><b data-stat="hair" data-n="122">0</b></i></button>
-          </section>
-          <section data-category-group="服饰">
-            <h2>服饰</h2>
-            <button type="button" data-tab="costume"><span>服装</span><i class="nav-count" id="nCos"><b data-stat="cos" data-n="1407">0</b></i></button>
-            <button type="button" data-tab="anime"><span>动画服装</span><i class="nav-count" id="nAni"><b data-stat="ani" data-n="1760">0</b></i></button>
-            <button type="button" data-tab="dyn"><span>历代服饰</span><i class="nav-count" id="nDyn"><b data-stat="dyn" data-n="57">0</b></i></button>
-          </section>
-          <section data-category-group="环境与物件">
-            <h2>环境与物件</h2>
-            <button type="button" data-tab="scene"><span>场景</span><i class="nav-count" id="nSce"><b data-stat="scene" data-n="64">0</b></i></button>
-            <button type="button" data-tab="light"><span>光影</span><i class="nav-count" id="nLig"><b data-stat="light" data-n="50">0</b></i></button>
-            <button type="button" data-tab="prop"><span>道具</span><i class="nav-count" id="nPro"><b data-stat="prop" data-n="32">0</b></i></button>
-            <button type="button" data-tab="furn"><span>家具</span><i class="nav-count" id="nFur"><b data-stat="furn" data-n="41">0</b></i></button>
-          </section>
-        </div>
-      </details>
+          <span id="libraryLabel">素材库</span>
+      </a>
 
       <button type="button" class="nav-trigger" data-tab="studio" aria-label="工作台" title="工作台">
         <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
@@ -132,7 +101,7 @@
         <summary aria-label="创作空间" title="创作空间"><span>创作空间</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4"/></svg></summary>
         <div class="shell-pop"><a href="#studio">工作台</a><a href="#pose">姿势库</a></div>
       </details>
-      <button id="shellPage" type="button" aria-controls="libraryMenu" aria-haspopup="true" aria-expanded="false">姿势库</button>
+      <span id="shellPage">姿势库</span>
       <details id="historyPageMenu" class="shell-menu" name="header-popover">
         <summary><span>生成记录</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4"/></svg></summary>
         <div class="shell-pop"><a href="#history" aria-current="page">生成记录</a><a href="#studio">工作台</a><a href="#account">个人中心</a></div>
@@ -152,12 +121,6 @@
     </div>
 
     <div class="tools">
-      <button id="accountHeaderAdult" class="asw" type="button" role="switch" aria-checked="false" aria-label="显示成人向内容（18+）" title="成人向内容，默认关闭" hidden><b>18+</b><span class="trk" aria-hidden="true"><span class="kn"></span></span></button>
-      <button id="adultSw" class="asw" role="switch" aria-checked="false" aria-label="显示成人向内容（18+）" title="成人向内容，默认关闭">
-        <span class="trk" aria-hidden="true"><span class="kn"></span></span>
-        <b>18+</b>
-      </button>
-
       <details name="header-popover" id="languageMenu" class="lang-menu">
         <summary class="icon" aria-label="语言设置" title="语言设置">
           <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -217,7 +180,20 @@
     </div>
   </header>
 
-  <nav id="libraryNav" class="library-nav" aria-label="素材库" hidden></nav>
+  <nav id="libraryNav" class="library-nav" aria-label="素材库" hidden>
+    <a href="#pose" data-tab="pose"><span>姿势</span><i class="nav-count" id="nPose"><b data-stat="pose" data-n="288">0</b></i></a>
+    <a href="#depth" data-tab="depth"><span>深度姿势</span><i class="nav-count" id="nDepth"><b data-stat="depth" data-n="288">0</b></i></a>
+    <a href="#portrait" data-tab="portrait"><span>人像</span><i class="nav-count" id="nPor"><b data-stat="por" data-n="1499">0</b></i></a>
+    <a href="#expr" data-tab="expr"><span>表情</span><i class="nav-count" id="nExp"><b data-stat="exp" data-n="95">0</b></i></a>
+    <a href="#hair" data-tab="hair"><span>发型</span><i class="nav-count" id="nHair"><b data-stat="hair" data-n="122">0</b></i></a>
+    <a href="#costume" data-tab="costume"><span>服装</span><i class="nav-count" id="nCos"><b data-stat="cos" data-n="1407">0</b></i></a>
+    <a href="#anime" data-tab="anime"><span>动画服装</span><i class="nav-count" id="nAni"><b data-stat="ani" data-n="1760">0</b></i></a>
+    <a href="#dyn" data-tab="dyn"><span>历代服饰</span><i class="nav-count" id="nDyn"><b data-stat="dyn" data-n="57">0</b></i></a>
+    <a href="#scene" data-tab="scene"><span>场景</span><i class="nav-count" id="nSce"><b data-stat="scene" data-n="64">0</b></i></a>
+    <a href="#light" data-tab="light"><span>光影</span><i class="nav-count" id="nLig"><b data-stat="light" data-n="50">0</b></i></a>
+    <a href="#prop" data-tab="prop"><span>道具</span><i class="nav-count" id="nPro"><b data-stat="prop" data-n="32">0</b></i></a>
+    <a href="#furn" data-tab="furn"><span>家具</span><i class="nav-count" id="nFur"><b data-stat="furn" data-n="41">0</b></i></a>
+  </nav>
 
   <nav id="personalNav" class="personal-nav" aria-label="个人内容导航" hidden>
     <a href="#account" data-tab="account">个人中心</a>
@@ -934,7 +910,10 @@
           <div class="account-member-setting"><span>界面主题</span><div id="accountMemberThemes" role="group" aria-label="界面主题"><button type="button" data-account-theme="light" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg><span>浅色</span></button><button type="button" data-account-theme="dark" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10Z"/></svg><span>深色</span></button></div></div>
           <label class="account-member-setting" for="accountMemberLocale"><span>语言设置</span><select id="accountMemberLocale" translate="no"><option value="zh">简体中文</option><option value="en">English</option><option value="ja">日本語</option><option value="vi">Tiếng Việt</option></select></label>
         </div>
-        <div class="account-row"><span class="account-adult-icon" aria-hidden="true">18<span>+</span></span><span class="account-adult-copy"><span class="account-adult-label">18+ 内容显示</span><small class="account-adult-hint">开启后将显示成人内容</small></span><div id="accountAdult"></div></div>
+        <details id="accountContentAccess">
+          <summary>内容访问</summary>
+          <div class="account-row"><span class="account-adult-copy"><span class="account-adult-label">18+ 内容显示</span><small class="account-adult-hint">开启后将显示成人内容</small></span><div id="accountAdult"><button id="adultSw" class="asw" type="button" role="switch" aria-checked="false" aria-label="显示成人向内容（18+）" title="成人向内容，默认关闭"><span class="trk" aria-hidden="true"><span class="kn"></span></span></button></div></div>
+        </details>
       </section>
       <section class="account-card" aria-labelledby="accountDataTitle">
         <h2 id="accountDataTitle"><svg class="account-section-icon" viewBox="0 0 28 28" aria-hidden="true" fill="currentColor"><path d="M6 2h16a2 2 0 0 1 2 2v22l-10-7-10 7V4a2 2 0 0 1 2-2Z"/></svg>个人内容</h2>

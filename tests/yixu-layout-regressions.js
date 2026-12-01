@@ -11,11 +11,8 @@ const catalogs = {
 
 async function go(page, tab) {
   if (['account','fav','recent','history'].includes(tab)) return require('./fixtures/site').navigatePersonal(page,tab);
-  const button = page.locator('.tabs [data-tab="'+tab+'"]');
-  if (!await button.isVisible()) {
-    await page.locator('#libraryMenu summary').click();
-  }
-  await button.click();
+  if (tab !== 'studio') return require('./fixtures/site').navigateLibrary(page,tab);
+  await page.locator('.tabs [data-tab=studio]').click();
   await page.waitForFunction(value => APP.st.tab === value, tab);
 }
 
@@ -78,9 +75,9 @@ async function run() {
       await page.goto(origin+'/#costume');
       await page.locator('#grid .card').first().waitFor();
       assert.match(await page.title(), /衣序 YIXU/);
-      assert.equal(await page.locator('#libraryMenu').getAttribute('open'), null);
+      assert.equal(await page.locator('#libraryMenu').count(),0,'No category dropdown');
       assert.equal(await page.locator('#libraryCategories,.portrait-tabs').count(),0,'Gallery has no duplicate navigation');
-      assert.equal(await page.locator('#libraryMenu [data-tab]').count(),12,'Every library is available from the header');
+      assert.equal(await page.locator('#libraryNav [data-tab]').count(),12,'Every library has a direct link');
       await inViewport(page, page.locator(width>=1024 ? '#collectionTitle' : '#libraryLabel'));
       const card = page.locator('#grid .card').first();
       await card.hover();

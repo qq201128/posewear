@@ -64,7 +64,7 @@ async function run() {
     // 1. Gallery: color swatches, angle switching, compact filters and recent-card timestamps
     await page.goto('http://posewear.test/#costume');
     await page.locator('#grid .card').first().waitFor();
-    await page.locator('[data-costume-more]').click();
+    await page.locator('#fBtn').click();
     assert.ok(await page.locator('#filters .chip .csw').count() >= 2, 'Color chips should render swatch dots');
 
     // Lightbox on costume: grayscale value check (B) + auto extracted color palette (#lbPal)
@@ -86,14 +86,12 @@ async function run() {
     await page.locator('#grid .card').first().locator('[data-a=fav]').click();
 
     // Switch to prop (single filter row) -> #fBtn hidden
-    await page.locator('#libraryMenu summary').click();
-    await page.locator('.tabs [data-tab=prop]').click();
+    await require('./fixtures/site').navigateLibrary(page,'prop');
     await page.locator('#grid .card').first().waitFor();
     assert.ok(await page.locator('#fBtn').isHidden(), '#fBtn should hide when tab has <= 1 filter row');
 
     // Switch to pose -> test in-place angle switch (same card DOM element preserved)
-    await page.locator('#libraryMenu summary').click();
-    await page.locator('.tabs [data-tab=pose]').click();
+    await require('./fixtures/site').navigateLibrary(page,'pose');
     await page.locator('#grid .card').first().waitFor();
     await page.evaluate(() => { window.__cardRef = document.querySelector('#grid .card'); });
     await page.locator('#grid .card').first().locator('[data-a=ang][data-i="1"]').click();
@@ -180,8 +178,7 @@ async function run() {
     await page.waitForFunction(() => document.querySelectorAll('#grid .card').length === 0);
 
     // 3. Floating dock prompt reset
-    await page.locator('#libraryMenu summary').click();
-    await page.locator('.tabs [data-tab=pose]').click();
+    await require('./fixtures/site').navigateLibrary(page,'pose');
     await page.locator('#grid .card').first().locator('[data-a=sel]').click();
     await page.locator('#trayFab').click();
     const autoPrompt = await page.locator('#tgPrompt').inputValue();

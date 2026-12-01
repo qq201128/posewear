@@ -1,5 +1,5 @@
 /* Shared product navigation and interaction targets across the page mockups. */
-#personalMenu { text-decoration: none; }
+.tabs a.nav-trigger { text-decoration: none; }
 body:has(> #personalNav:not([hidden])) { --personal-nav-height: 52px; }
 .personal-nav:not([hidden]) {
   display: flex; align-items: stretch; gap: 8px; min-height: 52px; max-width: 100%;
@@ -51,13 +51,12 @@ html[data-theme=dark] body #top #theme .moon { display: block; }
     border-bottom: 1px solid var(--line); background: var(--bg2);
   }
   html body #top .brand { display: flex; align-items: center; gap: 9px; width: auto; margin: 0; }
-  html body #top .mark { width: 38px; height: 38px; border: 0; border-radius: 0; background: none; box-shadow: none; }
-  html body #top .mark > svg, html body #top .mark .costume-brand { display: none; }
-  html body #top .mark .pose-brand { display: block; width: 38px; height: 38px; object-fit: contain; }
-  html body #top .wm { display: flex; flex-direction: column; align-items: flex-start; gap: 0; }
-  html body #top .wm b { font-size: 20px; line-height: 24px; letter-spacing: .03em; font-weight: 650; }
-  html body #top .wm small { display: block; color: var(--tx); font-size: 12px; line-height: 16px; letter-spacing: .1em; font-weight: 500; }
-  html body #top .wm small::before { content: none; }
+  html body #top .mark { width: 36px; height: 36px; border: 0; border-radius: 0; background: none; box-shadow: none; }
+  html body #top .mark > svg, html body #top .mark .pose-brand { display: none; }
+  html body #top .mark .costume-brand { display: block; width: 36px; height: 36px; object-fit: contain; }
+  html body #top .wm { display: flex; flex-direction: row; align-items: baseline; gap: 6px; }
+  html body #top .wm b, html body #top .wm small { display: inline; color: var(--tx); font-size: 18px; line-height: 26px; letter-spacing: 0; font-weight: 550; }
+  html body #top .wm small::before { content: '/ '; }
   html body #top .tabs { display: flex; align-items: stretch; align-self: stretch; width: auto; gap: 30px; margin: 0 0 0 12px; padding: 0; }
   html body #top .tabs .shell-menu { width: auto; height: 100%; }
   html body #top .tabs .nav-trigger { display: flex; align-items: center; justify-content: center; width: auto; height: 100%; min-height: 44px; padding: 0; border: 0; border-radius: 0; background: none; color: var(--tx2); font-size: 18px; font-weight: 500; white-space: nowrap; }
@@ -76,7 +75,7 @@ html[data-theme=dark] body #top #theme .moon { display: block; }
   html body #top .sic { left: 14px; width: 19px; height: 19px; stroke: var(--mu); }
   html body #top .q-kbd { left: auto; right: 12px; padding: 3px 6px; border: 0; background: var(--bg2); color: var(--mu); font: 12px/1.4 var(--sans); }
   html body #top .tools { display: flex; align-items: center; gap: 17px; width: auto; margin: 0; padding: 0 0 0 18px; border-left: 1px solid var(--line); }
-  html body #top .tools > :is(#adultSw,#languageMenu,#themeMenu,#accountHeaderAdult) { display: flex; }
+  html body #top .tools > :is(#languageMenu,#themeMenu) { display: flex; }
   html body #top .tools > :is(#languageMenu,#themeMenu) { margin: 0; padding: 0; border: 0; }
   html body #top .tools .settings-label, html body #top #favoriteLocale, html body #top #languageMenu summary::after { display: none; }
   html body #top .tools .icon { display: grid; place-items: center; width: 36px; height: 44px; min-height: 44px; padding: 6px; border: 0; border-radius: 8px; background: none; }
@@ -103,9 +102,9 @@ html[data-theme=dark] body #top #theme .moon { display: block; }
   html body #top #shellPage { font-size: 14px; }
   html body #top .tools { gap: 10px; padding-left: 12px; }
   html body #top .asw .trk { display: none; }
-  html body #top .wm b { font-size: 18px; }
-  html body #top .mark { width: 32px; height: 36px; }
-  html body #top .mark .pose-brand { width: 32px; height: 36px; }
+  html body #top .wm b, html body #top .wm small { font-size: 16px; }
+  html body #top .mark { width: 32px; height: 32px; }
+  html body #top .mark .costume-brand { width: 32px; height: 32px; }
 }
 @media(max-width:1023px) {
   body.studio-empty #studioReferences { position: static; width: auto; height: auto; }

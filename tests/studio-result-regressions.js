@@ -71,7 +71,8 @@ async function layout(browser, width, height) {
       assert.ok(Math.abs(panel.x - (width - panel.width) / 2) <= 1, 'Result workspace is centered');
       assert.equal(Math.round(header.height), 76, 'Actions use a compact header');
       assert.equal(Math.round(strip.height), 116);
-      for (const selector of ['#adultSw','#languageMenu','#themeMenu']) assert.ok(await page.locator(selector).isVisible());
+      assert.equal(await page.locator('#adultSw').isVisible(),false);
+      for (const selector of ['#languageMenu','#themeMenu']) assert.ok(await page.locator(selector).isVisible());
     }
     const fit = await page.locator('#wbAfter').evaluate(image => getComputedStyle(image).objectFit);
     assert.equal(fit, 'contain', 'Generated pictures must not be cropped');

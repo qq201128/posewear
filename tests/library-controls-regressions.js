@@ -6,8 +6,39 @@ const portraits = [
   {...image,id:'woman',no:'1',ti:'人像一',en:'young woman, shirt, indoor',sec:'正脸',len:'短发'},
   {...image,id:'man',no:'2',ti:'人像二',en:'senior man, suit, outdoor',sec:'生活照',len:'长发'},
 ];
-const catalogs = {'portraits.json':portraits,'poses.json':[{...image,id:'pose',cat:'站姿',zh:'站姿',en:'standing',angles:[{...image,zh:'正面',en:'front'}]}]};
+const poses = ['站姿','坐姿'].map((cat,i)=>({...image,id:'pose'+i,cat,line:i?'上半身':'全身',zh:cat,en:'pose',angles:[{...image,zh:'正面',en:'front'}]}));
+const catalogs = {'portraits.json':portraits,'poses.json':poses,'depths.json':poses,
+  'costumes.json':['春季','冬季'].map((cat,i)=>({...image,id:'costume'+i,cat,ti:cat,kw:i?'red dress':'black shirt',en:'outfit'}))};
 const trigger = (page,key) => page.locator(`[data-library-choice="${key}"]`);
+
+async function sharedLayout(page) {
+  let baseline;
+  for (const tab of ['depth','pose','costume','portrait']) {
+    await page.locator(`#libraryNav [data-tab=${tab}]`).click();
+    await page.waitForFunction(tab=>APP.st.tab===tab&&!document.querySelector('#grid').classList.contains('gbusy'),tab);
+    const layout = await page.evaluate(() => {
+      const style = selector => {
+        const element = document.querySelector(selector), css = getComputedStyle(element);
+        return Object.fromEntries(['fontSize','lineHeight','padding','borderRadius','borderWidth','backgroundColor'].map(key=>[key,css[key]]));
+      };
+      return Object.fromEntries(['.gallery-heading','.collection-head h1','#poseLibraryDescription','#bar','#filters','#count','#fBtn','#batchBtn','[data-library-choice=sort]','#sketchBtn','#rand'].map(selector=>[selector,style(selector)]));
+    });
+    if (!baseline) baseline = layout;
+    else assert.deepEqual(layout,baseline,tab+' shares the depth library heading, toolbar and filter styling');
+    for (const selector of ['#fBtn','#batchBtn','[data-library-choice=sort]','#sketchBtn','#rand']) {
+      assert.ok(await page.locator(selector).isVisible(),tab+' exposes '+selector+' in its common toolbar');
+    }
+    assert.equal(await page.locator('#filters .frow:visible').count(),1,tab+' exposes one quick filter row');
+    await page.locator('#batchBtn').click();
+    assert.ok(await page.locator('#bbar').isVisible(),tab+' exposes the shared batch actions');
+    await page.locator('#grid .card .phk').first().click();
+    assert.match(await page.locator('#bbN').innerText(),/1/,tab+' selects a real reference');
+    assert.ok(await page.locator('#portraitSelection').isHidden(),'Only the active batch bar is shown');
+    await page.locator('#bbar [data-b=x]').click();
+    assert.ok(await page.locator('#bbar').isHidden());
+    await fit(page);
+  }
+}
 
 async function fit(page) {
   const issues = await page.evaluate(() => {
@@ -89,10 +120,12 @@ async function check(browser,width) {
     assert.ok(await page.locator('#libraryNav').isVisible());
     const current = page.locator('#libraryNav [aria-current=page]');
     assert.equal(await current.getAttribute('href'),'#portrait');
+    if (width>=1024) await sharedLayout(page);
     await current.click();
     assert.equal(await page.evaluate(()=>APP.st.tab),'portrait','Current library is a working route');
     await fit(page);
     if (width>=1024) {
+      await page.locator('#fBtn').click();
       if (width===1440) { await keyboard(page); await themedMenus(page); }
       await page.evaluate(()=>PWLocale.select('zh'));
       await trigger(page,'gender').click();

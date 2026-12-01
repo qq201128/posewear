@@ -93,7 +93,7 @@
     }
 
     for (const col of COLLECTIONS) {
-      const count = $(`#libraryMenu [data-tab="${col.id}"] [data-stat]`)?.textContent || '';
+      const count = $(`#libraryNav [data-tab="${col.id}"] [data-stat]`)?.textContent || '';
       list.push({
         g: '跳转栏目',
         id: 'tab:' + col.id,

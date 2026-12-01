@@ -6,6 +6,10 @@
 
 # YIXU
 
+Mô tả tự động lấy tư thế và góc máy từ ảnh tư thế, nhận dạng từ ảnh người và trang phục từ ảnh quần áo. Chế độ giảm chặn nhầm không còn thêm yêu cầu tư thế thư giãn. Bản đồ độ sâu vẫn là ảnh tham chiếu cho mô hình thông thường, không bảo đảm điều khiển bộ xương chính xác. Kiểm tra: `node tests/pose-guidance-regressions.js`.
+
+Ảnh tham chiếu từ CDN đã cấu hình, gồm bản đồ độ sâu, được đọc qua đường dẫn tư liệu cùng nguồn của trang mà không cần đổi CORS của R2. Liên kết ảnh bên ngoài giữ URL gốc; lỗi tải được báo rõ. Xem [tự lưu trữ](docs/self-hosting.md). Kiểm tra: `node tests/material-download-regressions.js`.
+
 Kết quả Studio dùng bố cục gọn ở giữa, hiện rõ sửa tiếp, tạo lại và tải xuống. Ảnh đã tạo, ảnh gốc và tư liệu có nhóm riêng; mặc định hiện ảnh đầy đủ, tùy chọn so sánh từ giữa và luôn có lối xem mô tả. Kiểm tra: `node tests/studio-result-regressions.js`.
 
 Mô tả trong Studio có hàng riêng toàn chiều rộng, tự xuống dòng, tăng chiều cao và mở rộng để sửa. Tư liệu và tham số ở hàng dưới; bản nháp và tạo ảnh dùng cùng văn bản. Kiểm tra: `node tests/studio-composer-regressions.js`.
@@ -16,7 +20,7 @@ Trang tài khoản khách trên máy tính dùng hai cột gọn ở giữa: đ�
 
 “Của tôi” mở trực tiếp trang cá nhân. Mục yêu thích, đã xem gần đây và lịch sử tạo ảnh luôn có trong điều hướng nội bộ của khu vực cá nhân; hỗ trợ bốn ngôn ngữ, điện thoại, bàn phím và lịch sử trình duyệt. Kiểm tra: `node tests/personal-navigation-regressions.js`.
 
-Tư liệu 18+ mặc định bị ẩn và không thể sử dụng. Cần đăng nhập, xác nhận tuổi, được quản trị viên phê duyệt và chủ động bật. Cờ cục bộ và lịch sử không cấp quyền. Quản trị viên có thể duyệt, từ chối, thu hồi. Nâng cấp cần di chuyển DB và xuất bản lại; xem [tài khoản](docs/accounts.md).
+Tư liệu 18+ mặc định bị ẩn và không thể sử dụng. Nút truy cập nằm trong mục thu gọn “Quyền truy cập nội dung” ở trang cá nhân; trên điện thoại cần mở “Cài đặt hệ thống” trước. Thanh đầu trang không còn nút 18+. Cần đăng nhập, xác nhận tuổi, được quản trị viên phê duyệt và chủ động bật. Cờ cục bộ và lịch sử không cấp quyền. Quản trị viên có thể duyệt, từ chối, thu hồi. Nâng cấp cần di chuyển DB và xuất bản lại; xem [tài khoản](docs/accounts.md).
 
 Tư thế và tư thế chiều sâu dùng chung phân loại nhạy cảm, kể cả dữ liệu cũ thiếu cờ. Mỗi thư viện có 98 tư liệu công khai; 190 tư liệu cần được duyệt và chủ động bật. Triển khai bản sửa phải xuất bản lại danh mục và chỉ mục quyền ảnh.
 
@@ -47,7 +51,7 @@ Tư thế và tư thế chiều sâu dùng chung phân loại nhạy cảm, kể
 
 Phong cách, tỷ lệ và số lượng trong Studio dùng chung giao diện hộp chọn của ứng dụng. Tỷ lệ/số lượng hỗ trợ phím mũi tên, đầu/cuối, xác nhận, hủy và nhấp ngoài; thích ứng ngôn ngữ, giao diện và màn hình. Giá trị hiện có vẫn dùng cho bản nháp và tạo ảnh. Chạy `node tests/studio-choices-regressions.js`, thêm `--preview` để chụp trang thật.
 
-Mười hai liên kết thư viện nằm dưới đầu trang, đánh dấu trang hiện tại và cuộn ngang trên điện thoại; menu phân nhóm vẫn có sẵn. Bỏ tab gây nhầm nhóm với trang. Bộ lọc chân dung và sắp xếp thư viện dùng hộp chọn của ứng dụng với màu thương hiệu, góc bo, giao diện sáng/tối, bàn phím, hủy, nhấp ngoài và đồng bộ dữ liệu thật. Kiểm tra: `tests/library-navigation-regressions.js`, `tests/library-controls-regressions.js`.
+Mười hai liên kết thư viện và số lượng nằm dưới đầu trang, đánh dấu trang hiện tại và cuộn ngang trên điện thoại. Liên kết Thư viện trở lại thư viện vừa xem trong phiên; bỏ menu phân nhóm và giữ tên thư viện hiện tại dưới dạng tiêu đề. Bộ lọc chân dung và sắp xếp thư viện dùng hộp chọn của ứng dụng với màu thương hiệu, góc bo, giao diện sáng/tối, bàn phím, hủy, nhấp ngoài và đồng bộ dữ liệu thật. Kiểm tra: `tests/library-navigation-regressions.js`, `tests/library-controls-regressions.js`.
 
 Các trang dùng chung điều hướng Thư viện, Studio và Tài khoản, đầu trang 78px từ 1024px và tên thư viện hiện tại trên điện thoại. Trở lại từ Studio khôi phục tìm kiếm, bộ lọc, sắp xếp và vị trí cuộn. Tìm kiếm ở trang làm việc/tài khoản mở bảng lệnh; hộp thoại giữ quyền bàn phím, ảnh xem trước khớp ảnh tải xuống và thoát toàn màn hình khi chuyển trang hoặc về máy tính. Xem [kiểm tra luồng giao diện](docs/ui-flow-audit.md); chạy `node tests/ui-flow-regressions.js`.
 
@@ -69,15 +73,15 @@ Trang yêu thích căn giữa tối đa 1280px, thao tác gọn và bốn cột 
 
 Thư viện bối cảnh `#scene` theo `04-library-scene.png`, với đầu trang gọn, bộ lọc danh mục, thứ tự đề xuất và năm cột ảnh ngang. Thẻ hiển thị số ảnh thật; “Khác” giữ bộ lọc phân loại gốc, bộ ảnh và góc máy. Giữ chi tiết, yêu thích, sao chép và thêm giỏ; hỗ trợ bốn ngôn ngữ, giao diện sáng/tối và hai cột trên điện thoại. Chạy `node tests/scene-library-regressions.js` để kiểm tra tám độ rộng và thao tác; thêm `--preview` để chụp trang thật cục bộ.
 
-Thư viện chân dung `#portrait` theo `03-library-portrait.png`, gồm sáu cột ảnh dọc, bộ lọc thả xuống, chế độ lưới/danh sách và thanh chọn nổi. Ảnh đã đánh dấu chỉ vào giỏ sau khi xác nhận; bộ lọc dùng dữ liệu và prompt thật, ghi rõ thông tin chưa gắn nhãn. Chạy `node tests/portrait-library-regressions.js` để kiểm tra tám độ rộng, bốn ngôn ngữ và thao tác; thêm `--preview` để chụp trang thật cục bộ.
+Thư viện chân dung `#portrait` dùng chung tiêu đề, mô tả, thanh công cụ gọn và hàng lọc loại đầu với thư viện tư thế chiều sâu. Bộ lọc thêm và chế độ lưới/danh sách nằm trong phần lọc mở rộng. Giữ sáu cột ảnh dọc và thanh chọn nổi; ảnh chỉ vào giỏ sau khi xác nhận. Bộ lọc dùng dữ liệu và prompt thật. Chạy `node tests/portrait-library-regressions.js` cho tám độ rộng, bốn ngôn ngữ và thao tác; thêm `--preview` để chụp trang thật.
 
-Thư viện tư thế trên máy tính theo `01-library-pose.png`, gồm sáu cột ảnh và cài đặt trên thanh đầu trang; đã bỏ thẻ phân loại cũ trong nội dung. Mở bộ lọc để chọn hàng loạt; ảnh và số lượng dùng dữ liệu thật. Chạy `node tests/pose-library-regressions.js` để kiểm tra tám độ rộng; thêm `--preview` để chụp trang cục bộ đang chạy.
+Thư viện tư thế dùng chung thanh công cụ gọn, bộ lọc bộ ảnh và số nhóm/ảnh với thư viện tư thế chiều sâu. Chọn hàng loạt, sắp xếp, ký họa và ngẫu nhiên luôn hiện; giữ sáu cột ảnh và đầu trang chung. Ảnh và số lượng dùng dữ liệu thật. Chạy `node tests/pose-library-regressions.js` để kiểm tra tám độ rộng; thêm `--preview` để chụp trang cục bộ đang chạy.
 
 Thẻ tư thế và tư thế chiều sâu đều luôn hiện tên cùng mô tả thật; điện thoại giữ tên và danh mục. Tên dài được rút gọn để không chồng lên thẻ bên cạnh.
 
-Thư viện trang phục `#costume` theo `02-library-costume.png`: năm cột ảnh vuông, danh mục, bộ lọc màu và loại trang phục, ngôi sao yêu thích ở cuối thẻ. Ảnh và tên dùng dữ liệu thật; giữ chọn ngẫu nhiên, sao chép, chọn tư liệu, thử đồ và bộ lọc nâng cao. Chạy `node tests/costume-library-regressions.js` để kiểm tra tám độ rộng, bốn ngôn ngữ và thao tác; thêm `--preview` để chụp trang cục bộ.
+Thư viện trang phục `#costume` dùng chung tiêu đề, mô tả và thanh công cụ gọn; luôn hiện hàng danh mục đầu, nhóm trang phục, bảng màu và loại nằm trong phần lọc mở rộng. Chọn ngẫu nhiên và hàng loạt luôn hiện; giữ năm cột ảnh vuông, sao yêu thích, sao chép, chọn tư liệu và thử đồ. Chạy `node tests/costume-library-regressions.js` để kiểm tra tám độ rộng, bốn ngôn ngữ và thao tác; thêm `--preview` để chụp trang cục bộ.
 
-Điều hướng trên cùng và thư viện toàn chiều rộng. Chuyển mười hai thư viện qua liên kết trực tiếp hoặc menu đầu trang, căn tiêu đề, bộ lọc và lưới ảnh trong nội dung. Tư liệu đã chọn xuất hiện trong thanh gọn phía dưới. Studio có vùng vẽ toàn chiều rộng và khu vực nhập ở dưới, gom lối chọn tư liệu, prompt và điều khiển tạo ảnh. Chi tiết tư liệu và cài đặt nâng cao chỉ mở khi cần. Bộ mẫu hiển thị ảnh đầy đủ. Điện thoại chuyển giữa chỉnh sửa và xem trước. Giao diện công khai đã làm đẹp theo bản thiết kế (đỏ thương hiệu, bo góc thẻ, lớp phủ), vẫn giữ yêu thích, lịch sử, API, ngôn ngữ và giao diện.
+Điều hướng trên cùng và thư viện toàn chiều rộng. Chuyển mười hai thư viện qua liên kết trực tiếp và trở lại thư viện từ đầu trang, căn tiêu đề, bộ lọc và lưới ảnh trong nội dung. Tư liệu đã chọn xuất hiện trong thanh gọn phía dưới. Studio có vùng vẽ toàn chiều rộng và khu vực nhập ở dưới, gom lối chọn tư liệu, prompt và điều khiển tạo ảnh. Chi tiết tư liệu và cài đặt nâng cao chỉ mở khi cần. Bộ mẫu hiển thị ảnh đầy đủ. Điện thoại chuyển giữa chỉnh sửa và xem trước. Giao diện công khai đã làm đẹp theo bản thiết kế (đỏ thương hiệu, bo góc thẻ, lớp phủ), vẫn giữ yêu thích, lịch sử, API, ngôn ngữ và giao diện.
 
 Luồng chính: chọn tư liệu trong thư viện, thêm vào bảng tư liệu rồi chọn Tạo ảnh để chỉnh và tạo. Chọn thêm tư liệu giữ ảnh tải lên, prompt tự nhập, cài đặt và vị trí duyệt. Tạo nhanh là mục tùy chọn được thu gọn trong bảng tư liệu.
 

@@ -1,39 +1,20 @@
 /* Costume library: 02-library-costume.png, with the live catalog and shared controls. */
 .mark .costume-brand { display: none; }
 html[data-lang] body[data-tab=costume] .collection-head h1::after { content: none; }
-body[data-tab=costume] { --gutter: 34px; }
-body[data-tab=costume] .gallery-heading { padding: 25px var(--gutter) 2px; }
-body[data-tab=costume] .collection-head h1 { font-size: 40px; line-height: 50px; letter-spacing: -.025em; }
-body[data-tab=costume] #bar { display: none; }
-body[data-tab=costume]:has(#filters.open) #bar { display: block; }
-body[data-tab=costume] #sketchBtn { display: none; }
-body[data-tab=costume] #filters {
-  position: static; display: flex; gap: 16px; padding: 0 var(--gutter) 23px;
-  height: auto; max-height: none; transform: none; visibility: visible;
-  background: transparent; border: 0; box-shadow: none;
-}
-body[data-tab=costume] #filters > .dh { display: none; }
-body[data-tab=costume] #filters > .frow { display: none; }
-body[data-tab=costume] #filters.open > .frow { display: flex; }
-.costume-category-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; min-height: 55px; }
-.costume-random { align-self: flex-start; }
+/* Advanced costume facets use the shared More filters disclosure. */
+.costume-category-row, .costume-facets { display: none; }
+#filters.open > :is(.costume-category-row,.costume-facets) { display: flex; }
+.costume-category-row { align-items: center; gap: 8px; }
+.costume-random { display: none; }
 .costume-categories { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .costume-categories .chip {
-  min-height: 40px; padding: 6px 22px; border: 1px solid var(--line2); border-radius: 999px;
-  background: transparent; color: var(--tx); font-size: 17px; line-height: 26px; white-space: nowrap;
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--line) 30%, transparent);
+  padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px;
+  background: var(--bg2); color: var(--tx2); font-size: 12px; white-space: nowrap;
 }
 .costume-categories .chip.on { background: var(--ac); border-color: var(--ac); color: #fff; box-shadow: none; }
-.costume-categories .chip:first-child { min-width: 84px; }
-body[data-tab=costume] #rand {
-  display: inline-flex; align-items: center; gap: 10px; min-height: 46px; padding: 9px 18px;
-  border-radius: 14px; font-size: 18px; line-height: 24px; white-space: nowrap;
-  box-shadow: 0 4px 10px rgba(255,36,66,.08);
-}
-body[data-tab=costume] #rand svg { display: block; width: 22px; height: 22px; }
-.costume-facets { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; min-height: 38px; }
+.costume-facets { flex-wrap: wrap; align-items: center; gap: 12px; }
 .costume-colors, .costume-types { display: flex; align-items: center; gap: 10px; min-width: 0; }
-.costume-filter-label { flex: none; color: var(--mu); font-size: 16px; white-space: nowrap; }
+.costume-filter-label { flex: none; color: var(--mu); font-size: 12px; white-space: nowrap; }
 .costume-colors { gap: 14px; }
 .costume-colors .costume-filter-label { margin-right: 10px; }
 .costume-colors .costume-color {
@@ -57,8 +38,8 @@ body[data-tab=costume] #rand svg { display: block; width: 22px; height: 22px; }
 }
 .costume-types { flex-wrap: wrap; gap: 8px; padding-left: 16px; border-left: 1px solid var(--line2); }
 .costume-types .chip {
-  min-height: 36px; padding: 4px 17px; border: 1px solid var(--line2); border-radius: 999px;
-  background: transparent; font-size: 16px; line-height: 26px; color: var(--tx); white-space: nowrap;
+  padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px;
+  background: var(--bg2); font-size: 12px; color: var(--tx2); white-space: nowrap;
 }
 .costume-types .chip.on { border-color: var(--ac); background: var(--acs); color: var(--ac); }
 .costume-expand { display: grid; place-items: center; flex: none; width: 34px; height: 36px; padding: 0; background: none; color: var(--tx2); }
@@ -162,30 +143,27 @@ body[data-tab=costume] .card:is(:hover,:focus-within) .card-copy { opacity: 1; p
   html:not(:lang(zh-CN)) body[data-tab=costume] .shell-context b { font-size: 16px; }
 }
 @media (max-width: 1279px) {
-  body[data-tab=costume] { --gutter: 24px; }
   body[data-tab=costume] #grid { grid-template-columns: repeat(4, minmax(0,1fr)); gap: 18px; }
   .costume-facets { align-items: flex-start; flex-wrap: wrap; gap: 12px; }
   .costume-types { padding-left: 0; border: 0; flex-wrap: wrap; }
   .costume-categories .chip { padding-inline: 18px; font-size: 16px; }
 }
+@media (max-width: 1023px) {
+  .costume-category-row { flex-wrap: wrap; }
+  .costume-random { display: flex; margin-left: auto; }
+  .costume-random #rand { min-height: 34px; border-radius: 8px; }
+  .costume-random #rand svg { display: block; }
+}
 @media (max-width: 767px) {
-  body[data-tab=costume] { --gutter: 16px; }
-  body[data-tab=costume] .gallery-heading { padding-top: 20px; padding-bottom: 16px; }
-  body[data-tab=costume] .collection-head h1 { font-size: 30px; line-height: 40px; }
   .costume-category-row { flex-wrap: wrap; gap: 14px; }
   .costume-categories { width: 100%; overflow-x: auto; padding: 1px 0; scrollbar-width: none; gap: 8px; }
   .costume-categories .chip { flex: none; min-height: 36px; padding: 4px 16px; font-size: 14px; }
   .costume-categories .chip:first-child { min-width: 0; }
-  .costume-random { margin-left: auto; }
-  body[data-tab=costume] #rand { width: auto; min-height: 38px; padding: 6px 14px; border-radius: 10px; font-size: 14px; }
-  body[data-tab=costume] #rand span { display: inline; }
   .costume-colors { flex-wrap: wrap; gap: 6px; }
   .costume-colors .costume-filter-label { margin-right: 0; }
   .costume-color-pop { left: auto; right: 0; }
   .costume-types { gap: 6px; }
   .costume-types .chip { min-height: 32px; padding: 2px 12px; font-size: 14px; }
-  body[data-tab=costume] #filters { gap: 16px; padding-bottom: 12px; }
-  body[data-tab=costume] #filters.open { z-index: auto; overflow: visible; }
   body[data-tab=costume] #grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px 12px; }
   body[data-tab=costume] .card .info { height: 44px; padding-left: 10px; padding-right: 36px; }
   body[data-tab=costume] .card .info h3 { font-size: 13px; }

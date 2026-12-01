@@ -2,7 +2,6 @@
 (() => {
   const A = window.PoseWearAccount, $ = selector => document.querySelector(selector);
   let mode = 'signin', busy = false, memberId = null;
-  $('#accountAdult').append($('#adultSw'));
   $('#accountPreferences').append($('#languageMenu'), $('#themeMenu'));
   for (const [selector, label] of [['#languageMenu summary', '语言设置'], ['#theme', '外观']]) {
     const text = document.createElement('span');
@@ -21,17 +20,9 @@
     if (member) $('#q').placeholder = window.PWLocale.t('搜索素材、作品或功能...');
     const desktopHeader = !guest && poseDesktop.matches;
     const inHeader = mobileLayout.matches || desktopHeader;
-    (inHeader ? $('.tools') : $('#accountAdult')).append($('#adultSw'));
     (inHeader || guestAccount ? $('.tools') : $('#accountPreferences')).append($('#languageMenu'), $('#themeMenu'));
-    $('#accountHeaderAdult').hidden = !guestAccount;
+    if (!account) $('#accountContentAccess').open = false;
   }
-  function syncAdultSwitch() {
-    $('#accountHeaderAdult').setAttribute('aria-checked', $('#adultSw').getAttribute('aria-checked'));
-    $('#accountHeaderAdult').disabled = $('#adultSw').disabled;
-  }
-  new MutationObserver(syncAdultSwitch).observe($('#adultSw'), {attributes: true, attributeFilter: ['aria-checked', 'disabled']});
-  $('#accountHeaderAdult').onclick = () => $('#adultSw').click();
-  syncAdultSwitch();
   new MutationObserver(placeSettings).observe(document.body, {attributes: true, attributeFilter: ['data-tab']});
   poseDesktop.addEventListener('change', placeSettings);
   mobileLayout.addEventListener('change', placeSettings);
@@ -47,6 +38,7 @@
     const user = state.user, configured = window.WB.configured();
     if (memberId !== (user?.id ?? null)) {
       memberId = user?.id ?? null;
+      $('#accountContentAccess').open = false;
       $('#accountPasswordForm').reset();
       $('#accountPasswordPanel').open = false;
       for (const button of document.querySelectorAll('[data-account-section]')) button.removeAttribute('aria-current');

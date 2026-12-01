@@ -1,5 +1,4 @@
 /* Guest personal center: 12-account-guest.png. Member settings keep their own layout. */
-#accountHeaderAdult { display: none; }
 body.accountview.account-guest { --gutter: clamp(20px,2.63vw,50px); --w: 1920px; padding-bottom: 0; }
 html:not([data-theme=dark]) body.accountview.account-guest { --bg: #f4f6fa; --bg2: #fff; --tx: #171e2d; --tx2: #697386; --mu: #aeb5c1; --line: #eef0f5; --line2: #e3e7ee; --ac: #ff123e; }
 body.accountview.account-guest #accountSec { max-width: var(--w); padding: 44px var(--gutter) 48px; }
@@ -47,18 +46,6 @@ body.accountview.account-guest #accountApiOpen { min-width: 134px; min-height: 5
 body.accountview.account-guest #accountApiOpen:hover { background: var(--ac2); }
 body.accountview.account-guest #accountPreferences > h2 { margin-bottom: 10px; }
 body.accountview.account-guest .account-row { gap: 30px; padding: 18px 0 0; border-top: 1px solid var(--line); }
-body.accountview.account-guest .account-adult-icon { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; flex: none; border: 2px solid var(--ac); border-radius: 50%; color: var(--ac); font-size: 24px; letter-spacing: -2px; font-weight: 600; }
-.account-adult-icon > span { font-size: 17px; }
-body.accountview.account-guest .account-adult-copy { flex: 1; min-width: 0; }
-body.accountview.account-guest .account-adult-label { display: block; font-size: 20px; line-height: 30px; }
-body.accountview.account-guest .account-adult-hint { display: block; color: var(--tx2); font-size: 16px; line-height: 24px; }
-body.accountview.account-guest #accountAdult .asw { padding: 0; border: 0; background: transparent; box-shadow: none; }
-body.accountview.account-guest #accountAdult .asw::after { display: none; }
-body.accountview.account-guest #accountAdult .asw b { display: none; }
-body.accountview.account-guest #accountAdult .trk { width: 70px; height: 40px; background: #dcdfe6; }
-body.accountview.account-guest #accountAdult .kn { top: 4px; left: 4px; width: 32px; height: 32px; }
-body.accountview.account-guest #accountAdult [aria-checked=true] .trk { background: var(--ac); }
-body.accountview.account-guest #accountAdult [aria-checked=true] .kn { transform: translateX(30px); }
 body.accountview.account-guest .account-links { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 24px; margin: 0; }
 body.accountview.account-guest #accountDataTitle { padding-bottom: 10px; margin-bottom: 10px; border-bottom: 1px solid var(--line); }
 body.accountview.account-guest .account-links button { gap: 12px; min-height: 62px; padding: 0; border-radius: 10px; background: transparent; font-size: 20px; }
@@ -71,12 +58,14 @@ body.accountview.account-guest .account-links button:hover i { background: var(-
 
 @media (min-width: 1280px) {
   body.accountview.account-guest #top { grid-template: 'brand nav context search tools' 77px / auto auto auto minmax(150px,1fr) auto; padding-inline: var(--gutter); gap: 0; background: var(--bg2); }
-  body.accountview.account-guest .brand { gap: 12px; }
-  body.accountview.account-guest .mark { width: 38px; height: 36px; background: none; box-shadow: none; }
-  body.accountview.account-guest .mark svg { display: none; }
-  body.accountview.account-guest .mark .costume-brand { display: block; width: 38px; height: 36px; }
-  body.accountview.account-guest .wm { flex-direction: row; gap: 5px; }
-  body.accountview.account-guest .wm b, body.accountview.account-guest .wm small { font-size: 20px; line-height: 30px; font-weight: 650; letter-spacing: 0; color: var(--tx); }
+  body.accountview.account-guest .brand { gap: 10px; }
+  body.accountview.account-guest .mark { width: 36px; height: 36px; background: none; box-shadow: none; }
+  body.accountview.account-guest .mark svg,
+  body.accountview.account-guest .mark .pose-brand { display: none; }
+  body.accountview.account-guest .mark .costume-brand { display: block; width: 36px; height: 36px; object-fit: contain; }
+  body.accountview.account-guest .wm { display: flex; flex-direction: row; align-items: baseline; gap: 6px; }
+  body.accountview.account-guest .wm b,
+  body.accountview.account-guest .wm small { color: var(--tx); font-size: 18px; line-height: 26px; font-weight: 550; letter-spacing: 0; }
   body.accountview.account-guest .wm small::before { content: '/ '; }
   body.accountview.account-guest .tabs { align-self: stretch; margin-left: 60px; gap: 48px; }
   body.accountview.account-guest .tabs .shell-menu { height: 100%; }
@@ -99,12 +88,6 @@ body.accountview.account-guest .account-links button:hover i { background: var(-
   body.accountview.account-guest .tools :is(.settings-label,#favoriteLocale,#trayFab,.recent-language-icon) { display: none; }
   body.accountview.account-guest .tools .icon { width: 36px; height: 40px; }
   body.accountview.account-guest .tools .icon svg { width: 25px; height: 25px; }
-  body.accountview.account-guest #accountHeaderAdult:not([hidden]) { display: flex; gap: 8px; min-height: 46px; padding: 6px 16px; border: 1px solid var(--line); border-radius: 999px; background: transparent; font-size: 18px; }
-  body.accountview.account-guest #accountHeaderAdult b { font-weight: 400; }
-  body.accountview.account-guest #accountHeaderAdult .trk { width: 38px; height: 24px; background: #dcdfe6; }
-  body.accountview.account-guest #accountHeaderAdult .kn { width: 18px; height: 18px; top: 3px; left: 3px; }
-  body.accountview.account-guest #accountHeaderAdult[aria-checked=true] .trk { background: var(--ac); }
-  body.accountview.account-guest #accountHeaderAdult[aria-checked=true] .kn { transform: translateX(14px); }
 }
 @media (min-width: 761px) and (max-width: 1500px) {
   body.accountview.account-guest .account-card { padding-inline: 24px; }
@@ -127,11 +110,6 @@ body.accountview.account-guest .account-links button:hover i { background: var(-
   body.accountview.account-guest .account-links button { min-height: 44px; }
   body.accountview.account-guest #accountPreferences > details { margin-top: 14px; }
   body.accountview.account-guest .account-row { gap: 12px; }
-  body.accountview.account-guest .account-adult-label { font-size: 16px; }
-  body.accountview.account-guest .account-adult-hint { font-size: 13px; }
-  body.accountview.account-guest #accountAdult .trk { width: 52px; height: 32px; }
-  body.accountview.account-guest #accountAdult .kn { width: 24px; height: 24px; }
-  body.accountview.account-guest #accountAdult [aria-checked=true] .kn { transform: translateX(20px); }
 }
 @media (max-width: 760px) {
   body.accountview.account-guest { --gutter: 16px; }
@@ -148,12 +126,6 @@ body.accountview.account-guest .account-links button:hover i { background: var(-
   body.accountview.account-guest .account-input input { padding-left: 46px; font-size: 16px; }
   body.accountview.account-guest .account-input > svg { left: 14px; width: 20px; }
   body.accountview.account-guest .account-row { gap: 12px; }
-  body.accountview.account-guest .account-adult-icon { width: 36px; height: 36px; font-size: 21px; }
-  body.accountview.account-guest .account-adult-label { font-size: 16px; line-height: 26px; }
-  body.accountview.account-guest .account-adult-hint { font-size: 12px; line-height: 20px; }
-  body.accountview.account-guest #accountAdult .trk { width: 50px; height: 30px; }
-  body.accountview.account-guest #accountAdult .kn { top: 3px; left: 3px; width: 24px; height: 24px; }
-  body.accountview.account-guest #accountAdult [aria-checked=true] .kn { transform: translateX(20px); }
   body.accountview.account-guest #accountPreferences > details { margin-top: 12px; }
 }
 @media (min-width: 1280px) {
@@ -202,14 +174,6 @@ body.accountview.account-guest .account-links button:hover i { background: var(-
   body.accountview.account-guest #accountApiOpen:hover { color: var(--ac); background: var(--acs); border-color: var(--ac); }
   body.accountview.account-guest #accountPreferences > h2 { margin-bottom: 14px; }
   body.accountview.account-guest .account-row { gap: 12px; padding-top: 14px; }
-  body.accountview.account-guest .account-adult-icon { width: 32px; height: 32px; border-width: 1px; font-size: 17px; letter-spacing: -1px; }
-  body.accountview.account-guest .account-adult-icon > span { font-size: 12px; }
-  body.accountview.account-guest .account-adult-label { font-size: 14px; line-height: 22px; }
-  body.accountview.account-guest .account-adult-hint { font-size: 12px; line-height: 20px; }
-  body.accountview.account-guest #accountAdult .asw { min-height: 44px; }
-  body.accountview.account-guest #accountAdult .trk { width: 44px; height: 26px; background: var(--line2); }
-  body.accountview.account-guest #accountAdult .kn { width: 20px; height: 20px; top: 3px; left: 3px; }
-  body.accountview.account-guest #accountAdult [aria-checked=true] .kn { transform: translateX(18px); }
   body.accountview.account-guest #accountDataTitle { margin-bottom: 12px; padding-bottom: 0; border: 0; }
   body.accountview.account-guest .account-links { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; }
   html body.accountview.account-guest .account-links button { gap: 8px; min-height: 52px; padding: 6px; font-size: 13px; line-height: 20px; }

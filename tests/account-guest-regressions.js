@@ -42,11 +42,13 @@ async function geometry(page, width, language) {
   assert.deepEqual(issues, [], `content bounds ${width}/${language}`);
   if (width >= 1024) {
     assert.equal(await page.locator('#languageMenu').evaluate(el => el.parentElement.className),'tools');
-    for (const selector of ['.brand','.tabs','.shell-context','#top .search','#accountHeaderAdult','#languageMenu','#themeMenu']) {
+    for (const selector of ['.brand','.tabs','.shell-context','#top .search','#languageMenu','#themeMenu']) {
       const rect = await page.locator(selector).boundingBox();
       assert.ok(rect && rect.x >= 0 && rect.x + rect.width <= width + 1, `${selector} exceeds header ${width}/${language}`);
     }
-    assert.equal(await page.locator('#accountPreferences > details').count(),0);
+    assert.equal(await page.locator('#accountPreferences > details').count(),1);
+    assert.equal(await page.locator('#top #adultSw,#accountHeaderAdult').count(),0);
+    assert.equal(await page.locator('#adultSw').isVisible(),false,'Content access starts collapsed');
     const cards = await page.locator('.account-grid > section').evaluateAll(elements => elements.map(el=>{
       const r=el.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height};
     }));
@@ -90,11 +92,13 @@ async function interactions(page, fixture) {
   await page.locator('#cfSave').click();
   await page.waitForFunction(()=>document.querySelector('#accountApiStatus').textContent!=='未配置');
   assert.equal(await page.locator('#accountApiOpen').textContent(),'编辑设置');
-  await page.locator('#accountHeaderAdult').click();
+  await page.locator('#accountContentAccess > summary').focus();
+  await page.keyboard.press('Enter');
+  assert.equal(await page.locator('#adultSw').isVisible(),true,'Content access can be opened with a keyboard');
+  await page.locator('#adultSw').click();
   await page.locator('#ageY').click();
-  for (const selector of ['#adultSw','#accountHeaderAdult']) assert.equal(await page.locator(selector).getAttribute('aria-checked'),'false','Guest must sign in and receive approval');
+  assert.equal(await page.locator('#adultSw').getAttribute('aria-checked'),'false','Guest must sign in and receive approval');
   assert.equal(await page.evaluate(()=>APP.st.tab),'account');
-  await page.waitForFunction(()=>document.querySelector('#accountHeaderAdult').getAttribute('aria-checked')==='false');
   for (const tab of ['fav','recent','history']) {
     await page.locator(`.account-links [data-go=${tab}]`).click();
     assert.equal(await page.evaluate(()=>APP.st.tab),tab);
@@ -134,11 +138,11 @@ async function memberTransition(page, fixture) {
   assert.equal(await page.locator('body').evaluate(el=>el.classList.contains('account-guest')),false);
   assert.equal(await page.locator('#accountApiOpen').textContent(),'配置生图服务');
   assert.equal(await page.locator('#languageMenu').evaluate(el=>el.parentElement.className),'tools');
-  assert.equal(await page.locator('#accountHeaderAdult').isVisible(),false);
+  assert.equal(await page.locator('#top #adultSw').count(),0);
   await page.locator('#accountSignOut').click();
   await page.waitForFunction(()=>PoseWearAccount.getSnapshot().status==='guest');
   await page.locator('[data-account-mode=signin]').click();
-  assert.equal(await page.locator('#accountHeaderAdult').isVisible(),true);
+  assert.equal(await page.locator('#adultSw').isVisible(),false);
   assert.equal(await page.locator('#languageMenu').evaluate(el=>el.parentElement.className),'tools');
 }
 

@@ -50,9 +50,11 @@ async function interactions(page) {
   await page.locator('#collectionTitle').click();
   assert.ok(await page.locator('.costume-more-colors').evaluate(details=>!details.open),'Outside click closes extra colors');
   await filter(page,'col','黑');
-  await page.locator('[data-costume-more]').click();
+  await page.locator('#fBtn').click();
+  assert.ok(await page.locator('.costume-facets').isHidden(),'Advanced costume controls collapse on demand');
   assert.ok(await page.locator('[data-library-choice=sort]').isVisible());
   assert.ok(await page.locator('#batchBtn').isVisible());
+  await page.locator('#fBtn').click();
   await page.locator('#clearAll').click();
   await page.locator('[data-costume-more]').click();
   const first=page.locator('#grid .card').first();
@@ -66,8 +68,7 @@ async function interactions(page) {
   await page.locator('#rand').click();
   assert.ok(await page.locator('#lb').isVisible(),'Random opens a real filtered reference');
   await page.keyboard.press('Escape');
-  await page.locator('#libraryMenu summary').click();
-  await page.locator('#libraryMenu [data-tab=pose]').click();
+  await require('./fixtures/site').navigateLibrary(page,'pose');
   await page.locator('#bar #rand').waitFor({state:'attached'});
   assert.equal(await page.locator('#bar #rand').count(),1,'Shared random button returns to the pose toolbar');
 }
@@ -98,19 +99,17 @@ async function verifySharedHeader(page) {
   await page.locator('#themeMenu summary').click();
   await page.locator('[data-theme-choice=dark]').click();
   assert.equal(await page.locator('.mark :is(svg,img):visible').count(),1,'Costume has one dark-mode brand mark');
-  await page.locator('#libraryMenu summary').click();
-  await page.locator('#libraryMenu [data-tab=pose]').click();
+  await require('./fixtures/site').navigateLibrary(page,'pose');
   await page.locator('#bar #rand').waitFor({state:'attached'});
   assert.equal(await page.locator('.mark :is(svg,img):visible').count(),1,'Costume artwork stays hidden in the dark pose library');
-  await page.locator('#libraryMenu summary').click();
-  await page.locator('#libraryMenu [data-tab=costume]').click();
-  await page.locator('.costume-random #rand').waitFor({state:'attached'});
+  await require('./fixtures/site').navigateLibrary(page,'costume');
+  await page.locator('#bar #rand').waitFor({state:'attached'});
   await page.locator('#themeMenu summary').click();
   await page.locator('[data-theme-choice=light]').click();
   await page.setViewportSize({width:1024,height:941});
-  await page.locator('.tools #adultSw').waitFor({state:'attached'});
+  assert.equal(await page.locator('.tools #adultSw').count(),0);
   await page.setViewportSize({width:1280,height:941});
-  await page.locator('.tools #adultSw').waitFor({state:'attached'});
+  assert.equal(await page.locator('#accountAdult #adultSw').count(),1);
   assert.equal(await page.locator('#adultSw').count(),1,'Resizing reuses shared settings');
 }
 
@@ -153,7 +152,14 @@ async function verify(browser, width) {
     assert.equal(columns,width>=1280?5:width>=1024?4:2);
     const picture=await page.locator('#grid .ph').first().boundingBox();
     assert.ok(Math.abs(picture.width-picture.height)<1,'Picture stays square');
-    if(width===1672) assert.equal(picture.y,343,'First row follows the shared header and quick library links');
+    if(width>=1024) {
+      assert.equal(await page.locator('#filters .frow:visible').count(),1,'The first filter row stays visible');
+      assert.ok(await page.locator('#bar #rand').isVisible(),'Random stays in the shared toolbar');
+      assert.ok(await page.locator('.costume-facets').isHidden(),'Advanced costume facets open on demand');
+      const filters = await page.locator('#filters').boundingBox();
+      assert.ok(picture.y>=filters.y+filters.height,'Cards follow the shared heading, toolbar and filters');
+      await page.locator('#fBtn').click();
+    }
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'No horizontal page overflow');
     for(const selector of (width<=1023 ? ['.mobile-library-controls','.tools'] : ['#rand','.costume-facets','.costume-types','.tools'])) {
       const box=await page.locator(selector).boundingBox();

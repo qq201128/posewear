@@ -63,6 +63,7 @@ try {
   assert.equal(await sibling.evaluate(()=>PoseWearAccount.getSnapshot().user.username),alice);
   assert.equal(siblingNavigations,0,'Reload must not switch the shared identity or reload another signed-in tab');
   await sibling.close();
+  await p.locator('#accountContentAccess > summary').click();
   await p.locator('#adultSw').click();await p.locator('#ageY').click();
   await p.waitForFunction(()=>PoseWearAccount.getSnapshot().user.adultAccess.status==='pending');
   assert.equal(await p.evaluate(()=>APP.st.adult),false,'Application requires administrator approval');

@@ -59,8 +59,7 @@ async function run() {
     assert.ok((await clipboard()).includes(side));
     await page.keyboard.press('Escape');
     await card.locator('[data-a=sel]').click();
-    await page.locator('#libraryMenu summary').click();
-    await page.locator('#libraryMenu [data-tab=costume]').click();
+    await require('./fixtures/site').navigateLibrary(page,'costume');
     await card.locator('[data-a=sel]').click();
     await page.locator('#trayFab').click();
     await page.locator('#trayComboBox summary').click();
@@ -78,7 +77,7 @@ async function run() {
     assert.ok(edited.startsWith('Keep this exact wording.\n\n'));
     assert.deepEqual(edited.match(/https:\/\/\S+/g),[site+outfit.m,side]);
     await page.locator('#trayMin').click();
-    await page.locator('[data-costume-more]').click();
+    assert.ok(await page.locator('#batchBtn').isVisible(),'Bulk actions stay in the common toolbar');
     await page.locator('#batchBtn').click();
     await card.locator('.phk').click();
     assert.ok((await copied(page.locator('[data-b=cp]'))).includes(site+outfit.m));

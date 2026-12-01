@@ -136,6 +136,19 @@ body.accountview { padding-bottom: 32px; background: var(--bg); }
 .account-row:first-of-type { border-top: 0; padding-top: 0; }
 .account-row > span { font-size: 13px; color: var(--tx); }
 #accountAdult .asw { display: flex; margin: 0; }
+html body #accountContentAccess { display: block; margin-top: 12px; }
+html body #accountContentAccess > summary { color: var(--tx2); font-size: 13px; font-weight: 400; }
+html body #accountContentAccess .account-row { display: flex; gap: 12px; padding: 6px 0 12px; border: 0; }
+html body #accountContentAccess .account-adult-copy { flex: 1; min-width: 0; }
+html body #accountContentAccess .account-adult-label { display: block; color: var(--tx2); font-size: 13px; line-height: 22px; }
+html body #accountContentAccess .account-adult-hint { display: block; color: var(--tx2); font-size: 12px; line-height: 20px; overflow-wrap: anywhere; }
+html body #accountContentAccess .asw { flex: none; min-width: 44px; min-height: 44px; height: 44px; padding: 0; justify-content: center; border: 0; background: transparent; box-shadow: none; }
+html body #accountContentAccess .asw::after { display: none; }
+html body #accountContentAccess .trk { flex: none; width: 30px; height: 18px; background: var(--line2); }
+html body #accountContentAccess .kn { top: 2px; left: 2px; width: 14px; height: 14px; }
+html body #accountContentAccess [aria-checked=true] .trk { background: var(--ac); }
+html body #accountContentAccess [aria-checked=true] .kn { transform: translateX(12px); }
+html body #accountContentAccess :is(summary,.asw):focus-visible { outline: 2px solid var(--ac); outline-offset: 2px; }
 #accountPreferences details { position: relative; }
 #accountPreferences details { border-top: 1px solid var(--line); }
 #accountPreferences summary {

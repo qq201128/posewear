@@ -57,6 +57,15 @@ async function navigatePersonal(page, tab) {
   await page.waitForFunction(value => APP.st.tab === value, tab);
 }
 
+async function navigateLibrary(page, tab) {
+  if (!await page.locator('#libraryNav').isVisible()) {
+    await page.locator('#libraryHome').click();
+    await page.waitForFunction(() => !document.querySelector('#libraryNav').hidden);
+  }
+  await page.locator('#libraryNav [data-tab="'+tab+'"]').click();
+  await page.waitForFunction(value => APP.st.tab === value && !document.querySelector('#grid').classList.contains('gbusy'), tab);
+}
+
 async function cardAction(card, action) {
   const button = card.locator(`[data-a=${action}]`);
   if (await button.isVisible()) {await card.hover(); return button.click();}
@@ -85,4 +94,4 @@ async function chooseLibraryOption(page, key, value) {
   await page.locator(`#libraryChoicePanel [data-value="${value}"]`).click();
 }
 
-module.exports = {origin, serveSite, openQuick, withPersonalSettings, navigatePersonal, openStudioPanel, cardAction, cardAngle, chooseStudioOption, chooseLibraryOption};
+module.exports = {origin, serveSite, openQuick, withPersonalSettings, navigatePersonal, navigateLibrary, openStudioPanel, cardAction, cardAngle, chooseStudioOption, chooseLibraryOption};

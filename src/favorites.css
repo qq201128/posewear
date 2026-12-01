@@ -60,13 +60,15 @@ body[data-tab=fav] .favorite-card h3 { flex: 1; min-width: 0; font-size: 17px; l
 
 @media (min-width: 1280px) {
   body[data-tab=fav] #top { grid-template: "brand nav context search tools" 80px / auto auto auto minmax(120px,1fr) auto; gap: 0; padding-inline: 44px; background: var(--bg); }
-  body[data-tab=fav] .brand { gap: 12px; }
-  body[data-tab=fav] .mark { width: 44px; height: 46px; background: none; box-shadow: none; }
-  body[data-tab=fav] .mark svg { display: none; }
-  body[data-tab=fav] .mark .costume-brand { display: block; width: 44px; height: 46px; object-fit: contain; }
-  body[data-tab=fav] .wm { flex-direction: column; align-items: flex-start; gap: 0; }
-  body[data-tab=fav] .wm b { font-size: 24px; line-height: 27px; font-weight: 650; letter-spacing: .04em; }
-  body[data-tab=fav] .wm small { color: var(--tx); font-size: 17px; line-height: 20px; letter-spacing: .08em; }
+  body[data-tab=fav] .brand { gap: 10px; }
+  body[data-tab=fav] .mark { width: 36px; height: 36px; background: none; box-shadow: none; }
+  body[data-tab=fav] .mark svg,
+  body[data-tab=fav] .mark .pose-brand { display: none; }
+  body[data-tab=fav] .mark .costume-brand { display: block; width: 36px; height: 36px; object-fit: contain; }
+  body[data-tab=fav] .wm { display: flex; flex-direction: row; align-items: baseline; gap: 6px; }
+  body[data-tab=fav] .wm b,
+  body[data-tab=fav] .wm small { color: var(--tx); font-size: 18px; line-height: 26px; font-weight: 550; letter-spacing: 0; }
+  body[data-tab=fav] .wm small::before { content: '/ '; }
   body[data-tab=fav] .tabs { margin-left: 79px; gap: 42px; align-self: stretch; }
   body[data-tab=fav] .tabs .shell-menu { height: 100%; }
   body[data-tab=fav] .tabs .nav-trigger { height: 100%; min-height: 0; padding: 0; border-radius: 0; background: none; color: var(--tx2); font-size: 20px; font-weight: 500; }

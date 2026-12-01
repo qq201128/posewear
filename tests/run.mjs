@@ -33,6 +33,8 @@ const offlineSuites = [
   'pose-pair-regressions.js',
   'pose-picker-regressions.js',
   'provider-connection-regressions.js',
+  'material-download-regressions.js',
+  'pose-guidance-regressions.js',
   'reference-regressions.js',
   'reference-overlays-regressions.js',
   'ui-16-21-regressions.js',

@@ -1,24 +1,15 @@
 /* Portrait library: 03-library-portrait.png, scoped to the existing portrait catalog. */
-body[data-tab=portrait] { --gutter: 38px; }
 html[data-lang] body[data-tab=portrait] .collection-head h1::after { content: none; }
-body[data-tab=portrait] #bar,
-body[data-tab=portrait] #filters > :is(.dh,.frow),
-body[data-tab=portrait] #bbar { display: none; }
-body[data-tab=portrait] .gallery-heading { padding: 27px var(--gutter) 2px; }
-body[data-tab=portrait] .collection-head h1 { font-size: 34px; line-height: 50px; letter-spacing: -.02em; }
-body[data-tab=portrait] #filters {
-  position: relative; display: block; height: auto; max-height: none; min-height: 0;
-  padding: 22px var(--gutter) 24px; visibility: visible; transform: none;
-  border: 0; background: none; box-shadow: none; overflow: visible; z-index: 6;
-}
-.portrait-toolbar { display: flex; align-items: center; gap: 20px; min-width: 0; }
-.portrait-facets { display: flex; align-items: center; gap: 29px; min-width: 0; }
+/* Additional portrait controls share the common filter disclosure and sizing. */
+.portrait-toolbar { display: none; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
+#filters.open > .portrait-toolbar { display: flex; }
+.portrait-facets { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
 .portrait-style { position: relative; flex: none; }
-.portrait-style summary { display: flex; align-items: center; justify-content: center; gap: 10px; max-width: 180px; height: 46px; padding: 0 20px; border: 1px solid var(--line); border-radius: 999px; color: var(--tx); background: var(--sf); font-size: 18px; list-style: none; cursor: pointer; }
+.portrait-style summary { display: flex; align-items: center; justify-content: center; gap: 8px; max-width: 180px; min-height: 34px; padding: 5px 12px; border: 1px solid var(--line); border-radius: 8px; color: var(--tx2); background: var(--bg2); font-size: 13px; list-style: none; cursor: pointer; }
 .portrait-style summary::-webkit-details-marker { display: none; }
 .portrait-style summary span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .portrait-chevron { flex: none; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; pointer-events: none; }
-.portrait-style-pop { position: absolute; top: 56px; left: 0; width: min(560px, calc(100vw - 32px)); max-height: min(460px,60dvh); overflow: auto; padding: 18px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg2); box-shadow: var(--sh3); }
+.portrait-style-pop { position: absolute; z-index: 10; top: calc(100% + 8px); left: 0; width: min(560px, calc(100vw - 32px)); max-height: min(460px,60dvh); overflow: auto; padding: 18px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg2); box-shadow: var(--sh3); }
 .portrait-style-pop > div { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
 .portrait-style-pop > div:last-child { margin-bottom: 0; }
 .portrait-style-pop b { flex-basis: 100%; font-weight: 600; color: var(--tx2); }
@@ -27,13 +18,13 @@ body[data-tab=portrait] #filters {
 .portrait-select select { width: 100%; min-height: 46px; padding: 0 28px 0 10px; border: 0; background: transparent; appearance: none; font-size: 18px; line-height: 26px; color: inherit; cursor: pointer; }
 .portrait-select > svg { position: absolute; right: 2px; width: 16px; }
 .portrait-select.active { color: var(--tx2); }
-.portrait-order { display: flex; align-items: center; gap: 28px; padding-left: 24px; border-left: 1px solid var(--line); }
-.portrait-view { display: flex; align-items: center; flex: none; margin-left: auto; border: 1px solid var(--line); border-radius: 18px; overflow: hidden; }
-.portrait-view button { display: grid; place-items: center; width: 58px; height: 44px; padding: 0; border: 0; background: none; color: var(--mu); border-radius: 16px; }
+.portrait-order { display: flex; align-items: center; gap: 8px; padding-left: 8px; border-left: 1px solid var(--line); }
+.portrait-view { display: flex; align-items: center; flex: none; margin-left: auto; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.portrait-view button { display: grid; place-items: center; width: 34px; height: 32px; padding: 0; border: 0; background: var(--bg2); color: var(--mu); border-radius: 6px; }
 .portrait-view button[aria-pressed=true] { color: var(--ac); background: var(--acs); }
-.portrait-view svg { width: 22px; height: 22px; fill: currentColor; stroke: currentColor; stroke-width: 1.8; }
+.portrait-view svg { width: 16px; height: 16px; fill: currentColor; stroke: currentColor; stroke-width: 1.8; }
 .portrait-view [data-portrait-view=list] svg { fill: none; }
-.portrait-clear { flex: none; min-height: 46px; padding: 0 26px; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--tx); font-size: 18px; }
+.portrait-clear { flex: none; min-height: 34px; padding: 5px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg2); color: var(--tx2); font-size: 13px; }
 body[data-tab=portrait] #grid { grid-template-columns: repeat(6,minmax(0,1fr)); gap: 32px 29px; padding: 8px var(--gutter) 110px; }
 body[data-tab=portrait] .card { position: relative; border-radius: 14px; overflow: hidden; }
 body[data-tab=portrait] .card .ph { aspect-ratio: 242 / 326; width: 100%; border: 0; border-radius: 14px; background: var(--ph); box-shadow: none; transform: none; }
@@ -57,13 +48,14 @@ body[data-tab=portrait] .card .try { bottom: 54px; }
 body[data-tab=portrait] .card .badge.rk { display: none; }
 #portraitSelection { position: fixed; z-index: 61; left: 50%; bottom: 13px; transform: translateX(-50%); display: flex; align-items: center; gap: 14px; width: 678px; max-width: calc(100% - 32px); min-height: 78px; padding: 14px 26px 14px 30px; border: 1px solid var(--line); border-radius: 20px; background: var(--bg2); box-shadow: 0 8px 30px rgba(29,33,41,.12); color: var(--tx); }
 body:not([data-tab=portrait]) #portraitSelection { display: none; }
+body[data-tab=portrait].batch #portraitSelection { display: none; }
 .portrait-selected-icon { display: grid; place-items: center; flex: none; width: 29px; height: 29px; border-radius: 50%; background: var(--ac); color: white; font-size: 21px; }
 .portrait-selection-count { flex: none; font-size: 20px; white-space: nowrap; }
 .portrait-selection-count b { color: var(--ac); font-weight: 500; }
 #portraitSelection [data-portrait-cancel] { border-left: 1px solid var(--line); border-radius: 0; padding: 0 0 0 28px; margin-left: 12px; background: none; color: var(--mu); font-size: 20px; white-space: nowrap; }
 #portraitSelection [data-portrait-add] { display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 49px; margin-left: auto; padding: 8px 27px; border-radius: 999px; font-size: 18px; white-space: nowrap; }
 #portraitSelection [data-portrait-add] svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-body[data-tab=portrait]:has(#portraitSelection:not([hidden])) #workspaceDock { bottom: 108px; }
+body[data-tab=portrait]:not(.batch):has(#portraitSelection:not([hidden])) #workspaceDock { bottom: 108px; }
 body[data-tab=portrait][data-portrait-view=list] #grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
 body[data-tab=portrait][data-portrait-view=list] .card { display: flex; align-items: center; gap: 18px; padding: 12px; border: 1px solid var(--line); background: var(--bg2); }
 body[data-tab=portrait][data-portrait-view=list] .card .ph { flex: none; width: 112px; }
@@ -130,7 +122,6 @@ body[data-tab=portrait][data-portrait-view=list] .portrait-image-count { positio
   html:not(:lang(zh-CN)) body[data-tab=portrait] .portrait-toolbar { flex-wrap: wrap; }
 }
 @media (max-width: 1279px) {
-  body[data-tab=portrait] { --gutter: 24px; }
   .portrait-toolbar { flex-wrap: wrap; gap: 16px; }
   .portrait-facets { flex-wrap: wrap; gap: 12px; }
   .portrait-order { padding-left: 0; border: 0; }
@@ -138,10 +129,6 @@ body[data-tab=portrait][data-portrait-view=list] .portrait-image-count { positio
   body[data-tab=portrait][data-portrait-view=list] #grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
 }
 @media (max-width: 767px) {
-  body[data-tab=portrait] { --gutter: 16px; }
-  body[data-tab=portrait] .gallery-heading { padding-top: 18px; padding-bottom: 6px; }
-  body[data-tab=portrait] .collection-head h1 { font-size: 30px; line-height: 42px; }
-  body[data-tab=portrait] #filters { padding-top: 14px; padding-bottom: 12px; }
   .portrait-toolbar { gap: 10px; }
   .portrait-facets { width: 100%; gap: 8px 10px; }
   .portrait-style summary { height: 38px; max-width: 146px; padding-inline: 14px; font-size: 14px; }
@@ -165,6 +152,6 @@ body[data-tab=portrait][data-portrait-view=list] .portrait-image-count { positio
   #portraitSelection [data-portrait-cancel] { padding-left: 10px; margin-left: 0; font-size: 14px; }
   #portraitSelection [data-portrait-add] { min-height: 38px; padding: 5px 12px; gap: 4px; font-size: 14px; }
   #portraitSelection [data-portrait-add] svg { width: 17px; height: 17px; }
-  body[data-tab=portrait]:has(#portraitSelection:not([hidden])) #workspaceDock { bottom: 150px; }
+  body[data-tab=portrait]:not(.batch):has(#portraitSelection:not([hidden])) #workspaceDock { bottom: 150px; }
   body[data-tab=portrait][data-portrait-view=list] #grid { grid-template-columns: minmax(0,1fr); }
 }

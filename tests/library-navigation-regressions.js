@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict');
 const {chromium} = require('playwright');
-const {origin,serveSite} = require('./fixtures/site');
+const {origin,serveSite,navigateLibrary} = require('./fixtures/site');
 
 const image={t:'icon-192.png',m:'icon-192.png',i:'icon-192.png',o:'icon-192.png'};
 const sample={...image,id:'sample',no:'P001',ti:'参考',zh:'参考',en:'reference',cat:'站姿',line:'全身',angles:[{...image,zh:'正面',en:'front'}]};
@@ -9,15 +9,19 @@ const catalogs=Object.fromEntries(files.map(name=>[name+'.json',[sample]]));
 const groups=[['pose','depth'],['portrait','expr','hair'],['costume','anime','dyn'],['scene','light','prop','furn']];
 
 async function openLibrary(page,tab) {
-  await page.locator('#libraryNav [data-tab='+tab+']').click();
-  await page.waitForFunction(tab=>APP.st.tab===tab&&!document.querySelector('#grid').classList.contains('gbusy'),tab);
+  await navigateLibrary(page,tab);
 }
 
 async function verifyPage(page,tab,width) {
   assert.equal(await page.locator('#libraryCategories,.portrait-tabs,[data-library-tab],[data-library-group]').count(),0,'Body navigation is removed');
-  assert.equal(await page.locator('#libraryMenu [aria-current=page]').getAttribute('data-tab'),tab);
+  assert.equal(await page.locator('#libraryMenu,[data-category-group]').count(),0,'Category dropdown is removed');
+  assert.equal(await page.locator('#libraryHome').getAttribute('href'),'#'+tab);
+  assert.equal(await page.locator('#libraryHome').getAttribute('aria-current'),'true');
+  assert.equal(await page.locator('#libraryHome').getAttribute('aria-haspopup'),null);
+  assert.equal(await page.locator('#shellPage').evaluate(el=>el.tagName),'SPAN');
   assert.equal(await page.locator('#libraryNav [aria-current=page]').getAttribute('data-tab'),tab);
   assert.equal(await page.locator('#libraryNav a').count(),12,'Every library has a direct link');
+  assert.equal(await page.locator('#libraryNav [aria-current=page] [data-stat]').innerText(),'1','Counts follow the actual catalog');
   assert.ok(await page.locator('#sort').isHidden(),'Switching pages never exposes the native sort menu beside its themed replacement');
   assert.equal(await page.evaluate(()=>location.hash),'#'+tab,'Library keeps a direct route');
   assert.equal(await page.locator('#grid .card').count(),1,'Library renders its own catalog');
@@ -53,25 +57,35 @@ async function check(browser,width) {
     page.on('pageerror',error=>errors.push(error.message));
     await page.route('**/*',serveSite(catalogs));
     await page.goto(origin+'/#pose');await page.locator('#grid .card').first().waitFor();
-    const menu=await page.locator('#libraryMenu section').evaluateAll(sections=>sections.map(section=>[...section.querySelectorAll('[data-tab]')].map(button=>button.dataset.tab)));
-    assert.deepEqual(menu,groups,'One header menu contains all twelve libraries');
+    const links=await page.locator('#libraryNav a').evaluateAll(links=>links.map(link=>link.dataset.tab));
+    assert.deepEqual(links,groups.flat(),'All twelve libraries remain directly accessible');
     for(const tab of groups.flat()) {await openLibrary(page,tab);await verifyPage(page,tab,width);}
     await openLibrary(page,'depth');await openLibrary(page,'expr');
     await page.goBack();await page.waitForFunction(()=>APP.st.tab==='depth');
     await page.goForward();await page.waitForFunction(()=>APP.st.tab==='expr');
     await page.reload();await page.locator('#grid .card').first().waitFor();await verifyPage(page,'expr',width);
     if(width>=1024)await sharedHeadings(page);
-    await page.locator('#libraryMenu summary').focus();await page.keyboard.press('Enter');
-    assert.equal(await page.locator('#libraryMenu h2:visible').count(),4,'Keyboard opens all header groups');
-    await page.keyboard.press('Escape');assert.equal(await page.locator('#libraryMenu').getAttribute('open'),null);
+    await page.locator('#libraryNav [data-tab=pose]').focus();await page.keyboard.press('Enter');
+    await page.waitForFunction(()=>APP.st.tab==='pose');
+    await page.locator('#libraryNav [data-tab=depth]').focus();await page.keyboard.press('Enter');
+    await page.waitForFunction(()=>APP.st.tab==='depth');
     await page.locator('.tabs [data-tab=studio]').click();
     assert.ok(await page.locator('#libraryNav').isHidden());
-    await page.locator('#libraryMenu summary').click();
-    await page.locator('#libraryMenu [data-tab=portrait]').click();
-    await page.waitForFunction(()=>APP.st.tab==='portrait'&&!document.querySelector('#grid').classList.contains('gbusy'));
+    await page.locator('#libraryHome').focus();await page.keyboard.press('Enter');
+    await page.waitForFunction(()=>APP.st.tab==='depth');
+    await openLibrary(page,'portrait');
     await verifyPage(page,'portrait',width);
+    await page.locator('#personalMenu').click();
+    await page.locator('#libraryHome').click();
+    await page.waitForFunction(()=>APP.st.tab==='portrait');
+    const popupPromise=context.waitForEvent('page');
+    await page.locator('#libraryNav [data-tab=costume]').click({modifiers:['Control']});
+    const popup=await popupPromise;await popup.waitForLoadState();
+    assert.equal(new URL(popup.url()).hash,'#costume','Native modified links open the chosen library');
+    assert.equal(await page.evaluate(()=>APP.st.tab),'portrait','Opening another tab preserves the current library');
+    await popup.close();
     assert.deepEqual(errors,[]);
-    console.log('PASS '+width+'px: twelve direct library links, shared menu, history, headings, four languages and keyboard');
+    console.log('PASS '+width+'px: direct library links and counts, no dropdown, return navigation, history, four languages and keyboard');
   }finally{await context.close();}
 }
 (async()=>{

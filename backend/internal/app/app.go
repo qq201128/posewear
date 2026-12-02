@@ -150,7 +150,10 @@ func Run(ctx context.Context, args []string) error {
 		if e = r.Accounts.Migrate(ctx); e != nil {
 			return e
 		}
-		return r.Catalog.Migrate(ctx)
+		if e = r.Catalog.Migrate(ctx); e != nil {
+			return e
+		}
+		return r.migrateLoginSettingsAdmin(ctx)
 	case "bootstrap-admin":
 		return r.Bootstrap(ctx)
 	case "catalog-import":

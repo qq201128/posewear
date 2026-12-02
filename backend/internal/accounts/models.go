@@ -10,6 +10,8 @@ type Member struct {
 	Username         string     `json:"username" gorm:"size:30;uniqueIndex"`
 	Name             string     `json:"name" gorm:"size:80"`
 	PasswordHash     string     `json:"-" gorm:"size:256"`
+	LinuxDOID        *int64     `json:"-" gorm:"column:linuxdo_id;uniqueIndex"`
+	LinuxDOUsername  string     `json:"-" gorm:"column:linuxdo_username;size:100"`
 	Enabled          bool       `json:"enabled"`
 	SessionVersion   uint64     `json:"-"`
 	CreatedAt        time.Time  `json:"createdAt"`
@@ -74,6 +76,7 @@ func DefaultState() State {
 func DefaultProvider() Provider { return Provider{Prov: "openai", Field: "image[]", Proto: "edits"} }
 func safeMember(m Member) map[string]any {
 	return map[string]any{"id": m.ID, "username": m.Username, "name": m.Name, "createdAt": m.CreatedAt,
+		"hasPassword": m.PasswordHash != "", "linuxdo": map[string]any{"bound": m.LinuxDOID != nil, "username": m.LinuxDOUsername},
 		"adultAccess": map[string]any{"status": adultStatus(m), "requestedAt": m.AdultRequestedAt, "reviewedAt": m.AdultReviewedAt}}
 }
 func marshal(v any) string { b, _ := json.Marshal(v); return string(b) }

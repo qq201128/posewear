@@ -1,5 +1,12 @@
 # 衣序 YIXU · 版本记录 · Release notes · 更新履歴
 
+## 2026-12-02 · Linux DO 授权登录（未发布）
+
+- 中文：保留密码登录，新增 Linux DO 首次授权注册、登录和显式绑定；后台配置应用凭据，Secret 加密且不回显。一次性状态绑定浏览器与会话，配置 revision 变化使旧授权失效；升级幂等补充菜单与权限。无密码成员不显示改密入口，账号数据和18+审批保持独立。真实服务商授权须部署配置后验收。
+- English: adds optional Linux DO registration, sign-in and explicit account linking alongside password authentication. Admin settings encrypt the client secret without returning it. Single-use state binds the browser/session; configuration revisions invalidate pending authorization. Includes menu/policy upgrades and passwordless account UI; live-provider acceptance requires deployed credentials.
+- 日本語：既存のパスワード認証にLinux DO登録・ログイン・明示的なアカウント連携を追加。管理画面のSecretは暗号化し非表示。一回限りの状態をブラウザとセッションに結び付け、設定変更時は旧認証を無効化。メニュー・権限移行とパスワードなしのUIに対応。実サービス検証はデプロイ後に実施。
+- Tiếng Việt: thêm đăng ký, đăng nhập và liên kết Linux DO bên cạnh mật khẩu. Bí mật ứng dụng được mã hóa, không trả lại qua API. Trạng thái dùng một lần gắn với trình duyệt/phiên; thay đổi cấu hình vô hiệu hóa quyền đang chờ. Bổ sung di chuyển menu/quyền và giao diện tài khoản không mật khẩu; cần cấu hình triển khai để kiểm chứng nhà cung cấp thực.
+
 ## 2026-12-01 · 姿势参考优先级（未发布）
 
 - 中文：自动提示词明确以姿势参考作为动作与机位依据，匹配四肢和触地关系，不沿用人物或服装图动作；“减少误拦截”移除额外的自然放松动作要求。保留手改提示词。添加中英、开关两态及三图实际上传回归；模拟测试不代表模型能精确复现姿态。

@@ -13,6 +13,7 @@ async function apiFixture(page) {
   let unavailable = false, acceptAuth = false, member = null, state;
   await page.route('**/api/app/**', route => {
     const pathname = new URL(route.request().url()).pathname;
+    if (pathname === '/api/app/auth/providers') return route.fulfill({json:{code:0,data:{linuxdo:{enabled:false}}}});
     if (pathname === '/api/app/me') return route.fulfill({status:unavailable ? 503 : 200,
       json:unavailable ? {code:503,msg:'账号服务暂不可用'} : {code:0,data:{user:member}}});
     if (pathname === '/api/app/me/state') return route.fulfill({json:{code:0,data:{revision:1,state}}});

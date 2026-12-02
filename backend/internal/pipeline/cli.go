@@ -144,7 +144,7 @@ func runAssets(ctx context.Context, args []string) error {
 			switch x := v.(type) {
 			case map[string]any:
 				for k, value := range x {
-					if k == "m" || k == "i" {
+					if k == "m" || k == "i" || k == "t" {
 						if s, ok := value.(string); ok && s != "" && !strings.Contains(s, "://") {
 							rel := strings.TrimPrefix(s, "/")
 							if !seen[rel] {

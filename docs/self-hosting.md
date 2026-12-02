@@ -28,6 +28,10 @@
 
 bootstrap-admin 仅在没有管理员时执行，从环境读取用户名和密码，不创建默认密码或演示用户。初始化完成后移除环境文件中的初始管理员密码。后台地址为 /admin/。
 
+Linux DO 登录升级先备份数据库，执行 `migrate`，再更新 API、管理端、前台发布版本及 Nginx，并重启 API 载入新增 Casbin 权限。迁移为现有888管理员角色幂等增加“登录设置”菜单和两个配置接口，不重建管理员或覆盖其他角色。首次安装由 bootstrap-admin 初始化同一菜单。
+
+在 [Linux DO Connect](https://connect.linux.do) 创建应用，回调地址使用后台“登录设置”显示的完整地址：`https://你的域名/api/app/auth/linuxdo/callback`。填入 Client ID 和 Client Secret，开启并保存后立即生效。Secret 加密存入 MySQL，读取只返回是否已配置，留空保留原值；继续备份 `POSEWEAR_API_KEY_ENCRYPTION_KEY`。不需要新增授权环境变量，禁止把应用 Secret 写入源码。启用前完成真实 HTTPS 授权、已有账号绑定、拒绝授权、退出及冻结验收；本地 mock 通过不代表已完成真实服务商验收。Nginx 回调不记录 access log，其他反向代理同样不能记录回调查询参数。
+
 data/bootstrap 是 12 库公开元数据冻结快照，含摘要和数量，不含图片或旧用户。首次镜像只处理原站同源中图和参考图，支持断点续传。R2 图继续使用原域名，外站热链不镜像。正式运行和发布不回源旧 Pages。
 
 ## 本机开发

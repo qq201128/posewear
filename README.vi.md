@@ -14,7 +14,7 @@ Kết quả Studio dùng bố cục gọn ở giữa, hiện rõ sửa tiếp, t
 
 Mô tả trong Studio có hàng riêng toàn chiều rộng, tự xuống dòng, tăng chiều cao và mở rộng để sửa. Tư liệu và tham số ở hàng dưới; bản nháp và tạo ảnh dùng cùng văn bản. Kiểm tra: `node tests/studio-composer-regressions.js`.
 
-Tài khoản chỉ hỗ trợ đăng nhập và đăng ký bằng tên người dùng/mật khẩu; không hiển thị nút Google và Apple chưa được tích hợp.
+Tài khoản hỗ trợ đăng ký, đăng nhập bằng tên người dùng/mật khẩu và tùy chọn đăng nhập, liên kết Linux DO. Quản trị viên cấu hình thông tin ứng dụng tại “登录设置”; cần chạy di chuyển cơ sở dữ liệu trước khi nâng cấp. Xem [tài liệu tài khoản](docs/accounts.md). Không hiển thị nút Google và Apple chưa được tích hợp.
 
 Trang tài khoản khách trên máy tính dùng hai cột gọn ở giữa: đăng nhập/đăng ký bên trái, API, tùy chọn nội dung và liên kết cá nhân xếp dọc bên phải; nhãn nhập luôn hiện, hình minh họa và công tắc nhỏ hơn. Kiểm tra: `node tests/account-guest-regressions.js`.
 
@@ -204,7 +204,7 @@ npm start
 Mở `http://127.0.0.1:8787/`. Duyệt thư viện, lưu yêu thích và sao chép prompt đều không cần tài khoản hay API Key; danh mục công khai được nạp ở lần mở đầu và hình ảnh tải theo nhu cầu.
 
 - **Tài khoản tùy chọn**: đăng ký và đăng nhập bằng tên người dùng và mật khẩu, không cần email. Khách vẫn dùng được các tính năng cũ.
-- **Trang cá nhân**: trang khách theo bản 12; trang đăng nhập theo bản 13 với thanh bên, thông tin tài khoản thật, trạng thái đồng bộ/API, giao diện và ngôn ngữ dùng chung, liên kết cá nhân. Giữ đổi mật khẩu, đăng xuất, nhập dữ liệu và thử lại lỗi đồng bộ. API đã cấu hình không đồng nghĩa kết nối đã được kiểm tra. Đồng bộ mục yêu thích, tư liệu và tùy chọn sau đăng nhập; mã hóa khóa API. Nút Google/Apple được ghi rõ chưa hỗ trợ và vô hiệu hóa.
+- **Trang cá nhân**: trang khách theo bản 12; trang đăng nhập theo bản 13 với thanh bên, thông tin tài khoản thật, trạng thái đồng bộ/API, giao diện và ngôn ngữ dùng chung, liên kết cá nhân. Hỗ trợ đăng nhập và liên kết Linux DO cùng đổi mật khẩu, đăng xuất, nhập dữ liệu và thử lại lỗi đồng bộ. API đã cấu hình không đồng nghĩa kết nối đã được kiểm tra. Đồng bộ mục yêu thích, tư liệu và tùy chọn sau đăng nhập; mã hóa khóa API. Nút Google/Apple được ghi rõ chưa hỗ trợ và vô hiệu hóa.
 - **Ảnh trên thiết bị**: lịch sử duyệt, ảnh đã tạo và ảnh tải lên lưu riêng theo tài khoản trên thiết bị hiện tại. Xóa dữ liệu trình duyệt không xóa dữ liệu tài khoản đám mây.
 
 Cấu hình MySQL, Redis và các biến bí mật trước khi chạy migration và khởi tạo quản trị viên. Xem [tự triển khai](docs/self-hosting.md) và [API tài khoản](docs/accounts.md).

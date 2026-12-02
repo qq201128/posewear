@@ -120,7 +120,12 @@
     button.setAttribute('aria-current', 'page');
     const section = button.dataset.accountSection;
     if (section === 'overview') {$('#accountPasswordPanel').open = false; scrollTo({top: 0}); return;}
-    if (section === 'security') {$('#accountPasswordPanel').open = true; $('#accountOldPassword').focus(); return;}
+    if (section === 'security') {
+      const password = A.getSnapshot().user?.hasPassword !== false;
+      $('#accountPasswordPanel').open = password;
+      const target = $(password ? '#accountOldPassword' : '#accountLinuxDOSecurity');
+      target.focus(); target.scrollIntoView({block: 'center'}); return;
+    }
     const target = $(section === 'preferences' ? '#accountMemberLocale' : '#accountMemberLinks');
     target.focus({preventScroll: true});
     target.scrollIntoView({block: 'center'});

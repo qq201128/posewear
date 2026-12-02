@@ -14,6 +14,7 @@ const offlineSuites = [
   'account-preview-regressions.mjs',
   'account-guest-regressions.js',
   'account-member-regressions.js',
+  'account-oauth-regressions.js',
   'build-post-regressions.mjs',
   'creation-flow-regressions.js',
   'gallery-regressions.js',

@@ -14,7 +14,7 @@
 
 工作台提示词独占编辑行，长文本自动换行、增高并可展开编辑；参数与参考入口分行，草稿和生成使用同一份文本。验证：`node tests/studio-composer-regressions.js`。
 
-账号仅提供用户名密码登录与注册，页面不展示未接入的 Google、Apple 登录入口。
+账号支持用户名密码注册、登录，以及可选的 Linux DO 授权登录与账号绑定。管理员在“登录设置”配置应用凭据后启用；升级需先执行数据库迁移。详见[账号说明](docs/accounts.md)。未接入的 Google、Apple 登录入口不展示。
 
 游客个人中心桌面采用居中的紧凑两栏：左侧登录/注册，右侧纵排API、内容偏好和个人内容；输入标签常显，缩小插画及开关。验证：`node tests/account-guest-regressions.js`。
 

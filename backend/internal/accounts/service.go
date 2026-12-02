@@ -23,9 +23,10 @@ import (
 )
 
 type Config struct {
-	Site          string
-	EncryptionKey []byte
-	SessionTTL    time.Duration
+	Site            string
+	EncryptionKey   []byte
+	SessionTTL      time.Duration
+	OAuthHTTPClient *http.Client
 }
 type Service struct {
 	DB     *gorm.DB
@@ -48,7 +49,7 @@ func New(db *gorm.DB, r *redis.Client, cfg Config) (*Service, error) {
 	return &Service{db, r, cfg, make(chan struct{}, 4)}, nil
 }
 func (s *Service) Migrate(ctx context.Context) error {
-	return s.DB.WithContext(ctx).AutoMigrate(&Member{}, &Personal{}, &APIConfig{})
+	return s.DB.WithContext(ctx).AutoMigrate(&Member{}, &Personal{}, &APIConfig{}, &LinuxDOSettings{})
 }
 func fail(c *gin.Context, status int, msg string) {
 	c.AbortWithStatusJSON(status, gin.H{"code": status, "data": nil, "msg": msg})
@@ -158,6 +159,9 @@ func (s *Service) Register(engine *gin.Engine) {
 	g := engine.Group("/api/app", s.origin)
 	g.POST("/auth/register", func(c *gin.Context) { s.authenticate(c, true) })
 	g.POST("/auth/login", func(c *gin.Context) { s.authenticate(c, false) })
+	g.GET("/auth/providers", s.loginProviders)
+	g.POST("/auth/linuxdo/start", func(c *gin.Context) { s.startLinuxDO(c, false) })
+	g.GET("/auth/linuxdo/callback", s.linuxDOCallback)
 	g.GET("/me", func(c *gin.Context) {
 		m, e := s.member(c)
 		if errors.Is(e, gorm.ErrRecordNotFound) {
@@ -172,6 +176,7 @@ func (s *Service) Register(engine *gin.Engine) {
 	})
 	private := g.Group("", s.required)
 	private.POST("/auth/logout", s.logout)
+	private.POST("/me/auth/linuxdo/start", func(c *gin.Context) { s.startLinuxDO(c, true) })
 	private.POST("/auth/password", s.password)
 	private.GET("/me/state", s.readState)
 	private.PUT("/me/state", s.writeState)

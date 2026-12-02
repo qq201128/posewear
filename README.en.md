@@ -14,7 +14,7 @@ Studio results use a compact centered workspace with visible edit, regenerate an
 
 Studio prompts have a dedicated full-width row with wrapping, automatic height and expanded editing. References and generation controls sit below; drafts and generation share the same text. Check: `node tests/studio-composer-regressions.js`.
 
-Accounts support username/password sign-in and registration; unsupported Google and Apple sign-in buttons are omitted.
+Accounts support username/password registration and sign-in, plus optional Linux DO sign-in and account linking. Administrators configure credentials in Login settings; run database migrations before upgrading. See [account documentation](docs/accounts.md). Unsupported Google and Apple buttons are omitted.
 
 The guest account page uses a centered compact desktop layout: sign-in/registration on the left, API, content preferences and personal links stacked on the right, with visible field labels and smaller artwork/switches. Check: `node tests/account-guest-regressions.js`.
 
@@ -203,7 +203,7 @@ npm start
 
 Open `http://127.0.0.1:8787/`. Browsing, favorites, and copying require no account or API key; catalogs load from the public site on first open and images load on demand.
 
-- **Optional accounts**: register and sign in with username and password; no email required. Guest features remain available.
+- **Optional accounts**: register and sign in with username and password, or sign in and explicitly link a Linux DO identity. Linux DO credentials are configured in the admin console; no email required. Guest features remain available.
 - **Account settings**: the guest page follows mockup 12; the signed-in page follows mockup 13 with a sidebar, real account details and sync status, API status, shared theme/language preferences and personal links. Password changes, sign-out, imports and sync-error retries remain available. Configured API status does not claim verified connectivity. Signed-in favorites, references and preferences sync; API keys are encrypted. Google/Apple sign-in remains explicitly disabled until supported.
 - **Local images**: browsing history, generated images and uploads stay on the current device, separated by account. Clearing browser data does not delete cloud account data.
 

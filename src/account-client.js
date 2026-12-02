@@ -268,6 +268,19 @@
   });
   window.PoseWearAccount = {getSnapshot, subscribe(fn) {listeners.add(fn); fn(getSnapshot()); return () => listeners.delete(fn);},
     signUp: credentials => authenticate('register', credentials), signIn: credentials => authenticate('login', credentials),
+    loginProviders: () => request('/api/app/auth/providers'),
+    startLinuxDO: async bind => {
+      if (window.WB?.busy()) throw new Error('请等待当前生成完成后再切换账号');
+      if (bind) {
+        if (!user || status !== 'ready') throw new Error('请先登录账号');
+        await flush();
+        if (inFlight || conflict || localStorage.getItem(pendingKey())) throw new Error('请先完成账号同步后再授权');
+      }
+      const reply = await request(bind ? '/api/app/me/auth/linuxdo/start' : '/api/app/auth/linuxdo/start', {});
+      const target = new URL(reply.authorizeUrl);
+      if (target.origin !== 'https://connect.linux.do' || target.pathname !== '/oauth2/authorize') throw new Error('授权地址无效');
+      return target.href;
+    },
     signOut, changePassword: async input => {
       await request('/api/app/auth/password', input);
       resetIdentity(null); status = 'guest'; syncStatus = 'idle'; emit();

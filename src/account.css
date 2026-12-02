@@ -288,3 +288,10 @@ html body #accountContentAccess :is(summary,.asw):focus-visible { outline: 2px s
   }
   .account-mobile-extras[hidden] { display: none !important; }
 }
+.account-oauth-login { width: 100%; min-height: 44px; margin-top: 12px; }
+.account-oauth-security { grid-column: 1 / -1; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+.account-oauth-security p { margin: 8px 0; }
+#accountSec #accountPasswordPanel[hidden] { display: none !important; }
+@media (max-width: 1023px) {
+  #accountGuest:not(.form-open) .account-oauth-login { display: none; }
+}

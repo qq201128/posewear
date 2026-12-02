@@ -9,6 +9,7 @@ function serveSite(catalogs = {}) {
   return route => {
     const url = new URL(route.request().url());
     if (url.origin !== origin) return route.abort();
+    if (url.pathname === '/api/app/auth/providers') return route.fulfill({json:{code:0,data:{linuxdo:{enabled:false}}}});
     const name = url.pathname.slice(1) || 'index.html';
     if (name.endsWith('.json')) return route.fulfill({json:catalogs[name] || []});
     const file = path.join(source,name);

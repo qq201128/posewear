@@ -14,6 +14,7 @@ async function fixture(page) {
   const requests = [];
   await page.route('**/api/app/**', route => {
     const request = route.request(), pathname = new URL(request.url()).pathname;
+    if (pathname === '/api/app/auth/providers') return route.fulfill({json:{code:0,data:{linuxdo:{enabled:false}}}});
     if (request.method() !== 'GET') requests.push({pathname,body:request.postDataJSON()});
     if (pathname === '/api/app/me') return route.fulfill({json:{code:0,data:{user}}});
     if (pathname === '/api/app/me/adult-access') {user.adultAccess={status:'pending'};return route.fulfill({json:{code:0,data:{user,enabled:false}}});}

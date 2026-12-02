@@ -223,6 +223,9 @@ func (s *Service) revealKey(c *gin.Context) {
 	ok(c, gin.H{"key": key})
 }
 func (s *Service) RegisterAdmin(g *gin.RouterGroup) {
+	settings := g.Group("/login-providers", s.origin)
+	settings.GET("/linuxdo", s.readLinuxDOSettings)
+	settings.PUT("/linuxdo", s.writeLinuxDOSettings)
 	g.GET("/members", func(c *gin.Context) {
 		page, _ := strconv.Atoi(c.DefaultQuery("page", "1"))
 		size, _ := strconv.Atoi(c.DefaultQuery("pageSize", "20"))

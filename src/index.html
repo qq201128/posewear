@@ -878,10 +878,12 @@
             <label id="accountConfirmLabel" class="account-input" hidden><span class="account-field-label">确认密码</span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="1.5"/><path d="M8 10V6a4 4 0 0 1 8 0v4m-4 4v3"/></svg><input id="accountConfirm" placeholder="请再次输入密码" type="password" autocomplete="new-password" minlength="8" maxlength="128"></label>
             <div class="account-actions"><button id="accountSubmit" class="pri" type="submit">登录</button></div>
           </form>
+          <button id="accountLinuxDOLogin" type="button" class="account-oauth-login" hidden>使用 Linux DO 登录</button>
           <p class="account-auth-note">登录后同步收藏、参考组合、偏好与 API 设置。</p>
         </div>
         <div id="accountMember" hidden>
           <div class="account-identity"><span class="account-avatar" id="accountAvatar" aria-hidden="true" translate="no">Y</span><div class="account-member-copy"><div class="account-member-name"><strong id="accountUsername" translate="no"></strong><span id="accountMemberSync" role="status"></span></div><p>你已登录衣序，享受更好的创作体验</p><p class="account-created" id="accountCreated" hidden><span>注册时间：</span><time id="accountCreatedDate" translate="no"></time></p></div></div>
+          <div id="accountLinuxDOSecurity" class="account-oauth-security" tabindex="-1" hidden><strong>Linux DO 账号</strong><p><span id="accountLinuxDOStatus"></span> <span id="accountLinuxDOUsername" translate="no"></span></p><button id="accountLinuxDOBind" type="button" data-account-action hidden>绑定 Linux DO</button></div>
           <details id="accountPasswordPanel"><summary>修改密码</summary>
             <form id="accountPasswordForm">
               <label>原密码<input id="accountOldPassword" type="password" autocomplete="current-password" maxlength="128" required></label>
@@ -893,6 +895,9 @@
           <div class="account-actions"><button id="accountSignOut" type="button" data-account-action>退出登录</button></div>
         </div>
         <p class="account-message" id="accountMessage" role="status"></p>
+        <p class="account-message" id="accountOAuthMessage" role="status"></p>
+        <p class="account-message" id="accountOAuthError" role="status"></p>
+        <button id="accountOAuthRetry" type="button" hidden>重试授权登录配置</button>
         <div class="account-sync" id="accountSync" role="status">正在连接账号…</div>
         <p class="account-message" id="accountServiceError" role="status"></p>
         <div class="account-actions account-retry"><button id="accountRetry" type="button" data-account-action hidden>重试同步</button></div>
@@ -1159,6 +1164,7 @@
   <script src="account-sync.js" defer></script>
   <script src="account-client.js" defer></script>
   <script src="account-ui.js" defer></script>
+  <script src="account-oauth.js" defer></script>
   <script src="mobile-studio.js" defer></script>
   <script src="mobile-account.js" defer></script>
 </body>

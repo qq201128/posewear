@@ -233,15 +233,31 @@
   async function verifyAdultAccess() {
     if (!canUseAdult()) throw new Error('18+需登录、管理员批准并开启');
     const turn = epoch;
+    const previous = canUseAdult();
+    const previousStatus = user?.adultAccess?.status;
     try {
       const reply = await request('/api/app/me/adult-access');
       if (turn !== epoch) throw new Error('账号状态已变化');
-      user = reply.user; adultEnabled = reply.enabled === true; emit();
+      user = reply.user;
+      adultEnabled = reply.enabled === true;
+      const changed = previous !== canUseAdult() || previousStatus !== user?.adultAccess?.status;
+      if (changed) emit();
       if (!canUseAdult()) throw new Error('18+权限已关闭或撤销');
       return true;
-    } catch (failure) {adultEnabled = false; emit(); throw failure;}
+    } catch (failure) {
+      const wasEnabled = adultEnabled;
+      adultEnabled = false;
+      if (wasEnabled) emit();
+      throw failure;
+    }
   }
-  setInterval(() => {if (canUseAdult() && !document.hidden) verifyAdultAccess().catch(failure => {error = failure.message; emit();});}, 15000);
+  // Re-check when the tab is shown again; keep a slow backup while 18+ stays open.
+  const quietlyVerifyAdult = () => {
+    if (!canUseAdult() || document.hidden) return;
+    verifyAdultAccess().catch(failure => {error = failure.message;});
+  };
+  setInterval(quietlyVerifyAdult, 300000);
+  addEventListener('visibilitychange', () => {if (!document.hidden) quietlyVerifyAdult();});
   addEventListener('pw:local-change', change);
   addEventListener('online', () => {if (status === 'error') refresh(); else flush();});
   addEventListener('focus', () => {

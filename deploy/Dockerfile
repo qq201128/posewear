@@ -3,6 +3,13 @@ WORKDIR /work/admin
 COPY admin/package*.json ./
 RUN npm ci
 COPY admin/ ./
+# .env* is gitignored; ensure production API prefix is always baked into the admin build.
+RUN printf '%s\n' \
+      "ENV = 'production'" \
+      "VITE_BASE_API = /api/admin" \
+      "VITE_FILE_API = /api/admin" \
+      "VITE_BASE_PATH = https://demo.gin-vue-admin.com" \
+      > .env.production
 RUN npm run build
 
 FROM golang:1.27.4-bookworm AS builder

@@ -2468,29 +2468,32 @@
     on = on === true && adultAllowed();
     const changed = st.adult !== on;
     st.adult = on;
-    if (changed) {
-      catalogEpoch++;
-      for (const key of Object.keys(LOAD)) delete LOAD[key];
-      for (const key of Object.keys(DATA)) if (Array.isArray(DATA[key])) DATA[key] = DATA[key].filter(it => !it.a);
-      if (!on) {
-        const restrictedSelection = st.sel.some(k => ITEMS[k]?.a);
-        window.WB?.restrictAdult?.(); window.PoseWearSketch?.close();
-        st.sel = st.sel.filter(k => !ITEMS[k]?.a);
-        tgRecs = []; tgUrls.forEach(URL.revokeObjectURL); tgUrls = [];
-        $('#tgRes').replaceChildren(); tgClose();
-        if (restrictedSelection) {$('#tgPrompt').value=''; tgEdited=false; tgAutoPrompt=''; saveTrayDraft();}
-        for (const [key,item] of Object.entries(ITEMS)) if (item.a) delete ITEMS[key];
-        window.HIS?.resetAccount?.();
-      }
-      dispatchEvent(new CustomEvent('pw:adult-access', {detail: {enabled:on}}));
-      if (on) {
-        const types = new Set([Object.hasOwn(CATALOG_FILES,st.tab) ? st.tab : 'pose', ...Object.keys(DATA).filter(k => Object.hasOwn(CATALOG_FILES,k))]);
-        Promise.all([...types].map(load)).then(() => {counts(); tray(); if (FDEF[st.tab]) {drawFilters(); apply();}}).catch(error => toast(error.message));
-      }
-    }
     document.body.classList.toggle('adult', on);
-    $('#adultSw').setAttribute('aria-checked', on);
-    $('#adultSw').title = on ? '成人向内容已显示，点击关闭' : '成人向内容已隐藏，点击打开';
+    const adultSw = $('#adultSw');
+    if (adultSw) {
+      adultSw.setAttribute('aria-checked', on);
+      adultSw.title = on ? '成人向内容已显示，点击关闭' : '成人向内容已隐藏，点击打开';
+    }
+    // Polling / account emit can call this with the same value; skip grid redraws.
+    if (!changed) return;
+    catalogEpoch++;
+    for (const key of Object.keys(LOAD)) delete LOAD[key];
+    for (const key of Object.keys(DATA)) if (Array.isArray(DATA[key])) DATA[key] = DATA[key].filter(it => !it.a);
+    if (!on) {
+      const restrictedSelection = st.sel.some(k => ITEMS[k]?.a);
+      window.WB?.restrictAdult?.(); window.PoseWearSketch?.close();
+      st.sel = st.sel.filter(k => !ITEMS[k]?.a);
+      tgRecs = []; tgUrls.forEach(URL.revokeObjectURL); tgUrls = [];
+      $('#tgRes').replaceChildren(); tgClose();
+      if (restrictedSelection) {$('#tgPrompt').value=''; tgEdited=false; tgAutoPrompt=''; saveTrayDraft();}
+      for (const [key,item] of Object.entries(ITEMS)) if (item.a) delete ITEMS[key];
+      window.HIS?.resetAccount?.();
+    }
+    dispatchEvent(new CustomEvent('pw:adult-access', {detail: {enabled:on}}));
+    if (on) {
+      const types = new Set([Object.hasOwn(CATALOG_FILES,st.tab) ? st.tab : 'pose', ...Object.keys(DATA).filter(k => Object.hasOwn(CATALOG_FILES,k))]);
+      Promise.all([...types].map(load)).then(() => {counts(); tray(); if (FDEF[st.tab]) {drawFilters(); apply();}}).catch(error => toast(error.message));
+    }
     counts();
 
     const origin = !$('#lb').hidden && st.tab !== 'history' && st.list[li];

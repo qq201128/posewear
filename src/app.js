@@ -124,6 +124,7 @@
   }
 
   function counterpartType(item) {
+    if (item.pwPrivate) return null;
     if (item.type === 'pose') return 'depth';
     if (item.type === 'depth' && item.pack === 'gia-depth') return 'pose';
     return null;
@@ -145,7 +146,7 @@
   }
 
   const needKeys = keys => Promise.all([
-    ...[...new Set(keys.filter(k => !/^[cr]:user_/.test(k)).map(k => KT[k[0]]).filter(Boolean))].map(load),
+    ...[...new Set(keys.filter(k => !/^[crp]:user_/.test(k)).map(k => KT[k[0]]).filter(Boolean))].map(load),
     window.PoseWearUserMaterials?.resolve(keys),
   ]);
   const ath = url => (url.startsWith('http') || url.startsWith('/') ? url : AH + url);

@@ -1,5 +1,12 @@
 # 衣序 YIXU · 版本记录 · Release notes · 更新履歴
 
+## 2026-12-03 · 私有姿势与生成记录同步（未发布）
+
+- 中文：登录用户可上传并复用私有姿势，后台统一转换和留存管理；账号生成图片、参考图和参数跨设备同步，原账号本机记录迁移，删除/撤销、离线队列、重试与账号隔离。游客记录留在本机，新增数据库迁移、媒体备份与同步状态说明。
+- English: private pose uploads reuse standard conversion and admin retention. Member results, reference images and parameters sync across devices with existing-record migration, delete/undo, offline queue, retry and identity isolation. Guest records stay local; adds migration, media backups and sync status.
+- 日本語：非公開ポーズのアップロード・共通変換・管理者保持を追加。生成画像・参考画像・パラメータの端末間同期、既存履歴の移行、削除・取消、オフライン待機と再試行に対応。ゲストは端末内保存、移行・バックアップ・同期表示を追加。
+- Tiếng Việt: thêm tải tư thế riêng tư, chuyển ảnh chuẩn và quản trị lưu giữ. Đồng bộ kết quả, ảnh tham chiếu và tham số giữa thiết bị, di chuyển bản ghi cũ, xóa/hoàn tác, hàng đợi ngoại tuyến, thử lại và tách tài khoản. Khách lưu cục bộ; bổ sung migration, sao lưu và trạng thái đồng bộ.
+
 ## 2026-12-02 · 个人中心按标签分页（未发布）
 
 - 中文：个人中心、账户安全、偏好设置、个人链接和我的素材改为独立内容页，未选中内容不再撑长页面；手机使用横向导航，素材按需加载，错误与同步操作保持可见。

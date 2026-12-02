@@ -231,6 +231,7 @@
   function poseDesc(ref, en) {
     const it = A.ITEMS[ref.k];
     if (!it) return '';
+    if (it.pwPrivate) return en ? 'Follow the action and camera angle in the uploaded pose reference image'+(it.en?' — '+it.en:'') : '遵循上传姿势参考图中的动作与视角'+(it.zh?'：'+it.zh:'');
     const angle = it.angles[ref.ai ?? it.ai];
     const isTwoPerson = /2人|双人/.test(it.line);
     if (en) {
@@ -781,6 +782,20 @@
     render();
   }
 
+  async function addPoseFiles(fileList) {
+    if (!window.PoseWearUserMaterials.requireLogin()) return;
+    const files = [...fileList].filter(file => /^image\//.test(file.type));
+    if (!files.length) return toast('请选择图片文件');
+    for (const file of files) {
+      if (W.poses.length >= 6) {toast('最多 6 张姿势参考图'); break;}
+      try {
+        const item = await window.PoseWearUserMaterials.upload(file,'pose');
+        W.poses.push(libItem(item));
+      } catch (error) {if(error.name!=='AbortError') toast(error.message); break;}
+    }
+    render();
+  }
+
   const bindDrop = (el, fn) => {
     if (!el) return;
     ['dragenter', 'dragover'].forEach(evt => el.addEventListener(evt, e => { e.preventDefault(); el.classList.add('over'); }));
@@ -789,10 +804,12 @@
   };
   bindDrop($('.person-step'), addPersons);
   bindDrop($('.garment-step'), addGarmentFiles);
+  bindDrop($('.pose-step'), addPoseFiles);
 
   $('#wbFile').onchange = e => { addPersons(e.target.files); e.target.value = ''; };
   $('#wbGFile').onchange = e => { addGarmentFiles(e.target.files); e.target.value = ''; };
-  for (const input of [$('#wbFile'), $('#wbGFile')]) input.addEventListener('click', event => {
+  $('#wbPoFile').onchange = e => { addPoseFiles(e.target.files); e.target.value = ''; };
+  for (const input of [$('#wbFile'), $('#wbGFile'), $('#wbPoFile')]) input.addEventListener('click', event => {
     if (!window.PoseWearUserMaterials.requireLogin()) event.preventDefault();
   });
   for (const label of $$('.upload-link')) {
@@ -1027,7 +1044,7 @@
   async function showPickerType(type, anchor, initialKey, append = false) {
     const turn = ++pkLoadEpoch;
     const previousItems = pkItems || [];
-    if (!['portrait','costume'].includes(type)) pkSource = 'public';
+    if (!['portrait','costume','pose'].includes(type)) pkSource = 'public';
     window.PoseWearUserMaterialsUI?.pickerSource(type, pkSource);
     clearTimeout(pkTimer);
     const prevPose = poseType(pkType) && poseType(type);
@@ -2069,6 +2086,7 @@
     }));
 
   const tx = async (mode, fn) => {
+    if (window.PoseWearHistoryStore) return window.PoseWearHistoryStore.tx(mode,fn);
     const db = await openDB();
     return new Promise((resolve, reject) => {
       const t = db.transaction('h', mode);
@@ -2124,10 +2142,12 @@
     if (delBtn) {
       e.stopPropagation();
       const rec = (W.hist || []).find(x => x.t == delBtn.dataset.del);
+      const owner = window.PoseWearAccountStorage?.owner();
       await tx('readwrite', s => s.delete(+delBtn.dataset.del));
       await hist();
       if (rec) {
         toast('已删除 1 条记录', async () => {
+          if (owner !== window.PoseWearAccountStorage?.owner()) return toast('账号已切换，无法撤销');
           await tx('readwrite', s => s.put(rec));
           hist();
         });
@@ -2148,10 +2168,12 @@
   };
   $('#wbHClr').onclick = async () => {
     const all = W.hist || [];
+    const owner = window.PoseWearAccountStorage?.owner();
     if (!all.length) return toast('还没有生成记录');
     await tx('readwrite', s => s.clear());
     await hist();
     toast(`已清空 ${all.length} 条记录`, async () => {
+      if (owner !== window.PoseWearAccountStorage?.owner()) return toast('账号已切换，无法撤销');
       await tx('readwrite', s => { all.forEach(r => s.put(r)); });
       hist();
     });
@@ -2234,7 +2256,7 @@
     const uploadedGarments = keepDraft ? W.garments.filter(ref => !ref.k || A.ITEMS[ref.k]?.pwPrivate) : [];
     W.extraRefs = state.extraRefs;
     W.garments = state.garments.length ? state.garments : uploadedGarments;
-    W.poses = state.poses;
+    W.poses = state.poses.length ? state.poses : keepDraft ? W.poses.filter(ref => A.ITEMS[ref.k]?.pwPrivate) : [];
     W.exprs = state.exprs;
     if (state.persons.length || (draft && !keepDraft)) W.persons = state.persons;
     else W.persons = W.persons.filter(p => !p.k || A.ITEMS[p.k]?.pwPrivate);

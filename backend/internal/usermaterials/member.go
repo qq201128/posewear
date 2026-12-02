@@ -136,7 +136,7 @@ func (s *Service) resolve(c *gin.Context) {
 	respond(c, gin.H{"list": items})
 }
 
-var textFields = map[string]int{"ti": 180, "cat": 80, "catEn": 80, "kw": 2000, "zh": 4000, "en": 4000, "ja": 4000, "no": 80, "sec": 80, "len": 80, "st": 80}
+var textFields = map[string]int{"ti": 180, "cat": 80, "catEn": 80, "kw": 2000, "zh": 4000, "en": 4000, "ja": 4000, "no": 80, "sec": 80, "len": 80, "st": 80, "line": 80, "lineEn": 80, "lineJa": 80}
 
 func editPayload(previous string, input map[string]any) (string, error) {
 	var payload map[string]any

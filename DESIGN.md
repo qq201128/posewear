@@ -1,5 +1,9 @@
 # 衣序 YIXU 二开设计
 
+## 私有姿势与生成记录同步
+
+2026-12-03：姿势私有上传复用人物/服装流程，单图规范为angles视角，工作台保留6张限制。账号生成记录加入独立Go服务、MySQL表和`history-media`私有卷；IndexedDB原账号库升级v2增加事务队列，保留`t`键与游客行为。生成图片、文件参考图和参数同步，自动迁移本账号旧记录，200条上限、墓碑防复活、revision与操作UUID处理并发/重试。页面显示同步状态与错误，账号切换取消请求并阻止旧撤销跨账号写入。接口、清空范围和备份见`docs/accounts.md`及`backend/internal/generationhistory/DESIGN.md`。
+
 ## 每日免费生图
 
 后台 `/api/admin/free-generation/settings` 的 GET/PUT 复用 GVA JWT、Casbin、Origin 和配置 revision 检查；AES-GCM 使用独立 AAD 加密公共 Key，任何配置读取与用户接口均不返回 Key。前台 `/api/app/me/free-generation` 的 GET 返回状态和额度，POST 接收 `requestId`、`prompt`、`ratio`、`image[]` 的 multipart 并返回图片；会员 Cookie、正常账号和同源检查是调用边界。客户端不能提交 URL、Key、模型、出图数或其他上游参数。仅支持后台指定的 OpenAI 兼容协议。

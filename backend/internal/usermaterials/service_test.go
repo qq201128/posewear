@@ -181,6 +181,41 @@ func TestOwnershipRevisionAndRetention(t *testing.T) {
 		t.Fatal("removed row visible to user", reply.Body)
 	}
 }
+
+func TestPrivatePoseUsesExistingAngleShape(t *testing.T) {
+	s, router, a, b := testService(t)
+	body, ct := uploadBody(t, pngData(t, 20, 30))
+	body = bytes.Replace(body, []byte("\r\n\r\ncostume\r\n"), []byte("\r\n\r\npose\r\n"), 1)
+	w := call(router, "POST", "/api/app/me/materials", a, body, ct, false)
+	if w.Code != 200 {
+		t.Fatalf("pose upload: %d %s", w.Code, w.Body)
+	}
+	var result struct {
+		Data struct {
+			ID      string
+			Type    string
+			Payload map[string]any
+		}
+	}
+	if err := json.Unmarshal(w.Body.Bytes(), &result); err != nil {
+		t.Fatal(err)
+	}
+	angles := result.Data.Payload["angles"].([]any)
+	if result.Data.Type != "pose" || len(angles) != 1 || angles[0].(map[string]any)["i"] != result.Data.Payload["i"] {
+		t.Fatal(result)
+	}
+	key := "p:user_" + result.Data.ID
+	if err := s.ValidateKeys(t.Context(), a, []string{key}); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.ValidateKeys(t.Context(), b, []string{key}); !errors.Is(err, gorm.ErrRecordNotFound) {
+		t.Fatalf("cross owner: %v", err)
+	}
+	w = call(router, "GET", "/api/app/me/materials?type=pose", a, nil, "", false)
+	if w.Code != 200 || !bytes.Contains(w.Body.Bytes(), []byte(result.Data.ID)) {
+		t.Fatalf("pose filter: %s", w.Body)
+	}
+}
 func TestAdminDisableOriginAndResolve(t *testing.T) {
 	_, router, a, b := testService(t)
 	id := uploadOne(t, router, a)

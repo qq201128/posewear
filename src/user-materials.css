@@ -19,6 +19,8 @@ body.accountview.account-member .account-grid > #myMaterials:not([hidden]) {
 .my-material-pages { display: flex; justify-content: center; align-items: center; gap: 12px; margin-top: 18px; }
 .my-material-disabled { display: grid; place-items: center; min-height: 200px; background: var(--sf); color: var(--mu); }
 #myMaterialStatus { color: var(--tx2); overflow-wrap: anywhere; }
+.history-sync { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; overflow-wrap: anywhere; }
+.history-sync > span { min-width: 0; }
 #myMaterialEdit {
   width: min(580px,calc(100vw - 24px)); max-height: 88dvh; overflow: auto;
   border: 1px solid var(--line); border-radius: 12px; padding: 24px; background: var(--bg2); color: var(--tx);

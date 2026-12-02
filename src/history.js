@@ -257,9 +257,11 @@
 
   async function delOne(r) {
     if (!r) return;
+    const owner = window.PoseWearAccountStorage?.owner();
     await delRecord(r.t);
     sel.delete(r.t);
     toast('已删除 1 条记录', async () => {
+      if (owner !== window.PoseWearAccountStorage?.owner()) return toast('账号已切换，无法撤销');
       await putRecord(r);
       await refresh();
     });
@@ -707,10 +709,12 @@
   $('#histClr')?.addEventListener('click', async () => {
     if (!L.length) return toast('还没有生成记录');
     const oldList = L.slice();
+    const owner = window.PoseWearAccountStorage?.owner();
     await clearAll();
     sel.clear();
     await refresh();
     toast(`已清空 ${oldList.length} 条记录`, async () => {
+      if (owner !== window.PoseWearAccountStorage?.owner()) return toast('账号已切换，无法撤销');
       for (const r of oldList) await putRecord(r);
       await refresh();
     });

@@ -28,6 +28,7 @@ const offlineSuites = [
   'recent-regressions.js',
   'favorites-regressions.js',
   'history-regressions.js',
+  'history-sync-regressions.js',
   'library-navigation-regressions.js',
   'locale-regressions.js',
   'local-engine-regressions.mjs',

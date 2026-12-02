@@ -7,7 +7,7 @@
   const section = document.createElement('section');
   section.id = 'myMaterials'; section.className = 'account-card'; section.dataset.accountPage = 'materials'; section.hidden = true;
   section.innerHTML = `<h2 tabindex="-1">我的素材</h2><p class="fine">上传后保存到账号，仅本人可使用。</p>
-    <form class="my-material-tools"><label><span>类型</span><select id="myMaterialType"><option value="portrait">人物</option><option value="costume">服装</option></select></label>
+    <form class="my-material-tools"><label><span>类型</span><select id="myMaterialType"><option value="portrait">人物</option><option value="costume">服装</option><option value="pose">姿势</option></select></label>
     <label class="my-material-search"><span class="sr-only">搜索我的素材</span><input id="myMaterialQuery" type="search" placeholder="搜索我的素材"></label><button type="submit">搜索</button>
     <button type="button" class="pri" id="myMaterialUpload">上传素材</button><input id="myMaterialFile" type="file" accept="image/jpeg,image/png,image/webp" hidden multiple></form>
     <p id="myMaterialStatus" role="status"></p><div id="myMaterialGrid"></div><div class="my-material-pages"><button type="button" id="myMaterialPrevious">上一页</button><span id="myMaterialPage"></span><button type="button" id="myMaterialNext">下一页</button></div>`;
@@ -24,7 +24,7 @@
   function status(error) { $('#myMaterialStatus').textContent = error?.message || error || ''; }
   function draw(items) {
     $('#myMaterialGrid').innerHTML = items.map(item => `<article class="my-material-card">${item.disabled?'<div class="my-material-disabled">已禁用</div>':`<img src="${esc(item.t)}" alt="" loading="lazy">`}<div><strong translate="no">${esc(item.ti)}</strong><div class="my-material-actions"><button type="button" data-use="${esc(item.k)}"${item.disabled?' disabled':''}>加入工作台</button><button type="button" data-edit="${item.id.slice(5)}">编辑</button><button type="button" data-remove="${item.id.slice(5)}">移除</button></div></div></article>`).join('');
-    if (!items.length) status('暂无素材，上传人物或服装后可在此重复使用。');
+    if (!items.length) status('暂无素材，上传人物、服装或姿势后可在此重复使用。');
     $('#myMaterialPrevious').disabled = page <= 1;
     $('#myMaterialNext').disabled = page * 20 >= total;
     $('#myMaterialPage').textContent = `${page} / ${Math.max(1, Math.ceil(total / 20))}`;
@@ -83,7 +83,7 @@
   $('#pkPrivateMore').onclick = () => {pickerPage++; window.WB.setPickerSource('private', true);};
   window.PoseWearUserMaterialsUI = {
     pickerSource(type, selected) {
-      picker.hidden = !['portrait','costume'].includes(type);
+      picker.hidden = !['portrait','costume','pose'].includes(type);
       for (const button of picker.querySelectorAll('[data-private-source]')) button.setAttribute('aria-pressed',String(button.dataset.privateSource === selected));
       $('#pkPrivateMore').hidden = true;
     },

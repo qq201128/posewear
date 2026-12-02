@@ -15,6 +15,7 @@ import (
 	"github.com/flipped-aurora/gin-vue-admin/server/initialize"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/accounts"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/catalog"
+	"github.com/flipped-aurora/gin-vue-admin/server/internal/generationhistory"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/pipeline"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/proxy"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/publishing"
@@ -37,6 +38,7 @@ type Runtime struct {
 	Catalog          *catalog.Service
 	Publisher        *publishing.Worker
 	UserMaterials    *usermaterials.Service
+	History          *generationhistory.Service
 	Root, Data, Site string
 }
 
@@ -134,7 +136,7 @@ func Open(ctx context.Context) (*Runtime, error) {
 	c := &catalog.Service{DB: db}
 	w := &publishing.Worker{DB: db, Config: publishing.Config{Root: data, Repository: root, Site: site, AssetHost: value("POSEWEAR_ASSET_HOST", "https://pwimg.0vo.pro")}}
 	c.EnqueueRollback = w.Rollback
-	return &Runtime{DB: db, Redis: r, Accounts: a, Catalog: c, Publisher: w, UserMaterials: materials, Root: root, Data: data, Site: site}, nil
+	return &Runtime{DB: db, Redis: r, Accounts: a, Catalog: c, Publisher: w, UserMaterials: materials, History: generationhistory.New(db, data), Root: root, Data: data, Site: site}, nil
 }
 func (r *Runtime) Close() {
 	if db, e := r.DB.DB(); e == nil {
@@ -167,6 +169,9 @@ func Run(ctx context.Context, args []string) error {
 			return e
 		}
 		if e = r.UserMaterials.Migrate(ctx); e != nil {
+			return e
+		}
+		if e = r.History.Migrate(ctx); e != nil {
 			return e
 		}
 		if e = r.migrateMemberLoginsAdmin(ctx); e != nil {
@@ -243,6 +248,9 @@ func (r *Runtime) Router() (*gin.Engine, error) {
 		c.JSON(200, gin.H{"code": 0, "data": gin.H{"needInit": false}, "msg": "数据库已初始化"})
 	})
 	memberRoutes := r.Accounts.Register(engine)
+	if r.History != nil {
+		r.History.RegisterMember(memberRoutes)
+	}
 	if r.UserMaterials != nil {
 		r.UserMaterials.RegisterMember(memberRoutes)
 	}

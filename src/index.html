@@ -321,12 +321,13 @@
             <div class="slot" id="wbG"></div>
           </section>
 
-          <section class="step" data-s="3" aria-labelledby="s3T">
+          <section class="step pose-step" data-s="3" aria-labelledby="s3T">
             <div class="sh">
               <svg class="material-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="13" cy="4" r="2"/><path d="m5 11 5-3 4 1 5-2M12 9l-1 6-5 5m5-5 4 1 2 5"/></svg>
               <b id="s3T">姿势</b>
               <span class="sp"></span>
               <button class="lnk pick-more" data-pick="pose" hidden>从库中选</button>
+              <label class="upload-link" role="button" tabindex="0">上传姿势<input type="file" id="wbPoFile" accept="image/jpeg,image/png,image/webp" multiple hidden></label>
             </div>
             <div class="slot" id="wbPo"></div>
             <div class="row r3">
@@ -934,7 +935,7 @@
         <h2 id="accountDataTitle"><svg class="account-section-icon" viewBox="0 0 28 28" aria-hidden="true" fill="currentColor"><path d="M6 2h16a2 2 0 0 1 2 2v22l-10-7-10 7V4a2 2 0 0 1 2-2Z"/></svg>个人内容</h2>
         <div class="account-links"><button type="button" data-go="fav"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 5.2a5.5 5.5 0 0 0-7.8 0L12 6.3l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 22l8.8-9a5.5 5.5 0 0 0 0-7.8Z"/></svg></i><b>我的收藏</b><span>›</span></button>
           <button type="button" data-go="recent"><i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v7l4 2"/></svg></i><b>最近浏览</b><span>›</span></button><button type="button" data-go="history"><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2" width="15" height="20" rx="1.5"/><path d="M8 7h9M8 11h9M8 15h9M8 18h7"/></svg></i><b>生成记录</b><span>›</span></button></div>
-        <p class="account-data-note">浏览记录和生成记录按账号保存在当前设备；上传的人物和服装保存到账号，仅本人可使用，管理员可管理。</p>
+        <p class="account-data-note">登录后生成记录和图片同步到账号，浏览记录留在本机；人物、服装和姿势上传仅本人可使用，管理员可管理。</p>
         <div id="accountMemberLinks" class="account-member-only" tabindex="-1">
           <h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 14 4-4m-5 7H7a5 5 0 0 1 0-10h4m2 0h4a5 5 0 0 1 0 10h-4" transform="rotate(-35 12 12)"/></svg><span>个人链接</span></h2><p>快速访问与您相关的链接</p>
           <div class="account-member-links"><a href="https://github.com/atuizz/posewear#readme" target="_blank" rel="noopener"><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="1"/><path d="M9 7h6m-6 4h6m-6 4h4"/></svg></i><span>使用文档</span><svg class="account-external" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3h7v7m0-7L10 14m-1-9H3v16h16v-6"/></svg></a>
@@ -964,7 +965,7 @@
   <section id="histSec" hidden aria-labelledby="histSecT">
     <div class="hist-heading">
       <div><h1 id="histSecT" class="history-title">生成记录</h1>
-        <p class="hist-description"><span id="histCount" aria-live="polite"></span><span> · 本机保留最近 200 条</span></p>
+        <p class="hist-description"><span id="histCount" aria-live="polite"></span><span> · 保留最近 200 条，登录后跨设备同步</span></p>
       </div>
       <div id="histStats" class="hist-stats" aria-label="生成统计"></div>
     </div>
@@ -1043,14 +1044,14 @@
       <div class="privacy-body">
       <p class="privacy-intro">衣序（YIXU）重视你的隐私。以下说明个人数据的保存方式，以及使用账号和生图服务时的数据去向。</p>
       <div class="privacy-points">
-        <section><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 9 4v6c0 5-9 10-9 10S3 17 3 12V6l9-4Z"/><path class="privacy-check" d="m8 12 3 3 5-6"/></svg><div><h4>我们保存的信息</h4><p>游客本机保存；登录后同步收藏、参考和偏好。</p></div></section>
+        <section><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 9 4v6c0 5-9 10-9 10S3 17 3 12V6l9-4Z"/><path class="privacy-check" d="m8 12 3 3 5-6"/></svg><div><h4>我们保存的信息</h4><p>游客本机保存；登录后同步收藏、参考、偏好和生成记录图片。</p></div></section>
         <section><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="12" rx="2"/><path d="M7 10V7a5 5 0 0 1 10 0v3"/><path class="privacy-check" d="M12 15v3"/></svg><div><h4>信息的用途</h4><p>用于账号同步与生图，按配置直连或经本站代理转发。</p></div></section>
-        <section><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 9 4v6c0 5-9 10-9 10S3 17 3 12V6l9-4Z"/><path class="privacy-check" d="m8 12 3 3 5-6"/></svg><div><h4>信息的保护</h4><p>账号密钥加密保存；上传素材私有保存，管理员可管理；生成记录保存在当前设备。</p></div></section>
+        <section><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 9 4v6c0 5-9 10-9 10S3 17 3 12V6l9-4Z"/><path class="privacy-check" d="m8 12 3 3 5-6"/></svg><div><h4>信息的保护</h4><p>账号密钥加密保存；上传素材私有保存，管理员可管理；账号生成记录仅本人可读取。</p></div></section>
       </div>
       <details id="privacyDetails">
       <summary>完整隐私说明</summary>
       <ul class="pl">
-        <li><b>个人数据</b>：游客数据保存在本机；登录后收藏、参考组合和个人偏好同步到账号。人物和服装上传需登录，保存到账号，仅本人可使用；管理员可查看、下载和禁用，用户移除后后台仍保留。浏览记录和生成记录保存在当前设备。</li>
+        <li><b>个人数据</b>：游客数据保存在本机；登录后收藏、参考组合、个人偏好及生成记录（含生成图片、参考图和参数）同步到账号，仅本人可读取。人物、服装和姿势上传需登录，仅本人可使用；管理员可管理上传素材，用户移除后后台仍保留。浏览记录留在本机。删除生成记录会同步移除，已有下载和备份不会自动撤回。</li>
         <li><b>API 密钥</b>：游客密钥保存在浏览器；账号密钥加密存储，当前页面仅在内存中使用。直连时发送给所选服务商，使用本站代理时由代理转发。</li>
         <li><b>登录记录</b>：记录注册 IP、成功登录的 IP、时间、方式及浏览器信息，供管理员查找账号和排查登录问题。</li>
         <li><b>代理限制</b>：本站代理只转发图片生成接口请求，不转发到内网地址。接收方会收到凭据和图片，请选择可信服务。</li>
@@ -1156,6 +1157,7 @@
   <script src="favorites.js" defer></script>
   <script src="mobile-library.js" defer></script>
   <script src="account-storage.js" defer></script>
+  <script src="history-storage.js" defer></script>
   <script src="references.js" defer></script>
   <script src="palette.js" defer></script>
   <script src="app.js" defer></script>
@@ -1175,7 +1177,9 @@
   <script src="studio-composer.js" defer></script>
   <script src="history.js" defer></script>
   <script src="account-sync.js" defer></script>
+  <script src="history-sync.js" defer></script>
   <script src="account-client.js" defer></script>
+  <script src="history-sync-ui.js" defer></script>
   <script src="account-ui.js" defer></script>
   <script src="account-oauth.js" defer></script>
   <script src="user-materials-ui.js" defer></script>

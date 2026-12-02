@@ -70,15 +70,18 @@ func privateHeaders(c *gin.Context) {
 	c.Header("X-Content-Type-Options", "nosniff")
 	c.Next()
 }
-func validType(t string) bool { return t == "portrait" || t == "costume" }
+func validType(t string) bool { return t == "portrait" || t == "costume" || t == "pose" }
 func prefix(t string) string {
+	if t == "pose" {
+		return "p:"
+	}
 	if t == "portrait" {
 		return "r:"
 	}
 	return "c:"
 }
 func privateID(key string) (string, bool) {
-	if !strings.HasPrefix(key, "c:user_") && !strings.HasPrefix(key, "r:user_") {
+	if !strings.HasPrefix(key, "c:user_") && !strings.HasPrefix(key, "r:user_") && !strings.HasPrefix(key, "p:user_") {
 		return "", false
 	}
 	return strings.TrimPrefix(key[2:], "user_"), true
@@ -146,6 +149,9 @@ func (s *Service) item(row Material, admin bool) (gin.H, error) {
 	}
 	for _, tier := range []string{"t", "m", "i", "o"} {
 		payload[tier] = base + tier
+	}
+	if row.Type == "pose" {
+		payload["angles"] = []gin.H{{"zh": "上传视角", "en": "Uploaded view", "ja": "アップロード画像", "t": base + "t", "m": base + "m", "i": base + "i", "o": base + "o"}}
 	}
 	item := gin.H{"id": row.ID, "type": row.Type, "payload": payload, "revision": row.Revision, "disabled": row.Disabled, "removedAt": row.RemovedAt, "createdAt": row.CreatedAt, "updatedAt": row.UpdatedAt}
 	if admin {

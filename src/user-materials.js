@@ -1,7 +1,8 @@
 'use strict';
 (() => {
   const rows = new Map(), controllers = new Set();
-  const privateKey = key => /^[cr]:user_/.test(key || '');
+  const privateKey = key => /^[crp]:user_/.test(key || '');
+  const prefix = type => ({portrait:'r:',costume:'c:',pose:'p:'})[type];
   let identity = null, epoch = 0;
   const account = () => window.PoseWearAccount?.getSnapshot();
   function requireLogin() {
@@ -31,9 +32,10 @@
     const type = row.type, payload = row.payload;
     const validID = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(row.id);
     const validURLs = ['t','m','i','o'].every(tier => payload?.[tier] === '/api/app/me/materials/'+row.id+'/media/'+tier);
-    if (!validID || !validURLs || !['costume','portrait'].includes(type) || payload?.id !== 'user_' + row.id) throw Error('素材服务返回了无效数据');
-    const k = (type === 'costume' ? 'c:' : 'r:') + payload.id;
-    const item = {...payload, type, k, pwPrivate:true, pwOwner:account()?.user?.id, disabled:row.disabled, revision:row.revision};
+    const validAngles = type !== 'pose' || (payload?.angles?.length === 1 && ['t','m','i','o'].every(tier=>payload.angles[0][tier]===payload[tier]));
+    if (!validID || !validURLs || !validAngles || !['portrait','costume','pose'].includes(type) || payload?.id !== 'user_' + row.id) throw Error('素材服务返回了无效数据');
+    const k = prefix(type) + payload.id;
+    const item = {...payload, type, k, ai:0, pwPrivate:true, pwOwner:account()?.user?.id, disabled:row.disabled, revision:row.revision};
     rows.set(row.id, row);
     window.APP.ITEMS[k] = item;
     return item;
@@ -81,7 +83,7 @@
   async function remove(id) {
     const row = rows.get(id);
     await request('/'+id, {method:'DELETE', body:{revision:row.revision}});
-    const key = (row.type === 'portrait' ? 'r:' : 'c:') + row.payload.id;
+    const key = prefix(row.type) + row.payload.id;
     delete window.APP.ITEMS[key]; rows.delete(id);
     window.APP.dropPrivateMaterial(key);
     dispatchEvent(new CustomEvent('pw:materials-change'));

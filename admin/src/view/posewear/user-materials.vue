@@ -3,7 +3,7 @@
     <el-alert title="用户素材仅供所有者使用。用户移除后后台仍保留，禁用后用户无法读取图片或用于生成。" type="info" :closable="false"/>
     <form class="toolbar" @submit.prevent="search">
       <el-input v-model="ownerId" placeholder="用户 ID" aria-label="用户 ID" clearable/>
-      <el-select v-model="type" placeholder="所有类型" clearable aria-label="素材类型"><el-option label="人物" value="portrait"/><el-option label="服装" value="costume"/></el-select>
+      <el-select v-model="type" placeholder="所有类型" clearable aria-label="素材类型"><el-option label="人物" value="portrait"/><el-option label="服装" value="costume"/><el-option label="姿势" value="pose"/></el-select>
       <el-select v-model="state" placeholder="所有状态" clearable aria-label="素材状态"><el-option label="正常" value="active"/><el-option label="已移除" value="removed"/><el-option label="已禁用" value="disabled"/></el-select>
       <el-input v-model="q" placeholder="搜索编号、名称或描述" clearable/>
       <el-button native-type="submit" type="primary">搜索</el-button>
@@ -13,7 +13,7 @@
       <el-table-column label="预览" width="90"><template #default="{row}"><el-image v-if="previews[row.id]" :src="previews[row.id]" fit="contain" style="width:56px;height:64px"/><span v-else>加载中</span></template></el-table-column>
       <el-table-column label="用户" min-width="160" show-overflow-tooltip><template #default="{row}">{{row.username || row.ownerId}}</template></el-table-column>
       <el-table-column label="名称" min-width="180" show-overflow-tooltip><template #default="{row}">{{row.payload.ti}}</template></el-table-column>
-      <el-table-column label="类型" width="80"><template #default="{row}">{{row.type==='portrait'?'人物':'服装'}}</template></el-table-column>
+      <el-table-column label="类型" width="80"><template #default="{row}">{{({portrait:'人物',costume:'服装',pose:'姿势'})[row.type]}}</template></el-table-column>
       <el-table-column label="状态" width="140"><template #default="{row}"><el-tag v-if="row.removedAt" type="info">已移除</el-tag><el-tag v-if="row.disabled" type="danger">已禁用</el-tag><el-tag v-if="!row.removedAt&&!row.disabled" type="success">正常</el-tag></template></el-table-column>
       <el-table-column label="操作" width="240"><template #default="{row}"><el-button link @click="detail=row">资料</el-button><el-button link @click="download(row)">下载原图</el-button><el-button link :type="row.disabled?'primary':'danger'" @click="toggle(row)">{{row.disabled?'解除禁用':'禁用'}}</el-button></template></el-table-column>
     </el-table>

@@ -115,6 +115,12 @@ func (s *Service) upload(c *gin.Context) {
 		name = string([]rune(name)[:180])
 	}
 	payload := map[string]any{"id": "user_" + id, "ti": name, "cat": "", "catEn": "", "kw": "", "zh": "", "en": "", "ja": "", "w": w, "h": h}
+	if kind == "pose" {
+		payload["no"] = ""
+		payload["line"] = ""
+		payload["lineEn"] = ""
+		payload["lineJa"] = ""
+	}
 	if kind == "portrait" {
 		for _, field := range []string{"no", "sec", "len", "st"} {
 			payload[field] = ""

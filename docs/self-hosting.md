@@ -93,6 +93,8 @@ Go 同时返回同版本 HTML 和 CSP，Nginx 保留响应头，切换不依赖 
 
 备份恢复须包含私有素材两张表与 `private-media` 全部文件。用户从列表移除不会删除后台文件；禁用记录也保留。上传正常失败清理本次暂存；进程异常退出可能遗留 `.upload-*` 暂存目录或未入库的 UUID 目录，它们不可经API读取，应在核验数据库、停止上传并完成备份后人工清理。禁止按发布版本清理策略删除私有素材目录。
 
+2026-12-03升级增加私有姿势上传及账号生成记录同步。先备份，再执行`migrate`新增`pw_generation_history`，更新API和前台；姿势无需额外表。生成图片和参考图在同一site-data卷中的`history-media`，与MySQL一同备份/恢复，多实例共享且禁止静态映射。备份校验已涵盖此目录；不要只备份`private-media`。删除/淘汰生成记录留墓碑并清理图片；崩溃或文件清理失败可能遗留不可访问目录，停止同步并核对数据库后维护，不删除墓碑。恢复旧备份会恢复当时记录，应把数据库和媒体作为同一恢复点。生产需验证真实MySQL并发、跨设备同步与备份恢复。
+
 备份 MySQL、site-data 卷、部署配置、TLS 私钥及 API 加密主密钥，分别加密保存到服务器外。Redis 丢失会使用户退出，不删除 MySQL 数据。
 
     docker compose --env-file deploy/.env -f deploy/compose.yaml exec -T mysql sh -c 'exec mysqldump -uroot -p"$MYSQL_ROOT_PASSWORD" --single-transaction --routines posewear' > posewear.sql

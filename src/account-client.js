@@ -49,6 +49,7 @@
     window.WB?.stop();
     user = next;
     store.switchOwner(next?.id || 'guest');
+    window.PoseWearHistorySync?.reset(next?.id || null);
     window.APP?.resetAccountWorkspace?.();
     window.WB?.resetAccount?.();
     window.HIS?.resetAccount?.();
@@ -293,5 +294,6 @@
     }, resolveConflict, importLocal, saveConfig, requestAdultAccess, setAdultEnabled, verifyAdultAccess,
     invalidateAdultAccess() {adultEnabled = false; emit();}, ready: null};
   window.PoseWearFreeGeneration?.bind(window.PoseWearAccount);
+  window.PoseWearHistorySync?.bind(window.PoseWearAccount);
   window.PoseWearAccount.ready = refresh();
 })();

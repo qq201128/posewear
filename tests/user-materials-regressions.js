@@ -30,18 +30,20 @@ async function setup(browser, initial = null) {
     if (pathname==='/api/app/me/api-config') return reply({revision:1,config:{prov:'openai',field:'image[]',proto:'edits',hasKey:false}});
     if (pathname==='/api/app/me/api-key') return reply({key:''});
     if (pathname==='/api/app/me/free-generation') return reply({enabled:false,model:'',dailyLimit:0,used:0,reserved:0,remaining:0,resetsAt:'2026-12-03T00:00:00+08:00'});
+    if (pathname==='/api/app/me/history') return reply({list:[],next:''});
     if (pathname==='/api/app/me/materials/resolve') {
       const keys = request.postDataJSON().keys;
-      return reply({list:[...records.values()].filter(row=>row.owner===owner&&!row.removedAt&&!row.disabled&&keys.includes((row.type==='portrait'?'r:':'c:')+row.payload.id))});
+      return reply({list:[...records.values()].filter(row=>row.owner===owner&&!row.removedAt&&!row.disabled&&keys.includes(({portrait:'r:',costume:'c:',pose:'p:'})[row.type]+row.payload.id))});
     }
     if (pathname==='/api/app/me/materials') {
       if (method==='POST') {
         const body = request.postDataBuffer(), kind = body.toString().match(/name="type"\r\n\r\n(\w+)/)?.[1];
         assert.ok(body.includes(image),'original file bytes reach backend');
-        assert.ok(['portrait','costume'].includes(kind)); uploads.push({owner,kind});
+        assert.ok(['portrait','costume','pose'].includes(kind)); uploads.push({owner,kind});
         if(delayUpload)await new Promise(resolve=>setTimeout(resolve,350));
         const id=randomUUID(),base='/api/app/me/materials/'+id+'/media/';
         const row={id,owner,type:kind,revision:1,disabled:false,payload:{id:'user_'+id,ti:kind==='portrait'?'face':'dress',cat:'',catEn:'',kw:'',zh:'',en:'',ja:'',t:base+'t',m:base+'m',i:base+'i',o:base+'o'}};
+        if(kind==='pose'){row.payload.ti='pose';row.payload.line='';row.payload.lineEn='';row.payload.angles=[{zh:'上传视角',en:'Uploaded view',ja:'アップロード画像',t:base+'t',m:base+'m',i:base+'i',o:base+'o'}];}
         records.set(id,row);return reply(row);
       }
       const list=[...records.values()].filter(row=>row.owner===owner&&!row.removedAt&&(!url.searchParams.get('type')||row.type===url.searchParams.get('type')));
@@ -76,7 +78,15 @@ async function setup(browser, initial = null) {
     await page.waitForFunction(()=>WB._W.persons.length===1);
     await page.locator('#wbGFile').setInputFiles(file);
     await page.waitForFunction(()=>WB._W.garments.length===1);
-    assert.deepEqual(uploads.map(row=>row.kind),['portrait','costume']);
+    await page.locator('#wbPoFile').setInputFiles(file);await page.waitForFunction(()=>WB._W.poses.length===1);
+    assert.deepEqual(uploads.map(row=>row.kind),['portrait','costume','pose']);
+    assert.ok(await page.evaluate(()=>WB._W.poses[0].k.startsWith('p:user_')&&APP.ITEMS[WB._W.poses[0].k].angles.length===1));
+    for(const width of [1440,390,320])for(const locale of ['zh','en','ja','vi']){
+      await page.setViewportSize({width,height:1100});await page.evaluate(locale=>PWLocale.select(locale),locale);
+      await page.evaluate(()=>document.getElementById('studioReferences').open=true);
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,`pose upload overflow ${width}/${locale}`);
+    }
+    await page.setViewportSize({width:1440,height:1100});await page.evaluate(()=>PWLocale.select('zh'));
     assert.ok(await page.evaluate(()=>WB._W.persons[0].k.startsWith('r:user_')&&!WB._W.persons[0].blob));
     const copied=await page.evaluate(async()=>{let output;Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async text=>{output=text;}}});await WB.copyStudioBrief('test prompt',WB._W,'en');return output;});
     assert.ok(copied.includes('Attach this image separately.'));assert.ok(!copied.includes('/api/app/me/materials'));
@@ -108,6 +118,12 @@ async function setup(browser, initial = null) {
     await second.page.evaluate(()=>WB.openPicker('portrait'));
     await second.page.locator('[data-private-source=private]').click();
     await second.page.waitForSelector('#pkG [data-k^="r:user_"]');await second.page.locator('#pkX').click();
+    await second.page.evaluate(()=>APP.setTab('account'));await second.page.locator('#myMaterialType').selectOption('pose');
+    await second.page.waitForFunction(()=>document.querySelector('#myMaterialGrid strong')?.textContent==='pose');
+    await second.page.locator('#myMaterialGrid [data-use]').click();await second.page.waitForFunction(()=>WB._W.poses.length===1);
+    assert.ok(await second.page.evaluate(()=>document.getElementById('wbPrompt').value.includes('uploaded pose reference')),'private pose included in generation prompt');
+    await second.page.evaluate(()=>WB.openPicker('pose'));await second.page.locator('[data-private-source=private]').click();
+    await second.page.waitForSelector('#pkG [data-k^="p:user_"]');await second.page.locator('#pkX').click();
     const third=await setup(browser,'bob');await third.page.evaluate(()=>APP.setTab('account'));
     await third.page.locator('[data-account-section=materials]').click();
     await third.page.waitForSelector('#myMaterials');assert.equal(await third.page.locator('#myMaterialGrid [data-use]').count(),0);

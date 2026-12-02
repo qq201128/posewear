@@ -38,12 +38,18 @@
   // on every reload would make signed-in tabs repeatedly reload each other.
   persist();
   const databases = new Map();
-  function openHistory() {
-    const name = owner === 'guest' ? 'lk-studio' : 'lk-studio-user-' + owner;
+  function openHistory(id = owner) {
+    const name = id === 'guest' ? 'lk-studio' : 'lk-studio-user-' + id;
     if (!databases.has(name)) databases.set(name, new Promise((resolve, reject) => {
-      const request = indexedDB.open(name, 1);
-      request.onupgradeneeded = () => request.result.createObjectStore('h', {keyPath: 't'});
-      request.onsuccess = () => resolve(request.result);
+      const request = indexedDB.open(name, id === 'guest' ? 1 : 2);
+      request.onupgradeneeded = () => {
+        if (!request.result.objectStoreNames.contains('h')) request.result.createObjectStore('h', {keyPath: 't'});
+        if (id !== 'guest' && !request.result.objectStoreNames.contains('historySync')) request.result.createObjectStore('historySync', {keyPath: 't'});
+      };
+      request.onsuccess = () => {
+        request.result.onversionchange = () => {request.result.close(); databases.delete(name);};
+        resolve(request.result);
+      };
       request.onerror = () => {databases.delete(name); reject(request.error);};
       request.onblocked = () => {databases.delete(name); reject(new Error('生成记录数据库被其他页面占用'));};
     }));

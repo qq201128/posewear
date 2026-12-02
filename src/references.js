@@ -24,7 +24,7 @@
       lines.push(en ? 'Reference images' : '参考图');
       references.forEach((ref,index) => {
         const slot = (en ? 'Image ' : '图 ') + (index+1);
-        const value = ref ? ref.label+' — '+ref.url : (en ? 'Attach this local image separately.' : '请另附这张本地参考图。');
+        const value = ref ? ref.label+' — '+ref.url : (en ? 'Attach this image separately.' : '请另附这张参考图。');
         lines.push('- '+slot+' · '+value);
       });
     }

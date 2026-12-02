@@ -34,6 +34,7 @@ async function run() {
       const local=path.join(source,name);
       return fs.existsSync(local)?route.fulfill({path:local}):route.fulfill({status:404});
     });
+    await require('./fixtures/member-uploads').memberUploads(page);
     await page.goto('https://posewear.test/#pose');
     const card=page.locator('#grid .card').first();
     // Windows exposes CRLF through the clipboard; compare canonical line breaks.
@@ -84,7 +85,7 @@ async function run() {
     await page.locator('[data-b=x]').click();
     await card.locator('[data-a=try]').click();
     await page.locator('#composeFab:visible,#tgStudio:visible').click();
-    await page.locator('#wbFile').setInputFiles(photo);
+    await page.locator('#wbFile').setInputFiles({name:'mk1.png',mimeType:'image/png',buffer:fs.readFileSync(photo)});
     await page.waitForFunction(()=>WB._W.persons.length===1);
     await openStudioPanel(page,'studioOptions');
     await page.locator('#wbPrompt').fill('keep my edit');

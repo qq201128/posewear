@@ -1,5 +1,19 @@
 # 衣序 YIXU · 版本记录 · Release notes · 更新履歴
 
+## 2026-12-02 · 用户检索与登录记录（未发布）
+
+- 中文：用户页合并为单表分页，增加身份/IP/创建日期筛选、详情和登录历史；记录注册IP、成功登录时间/IP/方式、浏览器及次数。Linux DO绑定保留原账号18+审批，新账号仍需申请；重复绑定防重，历史数据不补造。增加权限迁移、四语说明及后端/237用户浏览器回归。
+- English: one paginated member table adds identity/IP/date filters, details and login history. Stores registration IP and successful login metadata/counts. Linux DO linking preserves existing 18+ approvals; new accounts still apply. Includes duplicate-link protection, migration and backend/browser tests with 237 members.
+- 日本語：ユーザー一覧を単一のページ分割表に統合し、ID・IP・作成日検索、詳細とログイン履歴を追加。登録IPと成功ログイン情報・回数を記録。Linux DO連携は既存18+承認を保持し、新規は申請が必要。重複連携対策、移行と237ユーザーでの回帰を追加。
+- Tiếng Việt: gộp thành một bảng người dùng phân trang, thêm lọc danh tính/IP/ngày tạo, chi tiết và lịch sử đăng nhập. Ghi IP đăng ký và thông tin đăng nhập thành công. Liên kết Linux DO giữ quyền 18+ cũ, tài khoản mới vẫn gửi đơn; thêm chống liên kết trùng, di chuyển và kiểm thử với 237 người dùng.
+
+## 2026-12-02 · 用户私有素材（未发布）
+
+- 中文：人物/服装上传统一要求登录，保存到账号并跨设备复用；JPG/PNG/WebP生成标准WebP缩略图与预览图，保留原图及现有资料结构。新增我的素材、工作台私有选择、管理员查询/下载/禁用与留存审计；图片走私有媒体卷鉴权，用户移除后台仍保留。新增迁移、备份范围及隔离/转换回归。
+- English: signed-in portrait/outfit uploads persist across devices with standard WebP variants, retained originals and editable catalog fields. Adds My references, private studio selection, admin browsing/download/disable and retention audits. Private volume media requires authorization; removed items remain on the server. Includes migrations, backup coverage and isolation/conversion regressions.
+- 日本語：人物・衣装アップロードをログイン必須にし、アカウントで再利用可能に。WebP縮小画像・原本・既存形式の資料を保存し、自分の素材とスタジオ選択、管理者の閲覧・ダウンロード・無効化・監査を追加。非公開ボリュームの画像は認証必須で、取り除いた素材も保持。移行・バックアップ・権限と変換の回帰を追加。
+- Tiếng Việt: yêu cầu đăng nhập khi tải ảnh người/trang phục, lưu theo tài khoản để dùng lại trên nhiều thiết bị. Tạo WebP chuẩn, giữ bản gốc và trường dữ liệu hiện có; thêm tư liệu riêng, chọn trong Studio, quản trị xem/tải xuống/vô hiệu hóa và nhật ký lưu giữ. Ảnh trên volume riêng tư cần xác thực, tư liệu đã gỡ vẫn được giữ. Bổ sung di chuyển, sao lưu và kiểm thử cách ly/chuyển đổi.
+
 ## 2026-12-02 · 每日免费生图（未发布）
 
 - 中文：后台配置 OpenAI 兼容 URL、加密 Key、模型、参考图协议与每日次数；所有已登录账号独立计额，北京时间零点重置。MySQL 事务预占、成功扣额、失败返还与重复请求防护；工作台和快速生成默认免费，可手动切换自有服务，保留原 API 配置。新增四语额度显示、权限迁移及 mock 生图／真实 MySQL 并发测试。

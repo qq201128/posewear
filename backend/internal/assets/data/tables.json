@@ -247,7 +247,10 @@
       "account-storage.js",
       "account-sync.js",
       "account-client.js",
-      "account-ui.js"
+      "account-ui.js",
+      "user-materials.js",
+      "user-materials-ui.js",
+      "user-materials.css"
     ],
     "CATALOG_FILES": [
       "poses.json",

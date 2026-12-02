@@ -28,6 +28,7 @@ type linuxDOState struct {
 	SessionHash    string
 	SessionVersion uint64
 	Revision       uint64
+	ClientIP       string
 }
 
 func oauthDigest(value string) string {

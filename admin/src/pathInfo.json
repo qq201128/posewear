@@ -49,6 +49,7 @@
   "/src/view/posewear/materials.vue": "Materials",
   "/src/view/posewear/members.vue": "Members",
   "/src/view/posewear/publishing.vue": "Publishing",
+  "/src/view/posewear/user-materials.vue": "UserMaterials",
   "/src/view/routerHolder.vue": "RouterHolder",
   "/src/view/superAdmin/api/api.vue": "Api",
   "/src/view/superAdmin/authority/authority.vue": "Authority",

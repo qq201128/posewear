@@ -107,7 +107,7 @@
     view: 'board',
   };
 
-  const g0 = LS('wbSel') || {};
+  let g0 = LS('wbSel') || {}, workspaceEpoch = 0, workspaceHydrated = false;
   let hadReferences = false;
   const savedDraft = LS('wbDraft');
   if (savedDraft) {
@@ -721,7 +721,7 @@
     $('#wbEst').textContent = `将生成 ${jobs} 张`;
     updateStart();
     paintBoard();
-    SV('wbSel', {
+    if (workspaceHydrated) SV('wbSel', {
       r: W.persons.filter(p => p.k).map(p => p.k),
       g: W.garments.filter(g => g.kind === 'lib').map(g => (g.ai == null ? g.k : [g.k, g.ai])),
       p: W.poses.map(p => [p.k, p.ai]),
@@ -742,6 +742,7 @@
   }
 
   async function addPersons(fileList) {
+    if (!window.PoseWearUserMaterials.requireLogin()) return;
     const files = [...fileList].filter(f => /^image\//.test(f.type));
     if (!files.length) return toast('请选择图片文件');
     for (const f of files) {
@@ -749,20 +750,19 @@
         toast('最多 3 张人物照片');
         break;
       }
-      const u = URL.createObjectURL(f);
       try {
-        const res = await toJpeg(u, 1536);
-        W.persons.push({ blob: res.blob, url: URL.createObjectURL(res.blob), w: res.w, h: res.h });
-      } catch {
-        toast('无法读取这张图片');
-      } finally {
-        URL.revokeObjectURL(u);
+        const item = await window.PoseWearUserMaterials.upload(f, 'portrait');
+        W.persons.push(libPortrait(item));
+      } catch (error) {
+        if (error.name !== 'AbortError') toast(error.message);
+        break;
       }
     }
     render();
   }
 
   async function addGarmentFiles(fileList) {
+    if (!window.PoseWearUserMaterials.requireLogin()) return;
     const files = [...fileList].filter(f => /^image\//.test(f.type));
     if (!files.length) return toast('请选择图片文件');
     for (const file of files) {
@@ -770,14 +770,12 @@
         toast('最多 2 张服装参考图');
         break;
       }
-      const url = URL.createObjectURL(file);
       try {
-        const result = await toJpeg(url, 1280);
-        W.garments.push(fileItem(result.blob, file.name));
-      } catch {
-        toast('无法读取服装图');
-      } finally {
-        URL.revokeObjectURL(url);
+        const item = await window.PoseWearUserMaterials.upload(file, 'costume');
+        W.garments.push(libItem(item));
+      } catch (error) {
+        if (error.name !== 'AbortError') toast(error.message);
+        break;
       }
     }
     render();
@@ -794,6 +792,9 @@
 
   $('#wbFile').onchange = e => { addPersons(e.target.files); e.target.value = ''; };
   $('#wbGFile').onchange = e => { addGarmentFiles(e.target.files); e.target.value = ''; };
+  for (const input of [$('#wbFile'), $('#wbGFile')]) input.addEventListener('click', event => {
+    if (!window.PoseWearUserMaterials.requireLogin()) event.preventDefault();
+  });
   for (const label of $$('.upload-link')) {
     label.addEventListener('keydown', e => {
       if (e.key === 'Enter' || e.key === ' ') {
@@ -904,6 +905,7 @@
 
   // ---------- Material Picker Modal ----------
   let pkType = 'costume';
+  let pkSource = 'public', pkLoadEpoch = 0;
   let pkSink = null;
   let pkItems = null;
   let pkLastId = '';
@@ -1022,7 +1024,11 @@
     (buttons[Math.min(index, buttons.length - 1)] || $('#pkDoneBottom')).focus({preventScroll:true});
   }
 
-  async function showPickerType(type, anchor, initialKey) {
+  async function showPickerType(type, anchor, initialKey, append = false) {
+    const turn = ++pkLoadEpoch;
+    const previousItems = pkItems || [];
+    if (!['portrait','costume'].includes(type)) pkSource = 'public';
+    window.PoseWearUserMaterialsUI?.pickerSource(type, pkSource);
     clearTimeout(pkTimer);
     const prevPose = poseType(pkType) && poseType(type);
     pkType = type;
@@ -1061,9 +1067,9 @@
     if (!A.DATA[type]) grid.innerHTML = '<div class="skel"></div>'.repeat(12);
 
     try {
-      const items = await A.load(type);
-      if (pkType !== type || $('#pk').hidden) return;
-      pkItems = items;
+      const items = pkSource === 'private' ? await window.PoseWearUserMaterialsUI.pickerItems(type, append) : await A.load(type);
+      if (turn !== pkLoadEpoch || pkType !== type || $('#pk').hidden) return;
+      pkItems = append ? [...previousItems, ...items] : items;
       if (type === 'depth' && A.DATA.pose) {
         const end = A.DATA.pose.length;
         const rank = it => (A.counterpartType(it) ? (A.ITEMS['p:' + it.id]?.ord ?? end) : end);
@@ -1083,8 +1089,8 @@
         }
         grid.scrollTop = anchor.scroll;
       }
-    } catch {
-      if (pkType === type && !$('#pk').hidden) grid.textContent = '素材加载失败，请关闭后重试';
+    } catch (error) {
+      if (turn === pkLoadEpoch && pkType === type && !$('#pk').hidden) grid.textContent = window.PWLocale.t(error.message || '素材加载失败，请关闭后重试');
     }
   }
 
@@ -2169,15 +2175,21 @@
   function init() {
     if (!initPromise) {
       initPromise = (async () => {
+        const turn = workspaceEpoch;
+        if (!window.PoseWearAccount && document.readyState === 'loading') await new Promise(resolve => document.addEventListener('DOMContentLoaded', resolve, {once:true}));
+        await window.PoseWearAccount?.ready;
+        if (turn !== workspaceEpoch) return init();
         const refs = [...(g0.r || []), ...(g0.g || []), ...(g0.p || []), ...(g0.e || []), ...(g0.x || [])]
           .map(saved => (Array.isArray(saved) ? { k: saved[0], ai: saved[1] } : { k: saved }));
         await A.needKeys(refs.map(ref => ref.k));
+        if (turn !== workspaceEpoch) return init();
         const groups = groupLibraryRefs(refs, false);
         if (!W.persons.length) W.persons = groups.portrait.slice(0, 3).map(libPortrait);
         if (!W.garments.length) W.garments = groups.garment.slice(0, 2);
         if (!W.poses.length) W.poses = groups.pose.slice(0, 6);
         if (!W.exprs.length) W.exprs = groups.expr.slice(0, 1);
         if (!W.extraRefs.length) W.extraRefs = groups.extra;
+        workspaceHydrated = true;
         hist();
       })().catch(error => {
         initPromise = null;
@@ -2219,13 +2231,13 @@
     if (version !== importVersion) return;
     const state = selectionState(sel);
     const keepDraft = !!draft?.keepDraft;
-    const uploadedGarments = keepDraft ? W.garments.filter(ref => !ref.k) : [];
+    const uploadedGarments = keepDraft ? W.garments.filter(ref => !ref.k || A.ITEMS[ref.k]?.pwPrivate) : [];
     W.extraRefs = state.extraRefs;
     W.garments = state.garments.length ? state.garments : uploadedGarments;
     W.poses = state.poses;
     W.exprs = state.exprs;
     if (state.persons.length || (draft && !keepDraft)) W.persons = state.persons;
-    else W.persons = W.persons.filter(p => !p.k);
+    else W.persons = W.persons.filter(p => !p.k || A.ITEMS[p.k]?.pwPrivate);
     if (draft) {
       if (!keepDraft) setMode(state.mode);
       W.pl = draft.lang || W.pl;
@@ -2372,6 +2384,13 @@
   }
 
   window.WB = {
+    closePicker: pkClose,
+    setPickerSource(source, append = false) { pkSource = source; return showPickerType(pkType, null, null, append); },
+    removePrivateMaterial(key) {
+      window.WB.stop();
+      for (const slot of ['persons','garments','poses','exprs','extraRefs']) W[slot] = W[slot].filter(ref => ref.k !== key && (!ref.k || A.ITEMS[ref.k]));
+      pkClose(); saveDraft(); render();
+    },
     refreshProvider() {render(); dispatchEvent(new Event('pw:config-change'));},
     applyConfig,
     restrictAdult() {
@@ -2396,6 +2415,7 @@
       saveDraft(); render(); hist();
     },
     resetAccount() {
+      g0 = LS('wbSel') || {}; workspaceEpoch++; initPromise = null; workspaceHydrated = false;
       cfgClose(); pkClose();
       W.persons.forEach(ref => {if (ref.url?.startsWith('blob:')) URL.revokeObjectURL(ref.url);});
       for (const key of ['persons','garments','poses','exprs','extraRefs','results','hist']) W[key] = [];

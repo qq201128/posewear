@@ -63,7 +63,7 @@
 
   const adultAllowed = () => window.PoseWearAccount?.getSnapshot().canUseAdult === true;
   const {isAdult} = window.PoseWearContentAccess;
-  const ok = it => it && (!isAdult(it) || (st.adult && adultAllowed()));
+  const ok = it => it && (!it.pwPrivate || (!it.disabled && it.pwOwner === window.PoseWearAccount?.getSnapshot().user?.id)) && (!isAdult(it) || (st.adult && adultAllowed()));
   const assertItems = items => {
     if (items.some(it => !ok(it))) throw Error('参考素材不可用；18+需登录、管理员批准并开启');
   };
@@ -72,6 +72,7 @@
   const refAllowed = ref => (!ref.adult || adultAllowed()) && (!ref.k || ok(ITEMS[ref.k]));
   const recordAllowed = record => (!record.adult || adultAllowed()) && inputRefs(record.inputs).every(refAllowed);
   async function verifyRefs(refs) {
+    await window.PoseWearUserMaterials?.verify(refs.map(ref => ref.k).filter(Boolean));
     if (!refs.every(refAllowed)) throw Error('参考素材不可用；18+需登录、管理员批准并开启');
     if (refs.some(ref => ref.adult || ITEMS[ref.k]?.a)) await window.PoseWearAccount.verifyAdultAccess();
     if (!refs.every(refAllowed)) throw Error('18+权限已关闭或撤销');
@@ -143,7 +144,10 @@
     return ok(face) ? face : origin;
   }
 
-  const needKeys = keys => Promise.all([...new Set(keys.map(k => KT[k[0]]).filter(Boolean))].map(load));
+  const needKeys = keys => Promise.all([
+    ...[...new Set(keys.filter(k => !/^[cr]:user_/.test(k)).map(k => KT[k[0]]).filter(Boolean))].map(load),
+    window.PoseWearUserMaterials?.resolve(keys),
+  ]);
   const ath = url => (url.startsWith('http') || url.startsWith('/') ? url : AH + url);
   function materialURL(src) {
     const url = new URL(src, location.href);
@@ -224,7 +228,7 @@
   function copyBrief(text, items, lang, label) {
     try {assertItems(items.filter(Boolean));} catch (error) {return toast(error.message);}
     if (!copyRefs.checked) return copy(text, label);
-    const refs = items.map(it => it && PoseWearReferences.reference(it, it.ai ?? 0, publicSite, lang, AH || publicSite));
+    const refs = items.map(it => it && !it.pwPrivate ? PoseWearReferences.reference(it, it.ai ?? 0, publicSite, lang, AH || publicSite) : null);
     return copy(PoseWearReferences.formatBrief(text, refs, lang), label);
   }
 
@@ -2598,6 +2602,12 @@
   }
 
   window.APP = {
+    dropPrivateMaterial(key) {
+      st.fav.delete(key); st.sel = st.sel.filter(k => k !== key); st.rec = st.rec.filter(k => k !== key);
+      SV('fav', [...st.fav]); SV('sel', st.sel); SV('rec', st.rec);
+      window.WB?.removePrivateMaterial(key);
+      counts(); tray();
+    },
     resetAccountWorkspace() {
       tgRecs = []; tgUrls.forEach(URL.revokeObjectURL); tgUrls = [];
       $('#tgRes').innerHTML = '';

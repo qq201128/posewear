@@ -18,6 +18,8 @@ Studio prompts have a dedicated full-width row with wrapping, automatic height a
 
 Accounts support username/password registration and sign-in, plus optional Linux DO sign-in and account linking. Administrators configure credentials in Login settings; run database migrations before upgrading. See [account documentation](docs/accounts.md). Unsupported Google and Apple buttons are omitted.
 
+Linking an existing account preserves its 18+ approval and personal data; a new Linux DO account still applies for access. Admin members use one paginated table with details and identity/IP/date/status filters. Registration IP and successful login time, IP, method, browser and count are recorded. Historical IPs are not invented; migrate first and include pw_member_logins in backups.
+
 The guest account page uses a centered compact desktop layout: sign-in/registration on the left, API, content preferences and personal links stacked on the right, with visible field labels and smaller artwork/switches. Check: `node tests/account-guest-regressions.js`.
 
 The signed-in account uses a centered settings layout capped at 1248px, a 168px sidebar, a 56px avatar and compact typography, cards and actions. Linux DO success and authorization errors have distinct statuses. Check: `node tests/account-member-regressions.js` and `node tests/account-oauth-regressions.js`.
@@ -209,7 +211,8 @@ Open `http://127.0.0.1:8787/`. Browsing, favorites, and copying require no accou
 
 - **Optional accounts**: register and sign in with username and password, or sign in and explicitly link a Linux DO identity. Linux DO credentials are configured in the admin console; no email required. Guest features remain available.
 - **Account settings**: the guest page provides authentication, API, content preferences and personal content; signed-in settings use a compact centered sidebar layout with real account details and sync status, API status, shared theme/language preferences and personal links. Password changes, sign-out, imports and sync-error retries remain available. Configured API status does not claim verified connectivity. Signed-in favorites, references and preferences sync; API keys are encrypted. Google/Apple sign-in is not integrated.
-- **Local images**: browsing history, generated images and uploads stay on the current device, separated by account. Clearing browser data does not delete cloud account data.
+- **My references**: portrait and outfit uploads require sign-in, persist across devices and are usable only by their owner. Administrators can view, download and disable them; removing a reference retains its server copy. JPG/PNG/WebP uploads receive standard WebP thumbnails/previews, retain their original and use editable catalog fields. Images stay on the private server volume. Run migrate and update both clients and the API; old local uploads are not migrated automatically.
+- **Local history**: browsing and generation history stay on the current device per account. Clearing browser data does not delete cloud account data.
 
 Configure MySQL, Redis and environment secrets before running migrations and initializing the administrator. See [self-hosting](docs/self-hosting.md) and [account APIs](docs/accounts.md).
 

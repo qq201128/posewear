@@ -1,0 +1,47 @@
+#myMaterials { grid-column: 1 / -1; min-width: 0; }
+#myMaterials[hidden], #pkPrivateSource[hidden] { display: none; }
+#myMaterials h2 { margin-bottom: 12px; }
+body.accountview.account-member .account-grid > #myMaterials:not([hidden]) {
+  display: block; grid-column: 1 / -1; margin-top: 16px;
+}
+.my-material-tools { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; margin: 16px 0; }
+.my-material-tools label { display: grid; gap: 5px; min-width: 0; }
+.my-material-tools select, .my-material-tools input { max-width: 100%; width: 100%; }
+.my-material-search { flex: 1; min-width: 120px !important; }
+.my-material-tools button { min-height: 38px; }
+#myMaterialGrid { display: grid; grid-template-columns: repeat(auto-fill,minmax(200px,1fr)); gap: 16px; }
+.my-material-card { min-width: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 8px; background: var(--bg2); }
+.my-material-card > img { width: 100%; height: 200px; object-fit: contain; background: var(--sf); }
+.my-material-card > div { padding: 12px; }
+.my-material-card strong { display: block; overflow-wrap: anywhere; font-size: 14px; }
+.my-material-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.my-material-actions button { font-size: 12px; padding: 6px 9px; }
+.my-material-pages { display: flex; justify-content: center; align-items: center; gap: 12px; margin-top: 18px; }
+.my-material-disabled { display: grid; place-items: center; min-height: 200px; background: var(--sf); color: var(--mu); }
+#myMaterialStatus { color: var(--tx2); overflow-wrap: anywhere; }
+#myMaterialEdit {
+  width: min(580px,calc(100vw - 24px)); max-height: 88dvh; overflow: auto;
+  border: 1px solid var(--line); border-radius: 12px; padding: 24px; background: var(--bg2); color: var(--tx);
+}
+#myMaterialEdit::backdrop { background: #0007; }
+#myMaterialEdit form { display: grid; gap: 12px; }
+#myMaterialEdit label { display: grid; gap: 5px; }
+#myMaterialEdit label[hidden] { display: none; }
+#myMaterialEdit input, #myMaterialEdit textarea { width: 100%; max-width: 100%; min-width: 0; }
+#myMaterialEdit footer { display: flex; justify-content: end; gap: 8px; }
+#pkPrivateSource {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  flex-wrap: wrap; padding: 10px 18px; border-bottom: 1px solid var(--line);
+}
+#pkPrivateSource [aria-pressed=true] { background: var(--acs); color: var(--ac); }
+@media (max-width: 1023px) {
+  body.accountview .account-member-nav button[data-account-section=materials] { display: none; }
+  .my-material-actions [data-use] { flex: 1 0 100%; white-space: normal; }
+}
+@media (max-width: 600px) {
+  #myMaterialGrid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+  .my-material-card > img { height: 150px; }
+  .my-material-card > div { padding: 8px; }
+  .my-material-actions button { flex: 1; }
+  #myMaterials { padding: 16px; }
+}

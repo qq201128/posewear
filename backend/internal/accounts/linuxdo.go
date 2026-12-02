@@ -30,7 +30,9 @@ func (s *Service) startLinuxDO(c *gin.Context, bind bool) {
 	}
 	flow, err := s.newLinuxDOFlow(c, bind, settings.Revision)
 	if err != nil {
-		if errors.Is(err, gorm.ErrRecordNotFound) || errors.Is(err, errLinuxDOBinding) {
+		if bind && errors.Is(err, errLinuxDOBinding) {
+			fail(c, 409, "当前账号已绑定 Linux DO，无需再次授权绑定")
+		} else if errors.Is(err, gorm.ErrRecordNotFound) || errors.Is(err, errLinuxDOBinding) {
 			fail(c, 409, "账号状态已变化或已绑定，请刷新后重试")
 		} else {
 			fail(c, 503, "账号服务不可用")
@@ -103,6 +105,10 @@ func (s *Service) finishLinuxDO(c *gin.Context) (string, error) {
 	if err = s.checkLinuxDOSession(c, flow); err != nil {
 		return linuxDOFailure(err)
 	}
+	flow.ClientIP, err = loginIP(c)
+	if err != nil {
+		return "unavailable", err
+	}
 	m, err := s.resolveLinuxDOMember(c.Request.Context(), flow, identity)
 	if err != nil {
 		return linuxDOFailure(err)
@@ -110,7 +116,7 @@ func (s *Service) finishLinuxDO(c *gin.Context) (string, error) {
 	if flow.Bind {
 		return "bound", nil
 	}
-	if err = s.issue(c, m); err != nil {
+	if err = s.issueLogin(c, m, "linuxdo"); err != nil {
 		return "unavailable", err
 	}
 	return "signed_in", nil

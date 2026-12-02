@@ -195,3 +195,5 @@ body.accountview.account-guest .account-links button:hover i { background: var(-
   body.accountview.account-guest #accountApiStatus, body.accountview.account-guest #accountApiHint { grid-column: 1; }
   body.accountview.account-guest .account-api-body .account-actions { grid-column: 2; }
 }
+.account-oauth-help { margin: 10px 0 0; font-size: 12px; line-height: 1.6; overflow-wrap: anywhere; }
+#accountGuest:has(#accountLinuxDOLogin[hidden]) .account-oauth-help { display: none; }

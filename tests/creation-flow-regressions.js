@@ -17,6 +17,7 @@ const catalogs = {
 async function contextFor(browser,width,withKey=true) {
   const context=await browser.newContext({viewport:{width,height:900},serviceWorkers:'block',reducedMotion:'reduce'});
   await context.route('**/*',serveSite(catalogs));
+  await require('./fixtures/member-uploads').memberUploads(context);
   await context.addInitScript(withKey=>{
     if(withKey)localStorage.wbCfg=JSON.stringify({prov:'openai',key:'sk-test-flow',proxy:false});
   },withKey);
@@ -80,7 +81,7 @@ async function journey(browser,width) {
     assert.deepEqual(await page.evaluate(()=>WB._W.poses.map(ref=>[ref.k,ref.ai])),[['p:pose',1]]);
     assert.ok(await page.locator('#tray').isHidden(),'Reference basket closes when creation starts');
     assert.ok(await page.locator('#studioStart').isHidden());
-    await page.locator('#wbFile').setInputFiles(path.join(__dirname,'fixtures/person.png'));
+    await page.locator('#wbFile').setInputFiles({name:'person.png',mimeType:'image/png',buffer:fs.readFileSync(path.join(__dirname,'fixtures/person.png'))});
     await page.waitForFunction(()=>WB._W.persons.length===1);
     await page.locator('#wbPrompt').fill('Keep my exact composition and wording.');
     await settings(page,width);
@@ -90,7 +91,8 @@ async function journey(browser,width) {
     await page.locator('#studioBrowse').click();
     await page.waitForFunction(()=>APP.st.tab==='costume');
     assert.equal(await page.locator('#q').inputValue(),'服装','Returning must restore the library search');
-    assert.deepEqual(await page.evaluate(()=>APP.st.sel),['c:dress0','p:pose']);
+    assert.deepEqual(await page.evaluate(()=>APP.st.sel.filter(key=>!key.startsWith('r:user_'))),['c:dress0','p:pose']);
+    assert.equal(await page.evaluate(()=>APP.st.sel.filter(key=>key.startsWith('r:user_')).length),1,'Uploaded subject is a reusable private reference');
     await library(page,'prop');
     await page.locator('#grid .card').first().hover();
     await selectCard(page,page.locator('#grid .card').first(),width);
@@ -99,7 +101,7 @@ async function journey(browser,width) {
     assert.equal(await page.locator('#wbPrompt').inputValue(),'Keep my exact composition and wording.');
     assert.equal(await page.locator('#wbAR').inputValue(),'4:3');
     assert.equal(await page.locator('#wbN').inputValue(),'2');
-    assert.ok(await page.evaluate(()=>!!WB._W.persons[0].blob),'Uploaded subject must survive adding references');
+    assert.ok(await page.evaluate(()=>WB._W.persons[0].k.startsWith('r:user_')),'Uploaded private subject must survive adding references');
     await page.locator('#wbGo').click();
     await page.waitForFunction(()=>WB._W.results.length===2&&!WB._W.busy);
     assert.equal(requests,2);

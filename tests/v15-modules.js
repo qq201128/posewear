@@ -4,6 +4,7 @@ const {chromium}=require('playwright');const path=require('path'),SS=path.join(_
 const ok=(n,v,d)=>{R.push((v?'PASS ':'FAIL ')+n+(d?' :: '+d:''))};
 const W=(pg,f,a)=>pg.waitForFunction(f,a,{timeout:T}).then(()=>true).catch(()=>false);
 const ctx=await b.newContext({viewport:{width:1440,height:900}});const pg=await ctx.newPage();pg.on('pageerror',e=>errs.push(''+e));pg.on('console',m=>m.type()=='error'&&!/404/.test(m.text())&&errs.push(m.text()));
+await require('./fixtures/member-uploads').memberUploads(pg);
 await pg.goto(U+'/');ok('home grid',await W(pg,()=>document.querySelectorAll('#grid .card img.ld').length>=5));
 // A tab can become active before its view-transition callback paints the new cards.
 async function openLibrary(type) {
@@ -78,7 +79,7 @@ ok('单张表情图（中）',/第 1 张/.test(pr)&&/只迁移神态/.test(pr)&&
 await require('./fixtures/site').openStudioPanel(pg,'studioOptions');await pg.locator('[data-pl=en]').click();
 const pre=await pg.inputValue('#wbPrompt');
 ok('单张表情图（英）',/expression: image 1/i.test(pre)&&/transfer the expression only/i.test(pre)&&!/person photo/i.test(pre));
-await pg.setInputFiles('#wbFile',path.join(__dirname,'fixtures','person.png'));
+await pg.setInputFiles('#wbFile',{name:'person.png',mimeType:'image/png',buffer:require('fs').readFileSync(path.join(__dirname,'fixtures/person.png'))});
 await pg.waitForFunction(()=>WB._W.persons.length===1);
 const withPerson=await pg.inputValue('#wbPrompt');
 ok('有人物照片时保留身份（英）',/expression: image 2/i.test(withPerson)&&/identity from the person photo/i.test(withPerson));

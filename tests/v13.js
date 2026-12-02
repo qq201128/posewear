@@ -23,11 +23,12 @@ async function setup(prov,vp,dark){const c=await b.newContext({viewport:vp||{wid
   return route.fulfill({status:200,headers:H,body:JSON.stringify(body)})};
  await p.route(/api\.openai\.com|generativelanguage\.googleapis\.com|ark\.cn-beijing\.volces\.com|relay\.example\.com|\/api\/proxy/,handler);
  await p.addInitScript(([prov,dark])=>{if(!sessionStorage.x){sessionStorage.x=1;localStorage.setItem('wbCfg',JSON.stringify({prov,key:'sk-test-123',base:prov=='custom'?'https://relay.example.com':'',model:'',field:'image[]',proto:'json',proxy:false}));localStorage.setItem('introX','1');if(dark)localStorage.setItem('theme','dark')}window.__TMO=3000},[prov,dark]);
- await p.goto(U+'/#studio');await p.waitForFunction(()=>window.WB&&window.APP,null,{timeout:15000});
- await p.setInputFiles('#wbFile',FX+'person.png');
+ await require('./fixtures/member-uploads').memberUploads(p);
+ await p.goto(U+'/#studio');await p.waitForFunction(()=>window.WB&&window.APP&&PoseWearAccount.getSnapshot().status==='ready',null,{timeout:15000});
+ await p.setInputFiles('#wbFile',{name:'person.png',mimeType:'image/png',buffer:fs.readFileSync(FX+'person.png')});
  await p.evaluate(async()=>{await APP.load('costume');const k=Object.keys(APP.ITEMS).find(k=>APP.ITEMS[k].type=='costume');await WB.pick(APP.ITEMS[k])});
  await p.waitForFunction(()=>!document.querySelector('#wbGo').disabled,null,{timeout:15000});return {c,p}}
-const go=async(p)=>{await editStudio(p);await p.locator('#wbGo').click();await p.waitForFunction(()=>!document.querySelector('#wbBusy')||document.querySelector('#wbBusy').hidden,null,{timeout:20000}).catch(()=>{});await p.waitForTimeout(300)};
+const go=async(p)=>{await editStudio(p);await p.locator('#wbGo').click();await p.waitForFunction(()=>WB.busy(),null,{timeout:10000});await p.waitForFunction(()=>!WB.busy(),null,{timeout:20000});await p.waitForTimeout(300)};
 const st=p=>p.evaluate(()=>({res:WB&&document.querySelector('#wbAfter').src.slice(0,5),err:document.querySelector('#wbErr').hidden?'':document.querySelector('#wbErr').innerText.replace(/\s+/g,' '),hist:document.querySelectorAll('#wbHist [data-t]').length,toast:(document.querySelector('#toast')||{}).innerText||''}));
 for(const prov of ['openai','gemini','seedream','custom']){hits=[];mode='ok';const {c,p}=await setup(prov);await go(p);let s=await st(p);R.push([prov+' success',s.res=='blob:'&&!s.err&&s.hist>=1,JSON.stringify(s)+' '+hits[0]]);
  if(prov=='gemini'||prov=='seedream'){for(const m of prov=='gemini'?['safe-gem','safe-gem2']:['safe-sd']){hits=[];mode=m;await go(p);const t=await p.$eval('#wbErr',e=>e.innerText);R.push([m,/安全审核/.test(t)&&hits.length==1&&!/检查 API 设置/.test(t),t.slice(0,80)+' hits '+hits.length])}mode='ok'}
@@ -41,7 +42,7 @@ for(const prov of ['openai','gemini','seedream','custom']){hits=[];mode='ok';con
    R.push(['OFF exact',!/Professional e-commerce/.test(bOff)&&/sexy tight backless bikini/.test(bOff),'']);
    const sentD=await p.$eval('#wbSentD',e=>e.textContent);R.push(['sent shown',/实际发送/.test(sentD),'']);
    await p.reload();await p.waitForFunction(()=>window.WB,null,{timeout:15000});await p.evaluate(()=>WB.show());R.push(['toggle persists off',await p.$eval('#wbNeutral',e=>!e.checked),'']);
-   await p.setInputFiles('#wbFile',FX+'person.png');await p.evaluate(async()=>{await APP.load('costume');const k=Object.keys(APP.ITEMS).find(k=>APP.ITEMS[k].type=='costume');await WB.pick(APP.ITEMS[k])});await p.waitForFunction(()=>!document.querySelector('#wbGo').disabled,null,{timeout:15000});
+   await p.waitForFunction(()=>PoseWearAccount.getSnapshot().status==='ready');await p.setInputFiles('#wbFile',{name:'person.png',mimeType:'image/png',buffer:fs.readFileSync(FX+'person.png')});await p.evaluate(async()=>{await APP.load('costume');const k=Object.keys(APP.ITEMS).find(k=>APP.ITEMS[k].type=='costume');await WB.pick(APP.ITEMS[k])});await p.waitForFunction(()=>!document.querySelector('#wbGo').disabled,null,{timeout:15000});
    mode='safe-oai';await go(p);const qa=await p.$('[data-ef=neutral]');mode='ok';bodies=[];if(qa){await qa.click();await p.waitForTimeout(400);await p.waitForFunction(()=>document.querySelector('#wbBusy').hidden,null,{timeout:15000})}
    R.push(['quick action',!!qa&&await p.$eval('#wbNeutral',e=>e.checked)&&/Professional e-commerce/.test(bodies.join(' '))&&(await st(p)).res=='blob:','']);
    await p.evaluate(()=>{const x=document.querySelector('#wbExtra');x.value='';x.dispatchEvent(new Event('input',{bubbles:true}))})}
@@ -52,8 +53,8 @@ for(const prov of ['openai','gemini','seedream','custom']){hits=[];mode='ok';con
   for(const m of ['401','429','500']){mode=m;await go(p);s=await st(p);R.push([prov+' '+m,!!s.err&&!s.err.includes('sk-test-123'),s.err.slice(0,90)])}
   mode='hang';await go(p);s=await st(p);R.push(['timeout',/3 分钟/.test(s.err),s.err.slice(0,60)]);
   mode='hang';await p.click('#wbGo');await p.waitForTimeout(600);await p.click('#wbStop');await p.waitForTimeout(500);s=await st(p);R.push(['cancel',/已取消/.test(s.toast)&&await p.$eval('#wbBusy',e=>e.hidden),s.toast]);
-  mode='500';await go(p);mode='ok';await p.click('#wbRetry');await p.waitForFunction(()=>document.querySelector('#wbBusy').hidden,null,{timeout:15000});s=await st(p);R.push(['retry ok',!s.err,JSON.stringify(s)]);
-  mode='slow';await studioOptions(p);await chooseStudioOption(p,'wbN','3').catch(e=>R.push(['wbN',false,e.message]));await p.click('#wbGo');await p.waitForTimeout(700);await p.screenshot({path:S+'d-progress.png'});await p.waitForFunction(()=>document.querySelector('#wbBusy').hidden,null,{timeout:20000});await p.waitForTimeout(300);s=await st(p);
+  mode='500';await go(p);mode='ok';await p.click('#wbRetry');await p.waitForFunction(()=>!WB.busy()&&document.querySelector('#wbErr').hidden,null,{timeout:15000});s=await st(p);R.push(['retry ok',!s.err,JSON.stringify(s)]);
+  mode='slow';await editStudio(p);await studioOptions(p);await chooseStudioOption(p,'wbN','3').catch(e=>R.push(['wbN',false,e.message]));await go(p);await p.screenshot({path:S+'d-progress.png'});s=await st(p);
   const nr=await p.evaluate(()=>document.querySelectorAll('#wbRes > *').length);R.push(['multi 3',nr>=3,'res thumbs '+nr+' hist '+s.hist]);
   const [d]=await Promise.all([p.waitForEvent('download',{timeout:8000}),p.click('#wbZip')]).catch(e=>[null]);R.push(['zip',!!d,d&&d.suggestedFilename()]);
   const h0=s.hist;await editStudio(p);await openStudioPanel(p,'studioRecent');await p.hover('#wbHist [data-t]');await p.click('#wbHist [data-del]');await p.waitForTimeout(300);let h1=(await st(p)).hist;await p.click('#toast button');await p.waitForTimeout(400);let h2=(await st(p)).hist;R.push(['hist del+undo',h1==h0-1&&h2==h0,`${h0}->${h1}->${h2}`]);

@@ -46,6 +46,7 @@ func (r *Runtime) Bootstrap(ctx context.Context) error {
 		menus := []system.SysBaseMenu{}
 		for j, x := range []struct{ Name, Title, Component, Icon string }{
 			{"materials", "素材管理", "view/posewear/materials.vue", "Picture"},
+			{"userMaterials", "用户素材", "view/posewear/user-materials.vue", "Picture"},
 			{"members", "网站用户", "view/posewear/members.vue", "User"},
 			{"publishing", "发布与回滚", "view/posewear/publishing.vue", "Upload"},
 			{"loginSettings", "登录设置", "view/posewear/login-settings.vue", "Key"},

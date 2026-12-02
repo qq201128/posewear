@@ -5,7 +5,6 @@ import (
 	"errors"
 	"net/url"
 	"regexp"
-	"strconv"
 	"unicode/utf8"
 
 	"github.com/gin-gonic/gin"
@@ -71,6 +70,20 @@ func (s *Service) writeState(c *gin.Context) {
 	if e := decode(c, &input); e != nil || !validState(input.State) {
 		fail(c, 400, "个人状态数据无效")
 		return
+	}
+	if s.Config.ValidateMaterialKeys != nil {
+		keys := append([]string{}, input.State.Favorites...)
+		for _, ref := range input.State.References {
+			keys = append(keys, ref.K)
+		}
+		if e := s.Config.ValidateMaterialKeys(c.Request.Context(), current(c).ID, keys); e != nil {
+			if errors.Is(e, gorm.ErrRecordNotFound) {
+				fail(c, 404, "私有素材不存在或不可用")
+			} else {
+				fail(c, 503, "私有素材校验失败")
+			}
+			return
+		}
 	}
 	if e := s.ensureRows(c); e != nil {
 		fail(c, 503, "个人状态不可用")
@@ -228,36 +241,8 @@ func (s *Service) RegisterAdmin(g *gin.RouterGroup) {
 	settings := g.Group("/login-providers", s.origin)
 	settings.GET("/linuxdo", s.readLinuxDOSettings)
 	settings.PUT("/linuxdo", s.writeLinuxDOSettings)
-	g.GET("/members", func(c *gin.Context) {
-		page, _ := strconv.Atoi(c.DefaultQuery("page", "1"))
-		size, _ := strconv.Atoi(c.DefaultQuery("pageSize", "20"))
-		if page < 1 || size < 1 || size > 100 {
-			fail(c, 400, "分页参数无效")
-			return
-		}
-		db := s.DB.WithContext(c.Request.Context()).Model(&Member{})
-		if q := c.Query("q"); q != "" {
-			db = db.Where("username LIKE ?", "%"+q+"%")
-		}
-		if status := c.Query("adultStatus"); status != "" {
-			if !in(status, "none", "pending", "approved", "rejected") {
-				fail(c, 400, "审批状态无效")
-				return
-			}
-			db = db.Where("adult_status = ?", status)
-		}
-		var total int64
-		if e := db.Count(&total).Error; e != nil {
-			fail(c, 503, "用户列表不可用")
-			return
-		}
-		var list []Member
-		if e := db.Order("created_at DESC").Offset((page - 1) * size).Limit(size).Find(&list).Error; e != nil {
-			fail(c, 503, "用户列表不可用")
-			return
-		}
-		ok(c, gin.H{"list": list, "total": total, "page": page, "pageSize": size})
-	})
+	g.GET("/members", s.listMembers)
+	g.GET("/members/:id/logins", s.memberLogins)
 	g.PUT("/members/:id", s.reviewMember)
 	g.POST("/members/:id/password", func(c *gin.Context) {
 		var input struct {

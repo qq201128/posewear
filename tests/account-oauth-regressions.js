@@ -58,7 +58,7 @@ async function run() {
       await page.locator('#accountLinuxDOLogin').click();
       await page.waitForURL('https://connect.linux.do/**');
       assert.deepEqual(api.starts,['/api/app/auth/linuxdo/start']);
-      api.setMember({id:'existing-member',username:'local',name:'Existing',hasPassword:true,linuxdo:{bound:false,username:''}});
+      api.setMember({id:'existing-member',username:'local',name:'Existing',hasPassword:true,linuxdo:{bound:false,username:''},adultAccess:{status:'approved'}});
       await page.goto(origin+'/#account');
       await page.evaluate(()=>PoseWearAccount.ready);
       await page.locator('#accountLinuxDOBind').waitFor();
@@ -66,14 +66,26 @@ async function run() {
       await page.locator('#accountLinuxDOBind').click();
       await page.waitForURL('https://connect.linux.do/**');
       assert.equal(api.starts.at(-1),'/api/app/me/auth/linuxdo/start');
-      api.setMember({id:'oauth-member',username:'ld_fixture',name:'Remote',createdAt:'2026-12-02T00:00:00Z',hasPassword:false,linuxdo:{bound:true,username:'linuxdo_user'}});
+      api.setMember({id:'existing-member',username:'local',name:'Existing',hasPassword:true,linuxdo:{bound:true,username:'linuxdo_user'},adultAccess:{status:'approved'}});
       await page.goto(origin+'/?linuxdo=bound#account');
       await page.evaluate(()=>PoseWearAccount.ready);
-      assert.equal(await page.locator('#accountPasswordPanel').isVisible(),false);
+      assert.equal(await page.locator('#accountPasswordPanel').isVisible(),true);
+      assert.equal(await page.evaluate(()=>PoseWearAccount.getSnapshot().user.adultAccess.status),'approved','Binding preserves the existing account approval');
       assert.equal(await page.locator('#accountLinuxDOBind').isVisible(),false);
       assert.equal(await page.locator('#accountLinuxDOUsername').textContent(),'linuxdo_user');
       assert.equal(await page.locator('#accountOAuthMessage').textContent(),'Linux DO 绑定成功');
       assert.equal(await page.locator('#accountOAuthMessage').getAttribute('data-status'),'success');
+      const previousStarts=api.starts.length;
+      const duplicate=await page.evaluate(()=>PoseWearAccount.startLinuxDO(true).then(()=>null,error=>error.message));
+      assert.equal(duplicate,'当前账号已绑定 Linux DO，无需再次授权绑定');
+      assert.equal(api.starts.length,previousStarts,'Already bound account must not start another OAuth flow');
+      await page.goto(origin+'/?linuxdo=invalid#account');await page.evaluate(()=>PoseWearAccount.ready);
+      assert.equal(await page.locator('#accountOAuthMessage').textContent(),'授权已过期或账号状态已变化，请重新授权');
+      assert.equal(await page.locator('#accountOAuthMessage').getAttribute('data-status'),'error');
+      api.setMember({id:'oauth-member',username:'ld_fixture',name:'Remote',createdAt:'2026-12-02T00:00:00Z',hasPassword:false,linuxdo:{bound:true,username:'linuxdo_user'},adultAccess:{status:'none'}});
+      await page.goto(origin+'/?linuxdo=signed_in#account');await page.evaluate(()=>PoseWearAccount.ready);
+      assert.equal(await page.locator('#accountPasswordPanel').isVisible(),false);
+      assert.equal(await page.evaluate(()=>PoseWearAccount.getSnapshot().user.adultAccess.status),'none','First Linux DO account still needs an adult application');
       if (width>=1024) {
         const identity=await page.locator('.account-grid > section:first-child').boundingBox();
         assert.ok(identity.height<=240,'Passwordless OAuth identity and callback stay compact');

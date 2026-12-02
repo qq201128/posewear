@@ -39,6 +39,7 @@ function checkPose(prompt, language) {
     const page = await browser.newPage({serviceWorkers:'block', reducedMotion:'reduce'});
     const sent = [], errors = [];
     await page.route('**/*', serveSite(catalogs));
+    await require('./fixtures/member-uploads').memberUploads(page);
     page.on('pageerror', error => errors.push(error.message));
     await page.addInitScript(() => {
       localStorage.wbCfg = JSON.stringify({prov:'openai', key:'fixture-only', proxy:false});
@@ -60,7 +61,7 @@ function checkPose(prompt, language) {
       await Promise.all(['pose', 'depth', 'costume'].map(APP.load));
       WB.setSel({garment:[APP.DATA.costume[0]], pose:[{k:'d:full_single_P032', ai:0}]});
     });
-    await page.setInputFiles('#wbFile', path.join(__dirname, 'fixtures/person.png'));
+    await page.setInputFiles('#wbFile', {name:'person.png',mimeType:'image/png',buffer:fs.readFileSync(path.join(__dirname,'fixtures/person.png'))});
     await page.waitForFunction(() => WB._W.persons.length === 1);
 
     for (const language of ['en', 'zh']) {

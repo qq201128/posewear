@@ -76,7 +76,9 @@ const { chromium } = require('playwright');
     await page.click('#cfgX');
     assert.equal(await page.evaluate(() => WB._cfg.prov), 'openai');
 
-    await page.setInputFiles('#wbFile', path.join(__dirname, 'fixtures', 'person.png'));
+    await require('./fixtures/member-uploads').memberUploads(page);
+    await page.evaluate(()=>PoseWearAccount.refresh());
+    await page.setInputFiles('#wbFile', {name:'person.png',mimeType:'image/png',buffer:require('node:fs').readFileSync(path.join(__dirname,'fixtures/person.png'))});
     await page.waitForFunction(() => WB._W.persons.length === 1);
     const firstQuick = await page.evaluate(async () => {
       const groups = { pose: APP.DATA.pose.slice(0, 2) };

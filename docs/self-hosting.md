@@ -30,6 +30,10 @@ bootstrap-admin 仅在没有管理员时执行，从环境读取用户名和密�
 
 Linux DO 登录升级先备份数据库，执行 `migrate`，再更新 API、管理端、前台发布版本及 Nginx，并重启 API 载入新增 Casbin 权限。迁移为现有888管理员角色幂等增加“登录设置”菜单和两个配置接口，不重建管理员或覆盖其他角色。首次安装由 bootstrap-admin 初始化同一菜单。
 
+成员检索与登录记录升级同样先执行`migrate`：增加`pw_members`注册/最近登录IP、最近登录时间、累计次数及索引，新增`pw_member_logins`，并为888角色幂等加入`GET /members/:id/logins`权限。更新API和管理端，发布前台的绑定提示与隐私说明；不重建账号、不迁移或合并已有独立身份，原18+审批保留。历史IP留空，登录次数从新记录开始累计；MySQL备份必须包含登录记录表。
+
+部署须将实际反向代理地址列入`POSEWEAR_TRUSTED_PROXIES`；当前Docker网络应按可信API前置代理配置，Nginx传递`X-Real-IP`/`X-Forwarded-For`，应用仅接受已信任代理提供的转发来源。不要为获得IP而信任任意来源。验收密码登录及Linux DO回调后的注册IP/最近登录IP与实际浏览器来源一致；本地单元模拟不能代替生产代理链验收。
+
 每日免费生图升级同样先执行 `node scripts/go.mjs migrate`，再构建管理端、发布前台并重启 API。迁移增加三个 `pw_free_generation_*` MySQL 表以及888角色的“免费生图”菜单和 GET/PUT 配置权限，不重新初始化管理员。首次安装的 bootstrap-admin 包含同一菜单。默认关闭、每日次数为0，迁移不会自动调用服务商。
 
 后台“免费生图”填写 Base URL、API Key、模型、每日次数（1–10000）和参考图协议（`images/edits` multipart 或 `images/generations` JSON）；无参考图固定用 generations，每次仅生成一张。Base URL 不带 query、fragment 或账号密码，缺少版本路径时追加 `/v1`；连接禁止内网地址及重定向。API Key 使用现有主密钥加密，读取仅返回是否配置，留空保留原值。配置保存后对新请求生效，修改配置不重置当天已用次数。
@@ -84,6 +88,10 @@ R2 凭据使用环境中的 POSEWEAR_R2_ENDPOINT、POSEWEAR_R2_BUCKET、POSEWEAR
 Go 同时返回同版本 HTML 和 CSP，Nginx 保留响应头，切换不依赖 Nginx 重载。nginx-headers.conf 是可审查的发布产物。共享指纹资源保留，HTML、SW 和清单重新验证，图片及指纹资源缓存一年，账号和代理不缓存。
 
 ## 备份和恢复
+
+用户私有素材升级先备份 MySQL 和 site-data，执行 `migrate` 幂等新增 `pw_user_materials`、`pw_user_material_audits` 与888管理员菜单/接口权限，再更新 API、管理端并发布前台。私有图片使用现有 site-data 中的 `/data/private-media`（由 `POSEWEAR_DATA` 决定），不需要 R2 新配置。目录不得被 Nginx、CDN 或公共静态服务映射；读写必须经过 Go 会话或管理员 JWT/Casbin。SW 不缓存相关 `/api/` 请求。多实例部署必须共享私有媒体卷。
+
+备份恢复须包含私有素材两张表与 `private-media` 全部文件。用户从列表移除不会删除后台文件；禁用记录也保留。上传正常失败清理本次暂存；进程异常退出可能遗留 `.upload-*` 暂存目录或未入库的 UUID 目录，它们不可经API读取，应在核验数据库、停止上传并完成备份后人工清理。禁止按发布版本清理策略删除私有素材目录。
 
 备份 MySQL、site-data 卷、部署配置、TLS 私钥及 API 加密主密钥，分别加密保存到服务器外。Redis 丢失会使用户退出，不删除 MySQL 数据。
 

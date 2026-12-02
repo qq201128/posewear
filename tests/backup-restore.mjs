@@ -41,6 +41,7 @@ async function manifest(root){
     }
   }
   for(const name of ['media','releases','shared'])await walk(path.join(root,name));
+  try{await walk(path.join(root,'private-media'))}catch(error){if(error.code!=='ENOENT')throw error}
   result['current.json']=createHash('sha256').update(await readFile(path.join(root,'current.json'))).digest('hex');
   return result;
 }
@@ -62,7 +63,9 @@ try{
   }
   const originalFiles=await manifest(data),archive=path.join(temp,'site.tar'),restored=path.join(temp,'restored');
   const {mkdir}=await import('node:fs/promises');await mkdir(restored);
-  run('tar',['-cf',archive,'-C',data,'media','releases','shared','current.json']);
+  const directories=['media','releases','shared','current.json'];
+  if(Object.keys(originalFiles).some(name=>name.startsWith('private-media/')))directories.push('private-media');
+  run('tar',['-cf',archive,'-C',data,...directories]);
   run('tar',['-xf',archive,'-C',restored]);
   assert.deepEqual(await manifest(restored),originalFiles,'Restored files differ');
   const current=JSON.parse(await readFile(path.join(restored,'current.json'),'utf8'));

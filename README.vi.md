@@ -18,6 +18,8 @@ Mô tả trong Studio có hàng riêng toàn chiều rộng, tự xuống dòng,
 
 Tài khoản hỗ trợ đăng ký, đăng nhập bằng tên người dùng/mật khẩu và tùy chọn đăng nhập, liên kết Linux DO. Quản trị viên cấu hình thông tin ứng dụng tại “登录设置”; cần chạy di chuyển cơ sở dữ liệu trước khi nâng cấp. Xem [tài liệu tài khoản](docs/accounts.md). Không hiển thị nút Google và Apple chưa được tích hợp.
 
+Liên kết tài khoản hiện có giữ quyền 18+ và dữ liệu cũ; tài khoản Linux DO mới vẫn cần gửi đơn. Trang quản trị dùng một bảng phân trang và khung chi tiết, lọc theo danh tính, IP, ngày tạo và trạng thái. Ghi IP đăng ký, thời gian/IP/phương thức/trình duyệt và số lần đăng nhập thành công; không tạo giả IP lịch sử. Chạy migrate trước và sao lưu cả pw_member_logins.
+
 Trang tài khoản khách trên máy tính dùng hai cột gọn ở giữa: đăng nhập/đăng ký bên trái, API, tùy chọn nội dung và liên kết cá nhân xếp dọc bên phải; nhãn nhập luôn hiện, hình minh họa và công tắc nhỏ hơn. Kiểm tra: `node tests/account-guest-regressions.js`.
 
 Trang đã đăng nhập căn giữa tối đa 1248px, thanh bên 168px, ảnh đại diện 56px và chữ, thẻ, nút gọn hơn. Phân biệt thông báo Linux DO thành công với lỗi ủy quyền. Kiểm tra: `node tests/account-member-regressions.js` và `node tests/account-oauth-regressions.js`.
@@ -209,7 +211,8 @@ Mở `http://127.0.0.1:8787/`. Duyệt thư viện, lưu yêu thích và sao ch�
 
 - **Tài khoản tùy chọn**: đăng ký và đăng nhập bằng tên người dùng và mật khẩu, không cần email. Khách vẫn dùng được các tính năng cũ.
 - **Trang cá nhân**: trang khách cung cấp đăng nhập, API, tùy chọn và nội dung cá nhân; trang đã đăng nhập dùng bố cục thanh bên gọn ở giữa, thông tin tài khoản thật, trạng thái đồng bộ/API, giao diện và ngôn ngữ dùng chung, liên kết cá nhân. Giữ Linux DO, đổi mật khẩu, đăng xuất, nhập dữ liệu và thử lại đồng bộ. API đã cấu hình không đồng nghĩa kết nối đã được kiểm tra. Đồng bộ mục yêu thích, tư liệu và tùy chọn; mã hóa khóa API. Google/Apple chưa được tích hợp.
-- **Ảnh trên thiết bị**: lịch sử duyệt, ảnh đã tạo và ảnh tải lên lưu riêng theo tài khoản trên thiết bị hiện tại. Xóa dữ liệu trình duyệt không xóa dữ liệu tài khoản đám mây.
+- **Tư liệu của tôi**: tải ảnh người và trang phục cần đăng nhập, lưu vào tài khoản để dùng trên nhiều thiết bị và chỉ chủ sở hữu được sử dụng. Quản trị viên có thể xem, tải xuống và vô hiệu hóa; tư liệu đã gỡ vẫn được giữ trên máy chủ. JPG/PNG/WebP được chuyển thành ảnh thu nhỏ/xem trước WebP chuẩn, giữ bản gốc và dùng các trường dữ liệu hiện có có thể sửa. Ảnh lưu trên volume riêng tư. Chạy migrate rồi cập nhật API, giao diện và trang quản trị; ảnh cục bộ cũ không tự di chuyển.
+- **Lịch sử trên thiết bị**: lịch sử duyệt và tạo ảnh lưu theo tài khoản trên thiết bị hiện tại. Xóa dữ liệu trình duyệt không xóa dữ liệu tài khoản đám mây.
 
 Cấu hình MySQL, Redis và các biến bí mật trước khi chạy migration và khởi tạo quản trị viên. Xem [tự triển khai](docs/self-hosting.md) và [API tài khoản](docs/accounts.md).
 

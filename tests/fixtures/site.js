@@ -24,6 +24,13 @@ async function openQuick(page) {
 }
 
 async function openStudioPanel(page, id) {
+  if (id === 'studioReferences' && await page.locator('#studioOptions').getAttribute('open') !== null) {
+    if (await page.locator('#studioManageReferences').isVisible()) {
+      await page.locator('#studioManageReferences').click();
+      return;
+    }
+    await page.locator('#studioOptions > summary').click();
+  }
   if (await page.locator('#studio').getAttribute('data-result') === 'true') await page.locator('#wbResultAdd').click();
   await page.waitForFunction(()=>document.body.classList.contains('studio-empty')===(document.querySelector('#wbBoardCards').childElementCount===0));
   if (await page.locator('body.studio-empty').count()) {

@@ -25,7 +25,7 @@ func (s *Service) resolveLinuxDOMember(ctx context.Context, flow linuxDOState, i
 		if flow.Bind {
 			member, err = bindLinuxDOMember(tx, flow, identity)
 		} else {
-			member, err = loginLinuxDOMember(tx, identity)
+			member, err = loginLinuxDOMember(tx, identity, flow.ClientIP)
 		}
 		return err
 	})
@@ -42,6 +42,10 @@ func bindLinuxDOMember(tx *gorm.DB, flow linuxDOState, identity linuxDOUser) (Me
 	if err := tx.Model(&Member{}).Where("linuxdo_id = ?", identity.ID).Count(&count).Error; err != nil {
 		return member, err
 	}
+	if member.LinuxDOID != nil && *member.LinuxDOID == identity.ID {
+		member.LinuxDOUsername = identity.Username
+		return member, tx.Model(&member).Update("linuxdo_username", identity.Username).Error
+	}
 	if member.LinuxDOID != nil || count != 0 {
 		return member, errLinuxDOBinding
 	}
@@ -49,7 +53,7 @@ func bindLinuxDOMember(tx *gorm.DB, flow linuxDOState, identity linuxDOUser) (Me
 	return member, tx.Save(&member).Error
 }
 
-func loginLinuxDOMember(tx *gorm.DB, identity linuxDOUser) (Member, error) {
+func loginLinuxDOMember(tx *gorm.DB, identity linuxDOUser, ip string) (Member, error) {
 	var member Member
 	err := tx.Clauses(clause.Locking{Strength: "UPDATE"}).First(&member, "linuxdo_id = ?", identity.ID).Error
 	if err != nil && !errors.Is(err, gorm.ErrRecordNotFound) {
@@ -58,7 +62,7 @@ func loginLinuxDOMember(tx *gorm.DB, identity linuxDOUser) (Member, error) {
 	if errors.Is(err, gorm.ErrRecordNotFound) {
 		id := uuid.NewString()
 		member = Member{ID: id, Username: "ld_" + strings.ReplaceAll(id, "-", "")[:26], Name: identity.Name,
-			LinuxDOID: &identity.ID, LinuxDOUsername: identity.Username, Enabled: true}
+			LinuxDOID: &identity.ID, LinuxDOUsername: identity.Username, Enabled: true, RegistrationIP: ip}
 		return member, tx.Create(&member).Error
 	}
 	if !member.Enabled {

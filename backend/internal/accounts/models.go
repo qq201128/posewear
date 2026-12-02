@@ -14,7 +14,11 @@ type Member struct {
 	LinuxDOUsername  string     `json:"-" gorm:"column:linuxdo_username;size:100"`
 	Enabled          bool       `json:"enabled"`
 	SessionVersion   uint64     `json:"-"`
-	CreatedAt        time.Time  `json:"createdAt"`
+	CreatedAt        time.Time  `json:"createdAt" gorm:"index"`
+	RegistrationIP   string     `json:"-" gorm:"size:45;index"`
+	LastLoginIP      string     `json:"-" gorm:"size:45;index"`
+	LastLoginAt      *time.Time `json:"-" gorm:"index"`
+	LoginCount       uint64     `json:"-" gorm:"not null;default:0"`
 	AdultStatus      string     `json:"adultStatus" gorm:"size:16;not null;default:none"`
 	AdultRequestedAt *time.Time `json:"adultRequestedAt"`
 	AdultConfirmedAt *time.Time `json:"-"`

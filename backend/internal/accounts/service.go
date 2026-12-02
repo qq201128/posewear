@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"errors"
 	"io"
+	"log"
 	"net/http"
 	"net/url"
 	"regexp"
@@ -29,6 +30,7 @@ type Config struct {
 	OAuthHTTPClient          *http.Client
 	FreeGenerationHTTPClient *http.Client
 	FreeGenerationNow        func() time.Time
+	ValidateMaterialKeys     func(context.Context, string, []string) error
 }
 type Service struct {
 	DB     *gorm.DB
@@ -54,7 +56,7 @@ func New(db *gorm.DB, r *redis.Client, cfg Config) (*Service, error) {
 	return &Service{db, r, cfg, make(chan struct{}, 4)}, nil
 }
 func (s *Service) Migrate(ctx context.Context) error {
-	return s.DB.WithContext(ctx).AutoMigrate(&Member{}, &Personal{}, &APIConfig{}, &LinuxDOSettings{}, &FreeGenerationSettings{}, &FreeGenerationUsage{}, &FreeGenerationRequest{})
+	return s.DB.WithContext(ctx).AutoMigrate(&Member{}, &MemberLogin{}, &Personal{}, &APIConfig{}, &LinuxDOSettings{}, &FreeGenerationSettings{}, &FreeGenerationUsage{}, &FreeGenerationRequest{})
 }
 func fail(c *gin.Context, status int, msg string) {
 	c.AbortWithStatusJSON(status, gin.H{"code": status, "data": nil, "msg": msg})
@@ -105,6 +107,9 @@ type session struct {
 }
 
 func (s *Service) issue(c *gin.Context, m Member) error {
+	return s.issueLogin(c, m, "password")
+}
+func (s *Service) issueLogin(c *gin.Context, m Member, method string) error {
 	b, e := randomBytes(32)
 	if e != nil {
 		return e
@@ -112,6 +117,11 @@ func (s *Service) issue(c *gin.Context, m Member) error {
 	token := base64.RawURLEncoding.EncodeToString(b)
 	if e = s.Redis.Set(c.Request.Context(), sessionKey(token), marshal(session{m.ID, m.SessionVersion}), s.Config.SessionTTL).Err(); e != nil {
 		return e
+	}
+	if e = s.recordLogin(c, m, method); e != nil {
+		log.Printf("Member login record failed: %v", e)
+		cleanup := s.Redis.Del(context.WithoutCancel(c.Request.Context()), sessionKey(token)).Err()
+		return errors.Join(e, cleanup)
 	}
 	c.SetSameSite(http.SameSiteLaxMode)
 	c.SetCookie("pw_session", token, int(s.Config.SessionTTL.Seconds()), "/", "", strings.HasPrefix(s.Config.Site, "https:"), true)
@@ -160,7 +170,7 @@ func (s *Service) required(c *gin.Context) {
 	c.Next()
 }
 func current(c *gin.Context) Member { return c.MustGet("member").(Member) }
-func (s *Service) Register(engine *gin.Engine) {
+func (s *Service) Register(engine *gin.Engine) *gin.RouterGroup {
 	g := engine.Group("/api/app", s.origin)
 	g.POST("/auth/register", func(c *gin.Context) { s.authenticate(c, true) })
 	g.POST("/auth/login", func(c *gin.Context) { s.authenticate(c, false) })
@@ -194,6 +204,7 @@ func (s *Service) Register(engine *gin.Engine) {
 	private.POST("/me/api-key", s.revealKey)
 	private.GET("/me/free-generation", s.readFreeGeneration)
 	private.POST("/me/free-generation", s.generateFree)
+	return private
 }
 
 var username = regexp.MustCompile(`^[a-zA-Z0-9_.]{3,30}$`)
@@ -230,7 +241,12 @@ func (s *Service) authenticate(c *gin.Context, register bool) {
 			fail(c, 500, "密码处理失败")
 			return
 		}
-		m = Member{ID: uuid.NewString(), Username: strings.ToLower(input.Username), Name: input.Username, PasswordHash: hash, Enabled: true}
+		ip, err := loginIP(c)
+		if err != nil {
+			fail(c, 400, "登录来源地址无效")
+			return
+		}
+		m = Member{ID: uuid.NewString(), Username: strings.ToLower(input.Username), Name: input.Username, PasswordHash: hash, Enabled: true, RegistrationIP: ip}
 		if e = db.Create(&m).Error; e != nil {
 			var count int64
 			if db.Model(&Member{}).Where("username = ?", m.Username).Count(&count).Error == nil && count > 0 {

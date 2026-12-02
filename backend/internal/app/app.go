@@ -18,6 +18,7 @@ import (
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/pipeline"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/proxy"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/publishing"
+	"github.com/flipped-aurora/gin-vue-admin/server/internal/usermaterials"
 	"github.com/flipped-aurora/gin-vue-admin/server/middleware"
 	"github.com/gin-gonic/gin"
 	"github.com/redis/go-redis/v9"
@@ -35,6 +36,7 @@ type Runtime struct {
 	Accounts         *accounts.Service
 	Catalog          *catalog.Service
 	Publisher        *publishing.Worker
+	UserMaterials    *usermaterials.Service
 	Root, Data, Site string
 }
 
@@ -114,14 +116,25 @@ func Open(ctx context.Context) (*Runtime, error) {
 	global.GVA_REDIS = r
 	global.GVA_REDISList = map[string]redis.UniversalClient{}
 	initialize.SetupHandlers()
-	a, e := accounts.New(db, r, accounts.Config{Site: site, EncryptionKey: key})
+	materials := usermaterials.New(db, data, site)
+	materials.AllowUpload = func(ctx context.Context, owner string) error {
+		count, err := r.Eval(ctx, `local n=redis.call('INCR',KEYS[1]);if n==1 then redis.call('EXPIRE',KEYS[1],60) end;return n`, []string{"pw:upload:" + owner}).Int()
+		if err != nil {
+			return fmt.Errorf("上传限流服务不可用: %w", err)
+		}
+		if count > 10 {
+			return usermaterials.ErrUploadLimited
+		}
+		return nil
+	}
+	a, e := accounts.New(db, r, accounts.Config{Site: site, EncryptionKey: key, ValidateMaterialKeys: materials.ValidateKeys})
 	if e != nil {
 		return nil, e
 	}
 	c := &catalog.Service{DB: db}
 	w := &publishing.Worker{DB: db, Config: publishing.Config{Root: data, Repository: root, Site: site, AssetHost: value("POSEWEAR_ASSET_HOST", "https://pwimg.0vo.pro")}}
 	c.EnqueueRollback = w.Rollback
-	return &Runtime{db, r, a, c, w, root, data, site}, nil
+	return &Runtime{DB: db, Redis: r, Accounts: a, Catalog: c, Publisher: w, UserMaterials: materials, Root: root, Data: data, Site: site}, nil
 }
 func (r *Runtime) Close() {
 	if db, e := r.DB.DB(); e == nil {
@@ -151,6 +164,15 @@ func Run(ctx context.Context, args []string) error {
 			return e
 		}
 		if e = r.Catalog.Migrate(ctx); e != nil {
+			return e
+		}
+		if e = r.UserMaterials.Migrate(ctx); e != nil {
+			return e
+		}
+		if e = r.migrateMemberLoginsAdmin(ctx); e != nil {
+			return e
+		}
+		if e = r.migrateUserMaterialsAdmin(ctx); e != nil {
 			return e
 		}
 		if e = r.migrateLoginSettingsAdmin(ctx); e != nil {
@@ -220,11 +242,17 @@ func (r *Runtime) Router() (*gin.Engine, error) {
 		}
 		c.JSON(200, gin.H{"code": 0, "data": gin.H{"needInit": false}, "msg": "数据库已初始化"})
 	})
-	r.Accounts.Register(engine)
+	memberRoutes := r.Accounts.Register(engine)
+	if r.UserMaterials != nil {
+		r.UserMaterials.RegisterMember(memberRoutes)
+	}
 	engine.GET("/api/app/catalog/:name", r.adultCatalog)
 	private := engine.Group("/api/admin", middleware.JWTAuth(), middleware.CasbinHandler())
 	r.Accounts.RegisterAdmin(private)
 	r.Catalog.RegisterAdmin(private)
+	if r.UserMaterials != nil {
+		r.UserMaterials.RegisterAdmin(private)
+	}
 	if e := r.registerUploads(private); e != nil {
 		return nil, e
 	}

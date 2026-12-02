@@ -52,6 +52,7 @@
     window.APP?.resetAccountWorkspace?.();
     window.WB?.resetAccount?.();
     window.HIS?.resetAccount?.();
+    window.PoseWearUserMaterials?.reset(next?.id || null);
     configMeta = null;
     stateRevision = configRevision = 0;
     conflict = null;
@@ -102,6 +103,7 @@
       status = 'error'; error = failure.message;
     }
     emit();
+    if (window.APP?.st.tab === 'studio') window.WB?.show();
   }
   function schedule() {
     clearTimeout(timer);
@@ -274,6 +276,7 @@
       if (window.WB?.busy()) throw new Error('请等待当前生成完成后再切换账号');
       if (bind) {
         if (!user || status !== 'ready') throw new Error('请先登录账号');
+        if (user.linuxdo?.bound === true) throw new Error('当前账号已绑定 Linux DO，无需再次授权绑定');
         await flush();
         if (inFlight || conflict || localStorage.getItem(pendingKey())) throw new Error('请先完成账号同步后再授权');
       }

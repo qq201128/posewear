@@ -127,6 +127,10 @@ func TestRealMySQLRedisAccounts(t *testing.T) {
 	}
 	one := request(a, "POST", "/api/app/auth/register", map[string]string{"username": "TesterOne", "password": "strong-test-password"}, 200)
 	id := one["user"].(map[string]any)["id"].(string)
+	var loginMember accounts.Member
+	if err := db.First(&loginMember, "id = ?", id).Error; err != nil || loginMember.RegistrationIP != "127.0.0.1" || loginMember.LastLoginIP != "127.0.0.1" || loginMember.LoginCount != 1 {
+		t.Fatal("registration login metadata missing", err, loginMember.LoginCount)
+	}
 	request(b, "POST", "/api/app/auth/register", map[string]string{"username": "TesterTwo", "password": "strong-test-password"}, 200)
 	state := accounts.DefaultState()
 	state.Favorites = []string{"p:known"}

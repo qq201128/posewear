@@ -98,6 +98,11 @@ func (r *Runtime) remoteMedia(c *gin.Context) {
 	c.Header("Content-Type", contentType)
 	c.Header("X-PoseWear-Media-Source", "origin")
 	c.Header("Cache-Control", "no-store")
+	// This handler runs as Gin NoRoute, which pre-sets status 404 before the
+	// handler runs; writing the body without an explicit status would keep
+	// 404 despite a successful origin response. Local files avoid this only
+	// because http.ServeFile writes 200 itself.
+	c.Status(http.StatusOK)
 	if _, e = io.Copy(c.Writer, http.MaxBytesReader(c.Writer, reply.Body, 64<<20)); e != nil {
 		_ = c.Error(e)
 	}

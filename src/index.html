@@ -865,7 +865,7 @@
     </nav>
     <header class="account-heading"><svg class="account-heading-icon" viewBox="0 0 48 56" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="15" r="10"/><path d="M6 47v-5c0-16 36-16 36 0v5Z"/></svg><div><h1 id="accountTitle" tabindex="-1">个人中心</h1><p>账号、创作服务与个人偏好</p></div></header>
     <div class="account-grid">
-      <section class="account-card" aria-labelledby="accountIdentityTitle">
+      <section class="account-card" id="accountOverview" data-account-page="overview" aria-labelledby="accountIdentityTitle">
         <h2 id="accountIdentityTitle"><svg class="account-section-icon" viewBox="0 0 28 28" aria-hidden="true" fill="currentColor"><circle cx="14" cy="8" r="5"/><path d="M4 24c-3-12 23-12 20 0-2 3-18 3-20 0Z"/></svg>我的账号</h2>
         <div id="accountGuest">
           <div class="account-mobile-summary">
@@ -902,6 +902,7 @@
           </details>
           <div class="account-actions"><button id="accountSignOut" type="button" data-account-action>退出登录</button></div>
         </div>
+        <div id="accountFeedback" class="account-feedback">
         <p class="account-message" id="accountMessage" role="status"></p>
         <p class="account-message" id="accountOAuthMessage" role="status"></p>
         <p class="account-message" id="accountOAuthError" role="status"></p>
@@ -912,12 +913,13 @@
         <div id="accountConflict" hidden><p>请选择要保留的数据版本。</p><div class="account-actions">
           <button id="accountUseCloud" type="button" data-account-action>使用云端</button><button id="accountUseLocal" type="button" data-account-action>覆盖为本机</button>
         </div></div>
+        </div>
       </section>
-      <section class="account-card" aria-labelledby="accountApiTitle">
+      <section class="account-card" id="accountApi" data-account-page="overview" aria-labelledby="accountApiTitle">
         <h2 id="accountApiTitle"><svg class="account-section-icon account-guest-only" viewBox="0 0 28 28" aria-hidden="true" fill="currentColor"><path d="m14 1 12 7v13l-12 7L2 21V8Z"/><path d="m4 9 10 5 10-5M14 14v11M9 6l10 6v7" fill="none" stroke="white" stroke-width="1.6"/></svg><span class="account-guest-only">生图 API 设置</span><span class="account-member-only account-member-title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 9 5v10l-9 5-9-5V7Zm-9 5 9 5 9-5m-9 5v10"/></svg><span>API 配置状态</span></span><button id="accountMemberApiBadge" class="account-member-only" type="button" title="配置生图服务"></button></h2>
         <div class="account-api-body"><img class="account-api-art" src="account-api-art.png" alt="" width="200" height="140"><strong id="accountApiStatus">未配置 API</strong><p id="accountApiHint"></p><div class="account-actions"><button id="accountApiOpen" type="button">配置生图服务</button></div></div>
       </section>
-      <section class="account-card" id="accountPreferences" aria-labelledby="accountPreferenceTitle">
+      <section class="account-card" id="accountPreferences" data-account-page="preferences" aria-labelledby="accountPreferenceTitle">
         <h2 id="accountPreferenceTitle"><svg class="account-section-icon account-guest-only" viewBox="0 0 28 28" aria-hidden="true" fill="currentColor"><path d="M14 2C-1 2-3 25 12 27c6 1 3-5 4-7 1-3 10 1 11-6C28 7 21 2 14 2Z"/><g fill="white"><circle cx="7" cy="13" r="1.8"/><circle cx="10" cy="7" r="1.8"/><circle cx="17" cy="6.5" r="1.8"/><circle cx="23" cy="11" r="1.8"/></g></svg><span class="account-guest-only">内容与外观</span><span class="account-member-only account-member-title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 3 1-2h4l1 2 2 1 2-1 2 3-1 2v3l2 1v4l-2 1-1 2 1 2-3 2-2-1h-3l-1 2H8l-1-2-2-1-2 1-2-3 1-2v-3l-2-1V9l2-1 1-2-1-2 3-2 2 1Z" transform="translate(2 1) scale(.85)"/><circle cx="12" cy="12" r="4"/></svg><span>偏好设置</span></span></h2>
         <div class="account-member-only account-member-settings">
           <div class="account-member-setting"><span>界面主题</span><div id="accountMemberThemes" role="group" aria-label="界面主题"><button type="button" data-account-theme="light" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg><span>浅色</span></button><button type="button" data-account-theme="dark" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10Z"/></svg><span>深色</span></button></div></div>
@@ -928,7 +930,7 @@
           <div class="account-row"><span class="account-adult-copy"><span class="account-adult-label">18+ 内容显示</span><small class="account-adult-hint">开启后将显示成人内容</small></span><div id="accountAdult"><button id="adultSw" class="asw" type="button" role="switch" aria-checked="false" aria-label="显示成人向内容（18+）" title="成人向内容，默认关闭"><span class="trk" aria-hidden="true"><span class="kn"></span></span></button></div></div>
         </details>
       </section>
-      <section class="account-card" aria-labelledby="accountDataTitle">
+      <section class="account-card" id="accountLinks" data-account-page="links" aria-labelledby="accountDataTitle">
         <h2 id="accountDataTitle"><svg class="account-section-icon" viewBox="0 0 28 28" aria-hidden="true" fill="currentColor"><path d="M6 2h16a2 2 0 0 1 2 2v22l-10-7-10 7V4a2 2 0 0 1 2-2Z"/></svg>个人内容</h2>
         <div class="account-links"><button type="button" data-go="fav"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 5.2a5.5 5.5 0 0 0-7.8 0L12 6.3l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 22l8.8-9a5.5 5.5 0 0 0 0-7.8Z"/></svg></i><b>我的收藏</b><span>›</span></button>
           <button type="button" data-go="recent"><i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v7l4 2"/></svg></i><b>最近浏览</b><span>›</span></button><button type="button" data-go="history"><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2" width="15" height="20" rx="1.5"/><path d="M8 7h9M8 11h9M8 15h9M8 18h7"/></svg></i><b>生成记录</b><span>›</span></button></div>

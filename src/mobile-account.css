@@ -70,6 +70,15 @@
   body.accountview #accountMember > .account-actions { display: none; }
   body.accountview:is(.account-guest,.account-member) #accountPasswordPanel > summary { margin-top: 16px; min-height: 44px; }
 }
+@media(max-width:1023px) {
+  body.accountview.account-member #accountSec .account-member-nav { display: flex; position: relative; gap: 4px; margin-bottom: 16px; overflow-x: auto; }
+  body.accountview.account-member #accountSec .account-member-nav button { flex: none; flex-direction: row; gap: 6px; min-height: 42px; padding: 9px 12px; font-size: 13px; white-space: nowrap; }
+  body.accountview.account-member #accountSec .account-member-nav svg { width: 18px; height: 18px; }
+  body.accountview.account-member #accountSec .account-grid { display: grid; grid-template-columns: minmax(0,1fr); }
+  body.accountview.account-member #accountSec .account-grid > [data-account-page]:not([hidden]) { display: block; grid-column: 1; grid-row: auto; }
+  body.accountview.account-member #mobileAccountSettings,
+  body.accountview.account-member #accountSec:not([data-account-view=overview]) #mobileAccountContent { display: none; }
+}
 @media(max-width:359px) {
   .mobile-membership-banner { flex-wrap: wrap; }
   .mobile-membership-banner > div { flex-basis: calc(100% - 54px); }

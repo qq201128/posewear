@@ -63,6 +63,7 @@ const prefs={theme:'light',uiLocale:'zh',lang:'zh',tl:'zh',copyRefs:true,adult:f
     user={id:'adult-member',username:'adult-member',createdAt:'2026-12-01',adultAccess:{status:'none'}};
     await page.evaluate(()=>PoseWearAccount.refresh());
     assert.equal(await page.locator('#adultSw').isVisible(),false,'Changing identity collapses content access');
+    await page.locator('[data-account-section=preferences]').click();
     await page.locator('#accountContentAccess > summary').click();
     await page.locator('#adultSw').click();await page.locator('#ageY').click();
     await page.waitForFunction(()=>PoseWearAccount.getSnapshot().user.adultAccess.status==='pending');

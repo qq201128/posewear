@@ -30,7 +30,7 @@
   let placed = false, countRequest = 0;
 
   function place() {
-    const next = narrow.matches;
+    const next = narrow.matches && !PoseWearAccount.getSnapshot().user;
     if (placed === next) return;
     placed = next;
     if (next) slots.forEach(({element})=>$('#mobileAccountSettingsBody').append(element));
@@ -61,6 +61,7 @@
   }
   function syncIdentity(state) {
     const user=state.user;
+    place();
     $('#accountMobileLogin').disabled=state.status==='loading';
     const avatar=$('.account-mobile-avatar');
     avatar.innerHTML=icon('<circle cx="12" cy="7" r="4"/><path d="M4 22v-3a8 8 0 0 1 16 0v3H4Z"/>');

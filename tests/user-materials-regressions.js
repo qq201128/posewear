@@ -81,6 +81,7 @@ async function setup(browser, initial = null) {
     const copied=await page.evaluate(async()=>{let output;Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async text=>{output=text;}}});await WB.copyStudioBrief('test prompt',WB._W,'en');return output;});
     assert.ok(copied.includes('Attach this image separately.'));assert.ok(!copied.includes('/api/app/me/materials'));
     await page.evaluate(()=>APP.setTab('account'));
+    await page.locator('[data-account-section=materials]').click();
     await page.waitForSelector('#myMaterialGrid [data-edit]');await page.locator('#myMaterialGrid [data-edit]').click();
     await page.locator('#myMaterialEdit [name=ti]').fill('Private portrait');
     await page.locator('#myMaterialEdit [name=en]').fill('portrait reference');
@@ -91,6 +92,7 @@ async function setup(browser, initial = null) {
       await page.setViewportSize({width,height:1100});await page.evaluate(locale=>PWLocale.select(locale),locale);
       await page.locator('#myMaterials').scrollIntoViewIfNeeded();
       assert.equal(await page.locator('#myMaterials').isVisible(),true,'my materials visible on mobile');
+      await page.waitForFunction(()=>{const bounds=document.querySelector('[data-account-section=materials]').getBoundingClientRect();return bounds.x>=0 && bounds.right<=innerWidth+1;});
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,`overflow ${width}/${locale}`);
     }
     const output=path.join(__dirname,'../.local/user-materials-qa');fs.mkdirSync(output,{recursive:true});
@@ -98,6 +100,7 @@ async function setup(browser, initial = null) {
     await page.setViewportSize({width:1440,height:1100});await page.evaluate(()=>PWLocale.select('zh'));
     await page.screenshot({path:path.join(output,'desktop.png'),fullPage:true});
     const second=await setup(browser,'alice');await second.page.evaluate(()=>APP.setTab('account'));
+    await second.page.locator('[data-account-section=materials]').click();
     await second.page.waitForSelector('#myMaterialGrid [data-use]');assert.equal(await second.page.locator('#myMaterialGrid strong').textContent(),'Private portrait');
     await second.page.locator('#myMaterialType').selectOption('costume');
     await second.page.waitForFunction(()=>document.querySelector('#myMaterialGrid strong')?.textContent==='dress');
@@ -106,6 +109,7 @@ async function setup(browser, initial = null) {
     await second.page.locator('[data-private-source=private]').click();
     await second.page.waitForSelector('#pkG [data-k^="r:user_"]');await second.page.locator('#pkX').click();
     const third=await setup(browser,'bob');await third.page.evaluate(()=>APP.setTab('account'));
+    await third.page.locator('[data-account-section=materials]').click();
     await third.page.waitForSelector('#myMaterials');assert.equal(await third.page.locator('#myMaterialGrid [data-use]').count(),0);
     await second.page.evaluate(()=>APP.setTab('account'));await second.page.locator('#myMaterialType').selectOption('costume');
     await second.page.waitForSelector('#myMaterialGrid [data-remove]');second.page.once('dialog',dialog=>dialog.accept());await second.page.locator('#myMaterialGrid [data-remove]').click();

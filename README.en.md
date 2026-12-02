@@ -22,11 +22,11 @@ Linking an existing account preserves its 18+ approval and personal data; a new 
 
 The guest account page uses a centered compact desktop layout: sign-in/registration on the left, API, content preferences and personal links stacked on the right, with visible field labels and smaller artwork/switches. Check: `node tests/account-guest-regressions.js`.
 
-The signed-in account uses a centered settings layout capped at 1248px, a 168px sidebar, a 56px avatar and compact typography, cards and actions. Linux DO success and authorization errors have distinct statuses. Check: `node tests/account-member-regressions.js` and `node tests/account-oauth-regressions.js`.
+The signed-in account uses a centered layout capped at 1248px, a 168px sidebar and a 56px avatar. Account, security, preferences, personal links and references have separate content pages; only the selected page contributes to document height, with horizontal navigation on mobile. API status stays in Account; password and Linux DO linking move to Security, content access to Preferences, and references load on demand. Check: `node tests/account-member-regressions.js` and `node tests/account-oauth-regressions.js`.
 
 “My” now opens the personal center directly. Favorites, recent views and generation history remain visible as local navigation throughout the personal area, with localized mobile, keyboard and browser-history support. Check: `node tests/personal-navigation-regressions.js`.
 
-18+ references are hidden and unusable by default. Access is tucked into the collapsed “Content access” section in My account, inside “System settings” on mobile; the header no longer shows an 18+ button. Sign in, confirm your age, obtain administrator approval and explicitly enable access. Local flags and saved history cannot grant access. Admins can approve, reject and revoke requests. Database migration and republishing are required; see [accounts](docs/accounts.md).
+18+ references are hidden and unusable by default. Signed-in access is tucked into “My account → Preferences → Content access”; guests on mobile first open “System settings”. The header has no 18+ button. Sign in, confirm your age, obtain administrator approval and explicitly enable access. Local flags and saved history cannot grant access. Admins can approve, reject and revoke requests. Database migration and republishing are required; see [accounts](docs/accounts.md).
 
 Pose and depth-pose libraries share the same sensitive categories, including legacy records with missing flags. Each exposes 98 public references; 190 require approval and explicit activation. Deploying this fix requires republishing catalogs and media permissions.
 

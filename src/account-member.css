@@ -17,7 +17,7 @@ body.accountview.account-member .account-member-nav { display: grid; gap: 4px; p
 .account-member-nav button[aria-current]:hover { background: var(--acs); }
 .account-member-nav svg { width: 18px; height: 18px; flex: none; }
 .account-member-nav .account-nav-user { fill: currentColor; stroke: none; }
-body.accountview.account-member .account-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; }
+body.accountview.account-member .account-grid { grid-template-columns: minmax(0,1fr); gap: 16px; min-width: 0; }
 body.accountview.account-member .account-grid > section:nth-child(n) { grid-column: auto; grid-row: auto; display: block; }
 body.accountview.account-member .account-grid > section:is(:first-child,:nth-child(4)) { grid-column: 1 / -1; }
 body.accountview.account-member .account-card { padding: 22px 24px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg2); box-shadow: none; }
@@ -89,6 +89,12 @@ body.accountview.account-member #accountMemberLinks > p { margin: 0 0 14px; font
 .account-member-links i svg { width: 18px; height: 18px; }
 .account-member-links .account-external { flex: none; width: 13px; height: 13px; margin-left: auto; color: var(--mu); }
 body.accountview.account-member #accountImport:not([hidden]) { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--line); }
+body.accountview.account-member #accountSec [data-account-page][hidden] { display: none; }
+body.accountview.account-guest #accountSecurity { display: none; }
+body.accountview.account-member #accountSecurityBody #accountPasswordPanel { display: block; }
+body.accountview.account-member #accountSecurityBody #accountPasswordPanel > summary { display: none; }
+body.accountview.account-member #accountSecurityBody #accountPasswordForm { padding-top: 0; border-top: 0; }
+body.accountview.account-member #accountSecurityBody .account-oauth-security { padding: 0 0 16px; }
 
 @media (min-width: 1024px) and (max-width: 1279px) {
   body.accountview.account-member #accountSec { grid-template-columns: 152px minmax(0,1fr); gap: 20px; padding-inline: 24px; }

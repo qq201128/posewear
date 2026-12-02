@@ -1,5 +1,12 @@
 # 衣序 YIXU · 版本记录 · Release notes · 更新履歴
 
+## 2026-12-02 · 个人中心按标签分页（未发布）
+
+- 中文：个人中心、账户安全、偏好设置、个人链接和我的素材改为独立内容页，未选中内容不再撑长页面；手机使用横向导航，素材按需加载，错误与同步操作保持可见。
+- English: account, security, preferences, links and references now show separate content pages. Inactive content no longer extends the document; mobile uses horizontal navigation, references load on demand, and errors and sync actions stay visible.
+- 日本語：マイページ・安全設定・環境設定・関連リンク・自分の素材を個別表示に変更。非表示の内容は高さに影響せず、スマホは横ナビ、素材は必要時に読込。エラーと同期操作を現在のページに表示。
+- Tiếng Việt: tách tài khoản, bảo mật, tùy chọn, liên kết và tư liệu thành các trang nội dung riêng. Nội dung ẩn không kéo dài trang; điện thoại dùng thanh ngang, tư liệu tải khi mở, lỗi và thao tác đồng bộ luôn hiển thị.
+
 ## 2026-12-02 · 用户检索与登录记录（未发布）
 
 - 中文：用户页合并为单表分页，增加身份/IP/创建日期筛选、详情和登录历史；记录注册IP、成功登录时间/IP/方式、浏览器及次数。Linux DO绑定保留原账号18+审批，新账号仍需申请；重复绑定防重，历史数据不补造。增加权限迁移、四语说明及后端/237用户浏览器回归。

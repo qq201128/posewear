@@ -1,7 +1,58 @@
 'use strict';
 (() => {
   const A = window.PoseWearAccount, $ = selector => document.querySelector(selector);
-  let mode = 'signin', busy = false, memberId = null;
+  let mode = 'signin', busy = false, memberId = null, section = 'overview';
+  const security = document.createElement('section');
+  security.id = 'accountSecurity'; security.className = 'account-card';
+  security.dataset.accountPage = 'security'; security.hidden = true;
+  security.innerHTML = '<h2 tabindex="-1">账户安全</h2><div id="accountSecurityBody"></div>';
+  $('#accountSec .account-grid').append(security);
+  const securitySlots = ['#accountLinuxDOSecurity', '#accountPasswordPanel'].map(selector => {
+    const element = $(selector), marker = document.createComment('account security control location');
+    element.before(marker); return {element, marker};
+  });
+  $('[data-account-section=overview]').setAttribute('aria-controls', 'accountOverview');
+  $('[data-account-section=security]').setAttribute('aria-controls', 'accountSecurity');
+  function renderSections() {
+    const member = !!A.getSnapshot().user;
+    $('#accountSec').dataset.accountView = section;
+    for (const {element, marker} of securitySlots) {
+      const parent = member ? $('#accountSecurityBody') : marker.parentElement;
+      if (element.parentElement !== parent) member ? parent.append(element) : marker.after(element);
+    }
+    for (const page of document.querySelectorAll('#accountSec [data-account-page]')) {
+      page.hidden = member ? page.dataset.accountPage !== section : ['security', 'materials'].includes(page.dataset.accountPage);
+    }
+    for (const button of document.querySelectorAll('[data-account-section]')) {
+      if (button.dataset.accountSection === section) button.setAttribute('aria-current', 'page');
+      else button.removeAttribute('aria-current');
+    }
+    const current = $(`#accountSec [data-account-page="${section}"]`);
+    const feedbackParent = member ? current : $('#accountOverview');
+    if ($('#accountFeedback').parentElement !== feedbackParent) feedbackParent.append($('#accountFeedback'));
+  }
+  function revealSection() {
+    if (document.body.dataset.tab !== 'account' || !A.getSnapshot().user) return;
+    const nav = $('.account-member-nav'), button = nav.querySelector('[aria-current=page]');
+    nav.scrollTo({left: button.offsetLeft - (nav.clientWidth - button.offsetWidth) / 2, behavior: 'instant'});
+  }
+  addEventListener('resize', revealSection);
+  new MutationObserver(revealSection).observe($('.account-member-nav'), {childList: true, characterData: true, subtree: true});
+  function selectSection(value) {
+    if (!A.getSnapshot().user || !$(`#accountSec [data-account-page="${value}"]`)) return;
+    section = value; message();
+    $('#accountPasswordPanel').open = section === 'security' && A.getSnapshot().user.hasPassword !== false;
+    if (section !== 'preferences') $('#accountContentAccess').open = false;
+    renderSections();
+    scrollTo({top: 0, behavior: 'instant'});
+    revealSection();
+    const target = section === 'security'
+      ? $(A.getSnapshot().user.hasPassword !== false ? '#accountOldPassword' : '#accountLinuxDOSecurity')
+      : section === 'preferences' ? $('#accountMemberLocale') : section === 'overview' ? $('#accountTitle')
+      : section === 'links' ? $('#accountMemberLinks') : $(`#accountSec [data-account-page="${section}"] h2`);
+    target?.focus({preventScroll: true});
+    dispatchEvent(new CustomEvent('pw:account-section', {detail: {section}}));
+  }
   $('#accountPreferences').append($('#languageMenu'), $('#themeMenu'));
   for (const [selector, label] of [['#languageMenu summary', '语言设置'], ['#theme', '外观']]) {
     const text = document.createElement('span');
@@ -41,10 +92,10 @@
       $('#accountContentAccess').open = false;
       $('#accountPasswordForm').reset();
       $('#accountPasswordPanel').open = false;
-      for (const button of document.querySelectorAll('[data-account-section]')) button.removeAttribute('aria-current');
-      $('[data-account-section=overview]').setAttribute('aria-current', 'page');
+      section = 'overview';
     }
     document.body.classList.toggle('account-member', !!user);
+    renderSections();
     $('#accountAvatar').textContent = Array.from(user?.name || user?.username || 'Y')[0].toUpperCase();
     const created = user?.createdAt && new Date(user.createdAt);
     const validDate = created && !Number.isNaN(created.getTime());
@@ -114,21 +165,9 @@
     $('#uiLocale').dispatchEvent(new Event('change', {bubbles: true}));
   };
   new MutationObserver(renderMemberPreferences).observe(document.documentElement, {attributes: true, attributeFilter: ['lang', 'data-theme']});
-  for (const button of document.querySelectorAll('[data-account-section]')) button.onclick = () => {
-    message();
-    for (const item of document.querySelectorAll('[data-account-section]')) item.removeAttribute('aria-current');
-    button.setAttribute('aria-current', 'page');
-    const section = button.dataset.accountSection;
-    if (section === 'overview') {$('#accountPasswordPanel').open = false; scrollTo({top: 0}); return;}
-    if (section === 'security') {
-      const password = A.getSnapshot().user?.hasPassword !== false;
-      $('#accountPasswordPanel').open = password;
-      const target = $(password ? '#accountOldPassword' : '#accountLinuxDOSecurity');
-      target.focus(); target.scrollIntoView({block: 'center'}); return;
-    }
-    const target = $(section === 'preferences' ? '#accountMemberLocale' : '#accountMemberLinks');
-    target.focus({preventScroll: true});
-    target.scrollIntoView({block: 'center'});
+  $('.account-member-nav').onclick = event => {
+    const button = event.target.closest('[data-account-section]');
+    if (button) selectSection(button.dataset.accountSection);
   };
   function passwordVisibility(visible) {
     $('#accountPassword').type = visible ? 'text' : 'password';

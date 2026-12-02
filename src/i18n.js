@@ -14,7 +14,7 @@
     "公共图库": ["Public library","公開素材集","Thư viện công khai"],
     "搜索我的素材": ["Search my references","自分の素材を検索","Tìm tư liệu của tôi"],
     "请先登录后上传素材": ["Sign in to upload references.","素材をアップロードするにはログインしてください。","Đăng nhập để tải tư liệu lên."],
-    "上传后保存到账号，仅本人可使用；管理员可查看、下载和禁用。从我的素材移除后，后台仍保留。": ["Uploads are saved to your account for your use only. Administrators can view, download and disable them. Removing a reference keeps the server copy.","アップロードはアカウントに保存し、本人のみ利用できます。管理者は閲覧・ダウンロード・無効化できます。素材を取り除いてもサーバーに保持されます。","Ảnh tải lên lưu vào tài khoản và chỉ bạn được dùng. Quản trị viên có thể xem, tải xuống và vô hiệu hóa. Khi bạn gỡ tư liệu, bản trên máy chủ vẫn được giữ."],
+    "上传后保存到账号，仅本人可使用。": ["Uploads are saved to your account for your use only.","アップロードはアカウントに保存し、本人のみ利用できます。","Ảnh tải lên lưu vào tài khoản và chỉ bạn được dùng."],
     "暂无素材，上传人物或服装后可在此重复使用。": ["Upload a portrait or outfit to reuse it here.","人物や衣装をアップロードすると、ここから再利用できます。","Tải ảnh người hoặc trang phục lên để dùng lại tại đây."],
     "从我的素材移除后将无法使用，后台仍保留图片和资料。确认移除？": ["Removing this reference stops its use. Its images and details remain on the server. Remove it?","取り除くと利用できなくなります。画像と資料はサーバーに保持されます。取り除きますか？","Sau khi gỡ, bạn không thể dùng tư liệu này. Ảnh và thông tin vẫn được giữ trên máy chủ. Gỡ bỏ?"],
     "编辑素材": ["Edit reference","素材を編集","Sửa tư liệu"],

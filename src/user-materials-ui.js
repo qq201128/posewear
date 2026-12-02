@@ -5,8 +5,8 @@
   let page = 1, total = 0, loading = false, revision = 0, viewedOwner = null, previousStatus = '', editing = null;
   let pickerPage = 1;
   const section = document.createElement('section');
-  section.id = 'myMaterials'; section.className = 'account-card'; section.hidden = true;
-  section.innerHTML = `<h2 tabindex="-1">我的素材</h2><p class="fine">上传后保存到账号，仅本人可使用；管理员可查看、下载和禁用。从我的素材移除后，后台仍保留。</p>
+  section.id = 'myMaterials'; section.className = 'account-card'; section.dataset.accountPage = 'materials'; section.hidden = true;
+  section.innerHTML = `<h2 tabindex="-1">我的素材</h2><p class="fine">上传后保存到账号，仅本人可使用。</p>
     <form class="my-material-tools"><label><span>类型</span><select id="myMaterialType"><option value="portrait">人物</option><option value="costume">服装</option></select></label>
     <label class="my-material-search"><span class="sr-only">搜索我的素材</span><input id="myMaterialQuery" type="search" placeholder="搜索我的素材"></label><button type="submit">搜索</button>
     <button type="button" class="pri" id="myMaterialUpload">上传素材</button><input id="myMaterialFile" type="file" accept="image/jpeg,image/png,image/webp" hidden multiple></form>
@@ -20,10 +20,7 @@
   const nav = document.createElement('button'); nav.type = 'button'; nav.dataset.accountSection = 'materials';
   nav.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8" cy="9" r="1.5"/><path d="m4 17 5-5 4 4 3-3 4 4"/></svg><span>我的素材</span>'; nav.setAttribute('aria-controls', 'myMaterials');
   $('.account-member-nav')?.append(nav);
-  nav.onclick = () => {
-    for (const button of document.querySelectorAll('[data-account-section]')) button.removeAttribute('aria-current');
-    nav.setAttribute('aria-current','page'); section.querySelector('h2').focus(); section.scrollIntoView({block:'start'}); refresh();
-  };
+  addEventListener('pw:account-section', refresh);
   function status(error) { $('#myMaterialStatus').textContent = error?.message || error || ''; }
   function draw(items) {
     $('#myMaterialGrid').innerHTML = items.map(item => `<article class="my-material-card">${item.disabled?'<div class="my-material-disabled">已禁用</div>':`<img src="${esc(item.t)}" alt="" loading="lazy">`}<div><strong translate="no">${esc(item.ti)}</strong><div class="my-material-actions"><button type="button" data-use="${esc(item.k)}"${item.disabled?' disabled':''}>加入工作台</button><button type="button" data-edit="${item.id.slice(5)}">编辑</button><button type="button" data-remove="${item.id.slice(5)}">移除</button></div></div></article>`).join('');
@@ -98,7 +95,7 @@
     },
   };
   window.PoseWearAccount.subscribe(state => {
-    const next = state.user?.id || null; section.hidden = !next; nav.hidden = !next;
+    const next = state.user?.id || null; section.hidden = !next || $('#accountSec').dataset.accountView !== 'materials'; nav.hidden = !next;
     const shouldRefresh = state.status === 'ready' && (viewedOwner !== next || previousStatus !== 'ready');
     previousStatus = state.status;
     if (viewedOwner !== next) {viewedOwner = next; revision++; $('#myMaterialGrid').replaceChildren(); dialog.close(); page = 1;}

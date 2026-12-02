@@ -61,6 +61,7 @@ async function run() {
       api.setMember({id:'existing-member',username:'local',name:'Existing',hasPassword:true,linuxdo:{bound:false,username:''},adultAccess:{status:'approved'}});
       await page.goto(origin+'/#account');
       await page.evaluate(()=>PoseWearAccount.ready);
+      await page.locator('[data-account-section=security]').click();
       await page.locator('#accountLinuxDOBind').waitFor();
       assert.equal(await page.locator('#accountPasswordPanel').isVisible(),true);
       await page.locator('#accountLinuxDOBind').click();
@@ -69,6 +70,7 @@ async function run() {
       api.setMember({id:'existing-member',username:'local',name:'Existing',hasPassword:true,linuxdo:{bound:true,username:'linuxdo_user'},adultAccess:{status:'approved'}});
       await page.goto(origin+'/?linuxdo=bound#account');
       await page.evaluate(()=>PoseWearAccount.ready);
+      await page.locator('[data-account-section=security]').click();
       assert.equal(await page.locator('#accountPasswordPanel').isVisible(),true);
       assert.equal(await page.evaluate(()=>PoseWearAccount.getSnapshot().user.adultAccess.status),'approved','Binding preserves the existing account approval');
       assert.equal(await page.locator('#accountLinuxDOBind').isVisible(),false);

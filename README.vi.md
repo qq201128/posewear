@@ -22,11 +22,11 @@ Liên kết tài khoản hiện có giữ quyền 18+ và dữ liệu cũ; tài 
 
 Trang tài khoản khách trên máy tính dùng hai cột gọn ở giữa: đăng nhập/đăng ký bên trái, API, tùy chọn nội dung và liên kết cá nhân xếp dọc bên phải; nhãn nhập luôn hiện, hình minh họa và công tắc nhỏ hơn. Kiểm tra: `node tests/account-guest-regressions.js`.
 
-Trang đã đăng nhập căn giữa tối đa 1248px, thanh bên 168px, ảnh đại diện 56px và chữ, thẻ, nút gọn hơn. Phân biệt thông báo Linux DO thành công với lỗi ủy quyền. Kiểm tra: `node tests/account-member-regressions.js` và `node tests/account-oauth-regressions.js`.
+Trang đã đăng nhập căn giữa tối đa 1248px, thanh bên 168px và ảnh đại diện 56px. Tài khoản, bảo mật, tùy chọn, liên kết và tư liệu có trang nội dung riêng; chỉ trang đang chọn chiếm chiều cao, dùng thanh điều hướng ngang trên điện thoại. Trạng thái API ở Tài khoản; đổi mật khẩu và liên kết Linux DO ở Bảo mật, truy cập 18+ ở Tùy chọn; tư liệu chỉ tải khi mở. Kiểm tra: `node tests/account-member-regressions.js` và `node tests/account-oauth-regressions.js`.
 
 “Của tôi” mở trực tiếp trang cá nhân. Mục yêu thích, đã xem gần đây và lịch sử tạo ảnh luôn có trong điều hướng nội bộ của khu vực cá nhân; hỗ trợ bốn ngôn ngữ, điện thoại, bàn phím và lịch sử trình duyệt. Kiểm tra: `node tests/personal-navigation-regressions.js`.
 
-Tư liệu 18+ mặc định bị ẩn và không thể sử dụng. Nút truy cập nằm trong mục thu gọn “Quyền truy cập nội dung” ở trang cá nhân; trên điện thoại cần mở “Cài đặt hệ thống” trước. Thanh đầu trang không còn nút 18+. Cần đăng nhập, xác nhận tuổi, được quản trị viên phê duyệt và chủ động bật. Cờ cục bộ và lịch sử không cấp quyền. Quản trị viên có thể duyệt, từ chối, thu hồi. Nâng cấp cần di chuyển DB và xuất bản lại; xem [tài khoản](docs/accounts.md).
+Tư liệu 18+ mặc định bị ẩn và không thể sử dụng. Khi đăng nhập, mở “Tài khoản → Tùy chọn → Quyền truy cập nội dung”; khách trên điện thoại mở “Cài đặt hệ thống” trước. Thanh đầu trang không còn nút 18+. Cần đăng nhập, xác nhận tuổi, được quản trị viên phê duyệt và chủ động bật. Cờ cục bộ và lịch sử không cấp quyền. Quản trị viên có thể duyệt, từ chối, thu hồi. Nâng cấp cần di chuyển DB và xuất bản lại; xem [tài khoản](docs/accounts.md).
 
 Tư thế và tư thế chiều sâu dùng chung phân loại nhạy cảm, kể cả dữ liệu cũ thiếu cờ. Mỗi thư viện có 98 tư liệu công khai; 190 tư liệu cần được duyệt và chủ động bật. Triển khai bản sửa phải xuất bản lại danh mục và chỉ mục quyền ảnh.
 

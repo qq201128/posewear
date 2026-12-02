@@ -7,6 +7,10 @@
     invalid: '授权已过期或账号状态已变化，请重新授权', conflict: '此 Linux DO 账号已绑定，无法重复绑定',
     changed: '授权登录配置已变化，请重新授权', unavailable: 'Linux DO 授权失败，请稍后重试',
   };
+  function message(text = '', status = 'error') {
+    $('accountOAuthMessage').textContent = text;
+    $('accountOAuthMessage').dataset.status = status;
+  }
   function render(state = A.getSnapshot()) {
     const user = state.user, bound = user?.linuxdo?.bound === true;
     $('accountLinuxDOLogin').hidden = !enabled || !!user;
@@ -31,16 +35,17 @@
   }
   async function start(bind) {
     if (busy) return;
-    busy = true; $('accountOAuthMessage').textContent = ''; render();
+    busy = true; message(); render();
     try {location.assign(await A.startLinuxDO(bind));}
-    catch (error) {$('accountOAuthMessage').textContent = error.message;}
+    catch (error) {message(error.message);}
     finally {busy = false; render();}
   }
   const url = new URL(location.href), outcome = url.searchParams.get('linuxdo');
   if (outcome !== null) {
     url.searchParams.delete('linuxdo');
     history.replaceState(history.state, '', url.pathname + url.search + url.hash);
-    $('accountOAuthMessage').textContent = outcomes[outcome] || outcomes.invalid;
+    const status = ['signed_in', 'bound'].includes(outcome) ? 'success' : outcome === 'cancelled' ? 'info' : 'error';
+    message(outcomes[outcome] || outcomes.invalid, status);
   }
   $('accountLinuxDOLogin').onclick = () => start(false);
   $('accountLinuxDOBind').onclick = () => start(true);

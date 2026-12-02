@@ -19,6 +19,7 @@ async function apiFixture(page) {
     if (pathname === '/api/app/me/state') return route.fulfill({json:{code:0,data:{revision:1,state}}});
     if (pathname === '/api/app/me/api-config') return route.fulfill({json:{code:0,data:{revision:1,config:{prov:'openai',base:'',model:'',field:'image[]',proto:'edits',proxy:false,hasKey:false}}}});
     if (pathname === '/api/app/me/api-key') return route.fulfill({json:{code:0,data:{key:''}}});
+    if (pathname === '/api/app/me/free-generation') return route.fulfill({json:{code:0,data:{enabled:false,model:'',dailyLimit:0,used:0,reserved:0,remaining:0,resetsAt:'2026-12-03T00:00:00+08:00'}}});
     requests.push({pathname, body:route.request().postDataJSON()});
     if (pathname === '/api/app/auth/logout') {
       member = null;

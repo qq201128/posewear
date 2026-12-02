@@ -12,6 +12,7 @@ async function approvedAdultAccount(target,catalogs) {
     if(path==='/api/app/me/adult-access')return reply({user,enabled:state.preferences.adult});
     if(path==='/api/app/me/api-config')return reply({revision:0,config:{prov:'openai',field:'image[]',proto:'edits',hasKey:false}});
     if(path==='/api/app/me/api-key')return reply({key:''});
+    if(path==='/api/app/me/free-generation')return reply({enabled:false,model:'',dailyLimit:0,used:0,reserved:0,remaining:0,resetsAt:'2026-12-03T00:00:00+08:00'});
     if(path.startsWith('/api/app/catalog/')){
       if(!state.preferences.adult)return route.fulfill({status:403,json:{code:403,msg:'18+ is disabled'}});
       const value=catalogs[path.slice('/api/app/catalog/'.length)+'.json']||[];

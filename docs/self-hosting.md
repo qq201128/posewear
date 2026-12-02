@@ -30,6 +30,16 @@ bootstrap-admin 仅在没有管理员时执行，从环境读取用户名和密�
 
 Linux DO 登录升级先备份数据库，执行 `migrate`，再更新 API、管理端、前台发布版本及 Nginx，并重启 API 载入新增 Casbin 权限。迁移为现有888管理员角色幂等增加“登录设置”菜单和两个配置接口，不重建管理员或覆盖其他角色。首次安装由 bootstrap-admin 初始化同一菜单。
 
+每日免费生图升级同样先执行 `node scripts/go.mjs migrate`，再构建管理端、发布前台并重启 API。迁移增加三个 `pw_free_generation_*` MySQL 表以及888角色的“免费生图”菜单和 GET/PUT 配置权限，不重新初始化管理员。首次安装的 bootstrap-admin 包含同一菜单。默认关闭、每日次数为0，迁移不会自动调用服务商。
+
+后台“免费生图”填写 Base URL、API Key、模型、每日次数（1–10000）和参考图协议（`images/edits` multipart 或 `images/generations` JSON）；无参考图固定用 generations，每次仅生成一张。Base URL 不带 query、fragment 或账号密码，缺少版本路径时追加 `/v1`；连接禁止内网地址及重定向。API Key 使用现有主密钥加密，读取仅返回是否配置，留空保留原值。配置保存后对新请求生效，修改配置不重置当天已用次数。
+
+所有正常登录的网站账号各自领取额度，不按登录方式区分；按 Asia/Shanghai 自然日计算，北京时间零点重置，未用不累计。工作台及快速生成默认免费，可手动选“自有服务”，选择仅在当前设备按账号保存，不覆盖原 API 配置。免费耗尽或查询失败明确提示，不自动使用用户的付费 Key。服务未启用时保留原自有服务流程。
+
+服务端先在 MySQL 事务中预占，再在取得并校验图片后扣1次；上游错误、超时或无图片释放预占。调用总超时3分钟，异常中断的预占5分钟后在下次查询/扣额时回收。已取得图片后浏览器断线或本地存储失败仍计次；上游超时后可能仍产生服务商账单，本站不会据此扣用户次数。用量与请求状态必须随 MySQL 备份，清空 Redis 不恢复已用额度。接口及安全边界见 DESIGN.md。
+
+验证免费生图可运行 `node tests/free-generation-regressions.js`；后台真实 Vue 组件与模拟 API 的表单回归为 `node tests/free-generation-admin-regressions.js`。真实并发与鉴权测试使用隔离的 `POSEWEAR_TEST_MYSQL_DSN`（数据库名必须 `posewear_test` 开头）、`POSEWEAR_TEST_REDIS_ADDR`，运行 `go -C backend test -tags nodynamic,integration -timeout 60s ./internal/accounts -run 'TestFree.*(Real|Concurrency)'`；服务商 HTTP 请求均使用 mock。
+
 在 [Linux DO Connect](https://connect.linux.do) 创建应用，回调地址使用后台“登录设置”显示的完整地址：`https://你的域名/api/app/auth/linuxdo/callback`。填入 Client ID 和 Client Secret，开启并保存后立即生效。Secret 加密存入 MySQL，读取只返回是否已配置，留空保留原值；继续备份 `POSEWEAR_API_KEY_ENCRYPTION_KEY`。不需要新增授权环境变量，禁止把应用 Secret 写入源码。启用前完成真实 HTTPS 授权、已有账号绑定、拒绝授权、退出及冻结验收；本地 mock 通过不代表已完成真实服务商验收。Nginx 回调不记录 access log，其他反向代理同样不能记录回调查询参数。
 
 data/bootstrap 是 12 库公开元数据冻结快照，含摘要和数量，不含图片或旧用户。首次镜像只处理原站同源中图和参考图，支持断点续传。R2 图继续使用原域名，外站热链不镜像。正式运行和发布不回源旧 Pages。

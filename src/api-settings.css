@@ -69,3 +69,7 @@
   #cfg .cfg-f :is(#cfTest,#cfSave) { grid-column: span 3; margin: 0; }
   #cfg .cfg-f .sp { display: none; }
 }
+#cfOwnSettings:not([hidden]) { display: grid; gap: 16px; }
+#cfGenerationSource .fine { overflow-wrap: anywhere; }
+#cfg.free-service .cfg-box { height: auto; }
+#cfg.free-service .cfg-f { display: none; }

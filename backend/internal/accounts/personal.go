@@ -223,6 +223,8 @@ func (s *Service) revealKey(c *gin.Context) {
 	ok(c, gin.H{"key": key})
 }
 func (s *Service) RegisterAdmin(g *gin.RouterGroup) {
+	g.GET("/free-generation/settings", s.origin, s.readFreeSettings)
+	g.PUT("/free-generation/settings", s.origin, s.writeFreeSettings)
 	settings := g.Group("/login-providers", s.origin)
 	settings.GET("/linuxdo", s.readLinuxDOSettings)
 	settings.PUT("/linuxdo", s.writeLinuxDOSettings)

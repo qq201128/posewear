@@ -1,5 +1,26 @@
 # 衣序 YIXU · 版本记录 · Release notes · 更新履歴
 
+## 2026-12-02 · 每日免费生图（未发布）
+
+- 中文：后台配置 OpenAI 兼容 URL、加密 Key、模型、参考图协议与每日次数；所有已登录账号独立计额，北京时间零点重置。MySQL 事务预占、成功扣额、失败返还与重复请求防护；工作台和快速生成默认免费，可手动切换自有服务，保留原 API 配置。新增四语额度显示、权限迁移及 mock 生图／真实 MySQL 并发测试。
+- English: adds admin-configured OpenAI-compatible free generation with encrypted credentials, model/protocol settings and per-account daily credits resetting at midnight Beijing time. MySQL reservations settle successful images, refund failures and reject duplicate requests. Studio and quick generation default to free service with explicit switching to personal credentials, multilingual quota displays, permission migration and mock/MySQL concurrency tests.
+- 日本語：管理画面にOpenAI互換の無料生成設定と暗号化キー、モデル・プロトコル・毎日の利用枠を追加。アカウントごとに北京時間0時でリセットし、MySQLで予約・成功精算・失敗返却・重複防止を実施。スタジオとクイック生成は無料が既定で、自分の設定を保持したまま切替可能。四言語表示・権限移行・mockとMySQL並行テストを追加。
+- Tiếng Việt: thêm cấu hình tạo ảnh miễn phí tương thích OpenAI với key mã hóa, mô hình, giao thức và hạn mức mỗi tài khoản, đặt lại lúc nửa đêm Bắc Kinh. MySQL giữ chỗ, trừ lượt thành công, hoàn lượt thất bại và chặn yêu cầu trùng. Studio/tạo nhanh mặc định miễn phí, cho phép chuyển rõ ràng sang dịch vụ riêng; bổ sung bốn ngôn ngữ, di chuyển quyền và kiểm thử mock/MySQL đồng thời.
+
+## 2026-12-02 · 生成记录空态收紧（未发布）
+
+- 中文：生成记录空态改为居中限宽的页面标题与紧凑卡片，使用小型线性图标、常规字号和按钮；移除空态顶栏覆盖及工作台误选中下划线。保留四语、深色、手机、工作台跳转、读取错误和记录操作。
+- English: empty history uses a centered bounded page heading and compact card with a small outline icon and standard text/actions. Removed special header overrides and the false Studio active underline; preserved four languages, themes, mobile, navigation, storage errors and record actions.
+- 日本語：生成履歴の空状態を幅制限の中央配置、見出しと小さな線画アイコン・通常サイズの文字とボタンを持つカードへ変更。専用ヘッダーとスタジオの誤選択下線を削除し、四言語・テーマ・スマホ・遷移・読込エラー・履歴操作を維持。
+- Tiếng Việt: thu gọn lịch sử trống thành tiêu đề và thẻ căn giữa giới hạn chiều rộng, với biểu tượng nét nhỏ, chữ và nút cỡ thường. Bỏ kiểu đầu trang riêng và gạch chân chọn nhầm Studio; giữ bốn ngôn ngữ, giao diện, điện thoại, điều hướng, lỗi đọc và thao tác bản ghi.
+
+## 2026-12-02 · 已登录个人中心收紧（未发布）
+
+- 中文：会员个人中心改为居中且限宽的设置页，缩小侧栏、头像、字号和卡片；改密/退出采用普通按钮，API与偏好控件紧凑排列。Linux DO绑定信息收紧，成功与取消提示不再使用错误红；保留授权错误、改密退出、同步重试、导入、手机和四语。
+- English: compacted signed-in settings into a centered bounded layout with smaller navigation, avatar, typography, cards and controls. Password/sign-out actions use ordinary buttons; Linux DO binding is compact and success/cancellation messages have distinct statuses. Preserved authorization errors, account actions, sync retries, imports, mobile and four languages.
+- 日本語：ログイン後の設定を幅制限の中央配置に変更し、サイドバー・画像・文字・カード・操作を縮小。パスワード変更/ログアウトは通常ボタンにし、Linux DO連携情報と成功/取消/エラー表示を整理。認証エラー、同期再試行、読込、スマホと四言語を維持。
+- Tiếng Việt: thu gọn trang đã đăng nhập, giới hạn chiều rộng và căn giữa; giảm thanh bên, ảnh, chữ, thẻ và điều khiển. Đổi mật khẩu/đăng xuất dùng nút thường; Linux DO gọn hơn và phân biệt thành công/hủy/lỗi. Giữ lỗi ủy quyền, thử lại đồng bộ, nhập dữ liệu, điện thoại và bốn ngôn ngữ.
+
 ## 2026-12-02 · Linux DO 授权登录（未发布）
 
 - 中文：保留密码登录，新增 Linux DO 首次授权注册、登录和显式绑定；后台配置应用凭据，Secret 加密且不回显。一次性状态绑定浏览器与会话，配置 revision 变化使旧授权失效；升级幂等补充菜单与权限。无密码成员不显示改密入口，账号数据和18+审批保持独立。真实服务商授权须部署配置后验收。

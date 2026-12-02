@@ -23,10 +23,12 @@ import (
 )
 
 type Config struct {
-	Site            string
-	EncryptionKey   []byte
-	SessionTTL      time.Duration
-	OAuthHTTPClient *http.Client
+	Site                     string
+	EncryptionKey            []byte
+	SessionTTL               time.Duration
+	OAuthHTTPClient          *http.Client
+	FreeGenerationHTTPClient *http.Client
+	FreeGenerationNow        func() time.Time
 }
 type Service struct {
 	DB     *gorm.DB
@@ -46,10 +48,13 @@ func New(db *gorm.DB, r *redis.Client, cfg Config) (*Service, error) {
 	if cfg.SessionTTL == 0 {
 		cfg.SessionTTL = 7 * 24 * time.Hour
 	}
+	if cfg.FreeGenerationHTTPClient == nil {
+		cfg.FreeGenerationHTTPClient = newFreeImageClient()
+	}
 	return &Service{db, r, cfg, make(chan struct{}, 4)}, nil
 }
 func (s *Service) Migrate(ctx context.Context) error {
-	return s.DB.WithContext(ctx).AutoMigrate(&Member{}, &Personal{}, &APIConfig{}, &LinuxDOSettings{})
+	return s.DB.WithContext(ctx).AutoMigrate(&Member{}, &Personal{}, &APIConfig{}, &LinuxDOSettings{}, &FreeGenerationSettings{}, &FreeGenerationUsage{}, &FreeGenerationRequest{})
 }
 func fail(c *gin.Context, status int, msg string) {
 	c.AbortWithStatusJSON(status, gin.H{"code": status, "data": nil, "msg": msg})
@@ -187,6 +192,8 @@ func (s *Service) Register(engine *gin.Engine) {
 	private.PUT("/me/api-config", s.writeConfig)
 	private.DELETE("/me/api-config", s.clearConfig)
 	private.POST("/me/api-key", s.revealKey)
+	private.GET("/me/free-generation", s.readFreeGeneration)
+	private.POST("/me/free-generation", s.generateFree)
 }
 
 var username = regexp.MustCompile(`^[a-zA-Z0-9_.]{3,30}$`)

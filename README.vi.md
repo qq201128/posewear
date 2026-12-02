@@ -6,6 +6,8 @@
 
 # YIXU
 
+Mục “免费生图” trong quản trị cho phép cấu hình URL tương thích OpenAI, API key mã hóa, mô hình và số lượt miễn phí mỗi ngày cho từng tài khoản. Người đăng nhập mặc định dùng miễn phí và có thể chuyển sang dịch vụ riêng. Hạn mức đặt lại lúc 00:00 giờ Bắc Kinh; mỗi ảnh thành công trừ một lượt, yêu cầu thất bại hoàn lại lượt giữ chỗ. Xem [tự lưu trữ](docs/self-hosting.md) để nâng cấp và cấu hình.
+
 Mô tả tự động lấy tư thế và góc máy từ ảnh tư thế, nhận dạng từ ảnh người và trang phục từ ảnh quần áo. Chế độ giảm chặn nhầm không còn thêm yêu cầu tư thế thư giãn. Bản đồ độ sâu vẫn là ảnh tham chiếu cho mô hình thông thường, không bảo đảm điều khiển bộ xương chính xác. Kiểm tra: `node tests/pose-guidance-regressions.js`.
 
 Ảnh tham chiếu từ CDN đã cấu hình, gồm bản đồ độ sâu, được đọc qua đường dẫn tư liệu cùng nguồn của trang mà không cần đổi CORS của R2. Liên kết ảnh bên ngoài giữ URL gốc; lỗi tải được báo rõ. Xem [tự lưu trữ](docs/self-hosting.md). Kiểm tra: `node tests/material-download-regressions.js`.
@@ -17,6 +19,8 @@ Mô tả trong Studio có hàng riêng toàn chiều rộng, tự xuống dòng,
 Tài khoản hỗ trợ đăng ký, đăng nhập bằng tên người dùng/mật khẩu và tùy chọn đăng nhập, liên kết Linux DO. Quản trị viên cấu hình thông tin ứng dụng tại “登录设置”; cần chạy di chuyển cơ sở dữ liệu trước khi nâng cấp. Xem [tài liệu tài khoản](docs/accounts.md). Không hiển thị nút Google và Apple chưa được tích hợp.
 
 Trang tài khoản khách trên máy tính dùng hai cột gọn ở giữa: đăng nhập/đăng ký bên trái, API, tùy chọn nội dung và liên kết cá nhân xếp dọc bên phải; nhãn nhập luôn hiện, hình minh họa và công tắc nhỏ hơn. Kiểm tra: `node tests/account-guest-regressions.js`.
+
+Trang đã đăng nhập căn giữa tối đa 1248px, thanh bên 168px, ảnh đại diện 56px và chữ, thẻ, nút gọn hơn. Phân biệt thông báo Linux DO thành công với lỗi ủy quyền. Kiểm tra: `node tests/account-member-regressions.js` và `node tests/account-oauth-regressions.js`.
 
 “Của tôi” mở trực tiếp trang cá nhân. Mục yêu thích, đã xem gần đây và lịch sử tạo ảnh luôn có trong điều hướng nội bộ của khu vực cá nhân; hỗ trợ bốn ngôn ngữ, điện thoại, bàn phím và lịch sử trình duyệt. Kiểm tra: `node tests/personal-navigation-regressions.js`.
 
@@ -91,7 +95,7 @@ Luồng chính: chọn tư liệu trong thư viện, thêm vào bảng tư liệ
 
 ---
 
-Lịch sử tạo ảnh `#history` theo `10-history.png`, gồm năm cột ảnh ngang, thống kê thật trên thiết bị và thao tác hàng loạt. Giữ lọc, tải xuống, sao chép, chi tiết, tạo lại, xóa và hoàn tác, giới hạn 200 bản ghi, bốn ngôn ngữ, giao diện sáng/tối và hai cột di động. Khi trống, trang theo `11-history-empty.png` với hình gốc, lời nhắc ở giữa và nút mở Studio, ẩn công cụ danh sách; lỗi đọc dữ liệu vẫn hiện thông báo và nút thử lại. Chạy `node tests/history-regressions.js` để kiểm tra tám độ rộng và thao tác; `--preview` chụp bản ghi thử trong phiên riêng để đối chiếu thiết kế.
+Lịch sử tạo ảnh `#history` theo `10-history.png`, gồm năm cột ảnh ngang, thống kê thật trên thiết bị và thao tác hàng loạt. Giữ lọc, tải xuống, sao chép, chi tiết, tạo lại, xóa và hoàn tác, giới hạn 200 bản ghi, bốn ngôn ngữ, giao diện sáng/tối và hai cột di động. Khi trống, dùng bố cục căn giữa giới hạn chiều rộng như mục yêu thích, tiêu đề trang và thẻ gọn với biểu tượng nét, chữ cỡ thường cùng nút mở Studio. Ẩn công cụ hàng loạt và sửa gạch chân chọn nhầm Studio; lỗi đọc dữ liệu vẫn hiện thông báo và nút thử lại. Chạy `node tests/history-regressions.js` để kiểm tra tám độ rộng và thao tác; `--preview` chụp bản ghi thử trong phiên riêng.
 
 ## Điểm nổi bật
 
@@ -204,7 +208,7 @@ npm start
 Mở `http://127.0.0.1:8787/`. Duyệt thư viện, lưu yêu thích và sao chép prompt đều không cần tài khoản hay API Key; danh mục công khai được nạp ở lần mở đầu và hình ảnh tải theo nhu cầu.
 
 - **Tài khoản tùy chọn**: đăng ký và đăng nhập bằng tên người dùng và mật khẩu, không cần email. Khách vẫn dùng được các tính năng cũ.
-- **Trang cá nhân**: trang khách theo bản 12; trang đăng nhập theo bản 13 với thanh bên, thông tin tài khoản thật, trạng thái đồng bộ/API, giao diện và ngôn ngữ dùng chung, liên kết cá nhân. Hỗ trợ đăng nhập và liên kết Linux DO cùng đổi mật khẩu, đăng xuất, nhập dữ liệu và thử lại lỗi đồng bộ. API đã cấu hình không đồng nghĩa kết nối đã được kiểm tra. Đồng bộ mục yêu thích, tư liệu và tùy chọn sau đăng nhập; mã hóa khóa API. Nút Google/Apple được ghi rõ chưa hỗ trợ và vô hiệu hóa.
+- **Trang cá nhân**: trang khách cung cấp đăng nhập, API, tùy chọn và nội dung cá nhân; trang đã đăng nhập dùng bố cục thanh bên gọn ở giữa, thông tin tài khoản thật, trạng thái đồng bộ/API, giao diện và ngôn ngữ dùng chung, liên kết cá nhân. Giữ Linux DO, đổi mật khẩu, đăng xuất, nhập dữ liệu và thử lại đồng bộ. API đã cấu hình không đồng nghĩa kết nối đã được kiểm tra. Đồng bộ mục yêu thích, tư liệu và tùy chọn; mã hóa khóa API. Google/Apple chưa được tích hợp.
 - **Ảnh trên thiết bị**: lịch sử duyệt, ảnh đã tạo và ảnh tải lên lưu riêng theo tài khoản trên thiết bị hiện tại. Xóa dữ liệu trình duyệt không xóa dữ liệu tài khoản đám mây.
 
 Cấu hình MySQL, Redis và các biến bí mật trước khi chạy migration và khởi tạo quản trị viên. Xem [tự triển khai](docs/self-hosting.md) và [API tài khoản](docs/accounts.md).

@@ -15,8 +15,15 @@
   // ---------- Image Generation Providers ----------
   const { providers, generateImage, testConnection, nice } = window.PoseWearImageProviders;
   const PROV = { ...providers };
+  const recordProvider = record => record.prov === 'free' ? '每日免费' : (PROV[record.prov]?.name || record.prov);
   const localEngine = document.documentElement.dataset.localEngine;
   const localPreset = document.documentElement.dataset.localPreset === '1';
+  const freeGeneration = window.PoseWearFreeGeneration;
+  for (const [anchor, id] of [['wbProv', 'wbFreeQuota'], ['tgProv', 'tgFreeQuota']]) {
+    const status = document.createElement('small'); status.id = id; status.hidden = true;
+    status.setAttribute('role', 'status'); status.style.cssText = 'overflow-wrap:anywhere;font-size:11px;font-weight:400;line-height:1.5';
+    $('#'+anchor).parentElement.after(status);
+  }
 
   $('#cfLocalSetup').hidden = !!localEngine;
   if (localEngine) {
@@ -31,6 +38,7 @@
   }
 
   const configured = (settings = cfg) =>
+    freeGeneration?.active() ? freeGeneration.configured() :
     settings.prov === 'local'
       ? !!localEngine && (!localPreset || !!settings.checkpoint)
       : !!settings.key;
@@ -127,6 +135,7 @@
       : (settings.model || '').trim() || PROV[settings.prov].model;
 
   const provLabel = () =>
+    freeGeneration?.active() ? freeGeneration.label() :
     configured()
       ? [PROV[cfg.prov].name, cfg.prov !== 'local' && modelOf()].filter(Boolean).join(' · ')
       : '';
@@ -698,7 +707,7 @@
     $('#wbDot').className = 'dot' + (ok ? ' on' : '');
     $('#wbProv').textContent = provLabel() || '未配置 API';
     $('#wbDot2').className = 'dot' + (ok ? ' on' : '');
-    $('#wbProv2').textContent = ok ? PROV[cfg.prov].name : '未配置 API';
+    $('#wbProv2').textContent = freeGeneration?.active() ? '每日免费' : ok ? PROV[cfg.prov].name : '未配置 API';
 
     const sizes = [W.persons.length, W.garments.length, W.poses.length];
     for (const step of $$('.primary-materials .step')) {
@@ -1392,7 +1401,8 @@
     $('#cfEye').setAttribute('aria-pressed', 'false');
     $('#cfAdvanced').open = false;
     cfgFill(cfg);
-    openDialog($('#cfg'), $('[name=prov]:checked'));
+    freeGeneration?.render();
+    openDialog($('#cfg'), freeGeneration?.active() ? $('#cfGenerationMode') : $('[name=prov]:checked'));
   }
   const cfgClose = () => {
     cancelConnectionCheck();
@@ -1624,10 +1634,17 @@
     };
   }
 
+  let startingGeneration = false;
   async function run(opts = {}) {
+    if (W.busy || startingGeneration) return {got: [], errs: [Error('已有生成任务正在进行')], warns: [], unsaved: 0, cancelled: false};
+    startingGeneration = true;
+    try {return await executeRun(opts);}
+    finally {startingGeneration = false;}
+  }
+
+  async function executeRun(opts) {
     const generationOwner = window.PoseWearAccountStorage?.owner();
     const outcome = { got: [], errs: [], warns: [], unsaved: 0, cancelled: false };
-    if (W.busy) { outcome.errs.push(Error('已有生成任务正在进行')); return outcome; }
     if (!opts.quick && !opts.retry) {
       const need = updateStart();
       if (need.length) return toast('请先' + need.join('、'));
@@ -1639,8 +1656,12 @@
       await A.verifyRefs([...batch.persons, ...batch.garments, ...batch.exprs, ...batch.extraRefs, ...batch.jobs.flatMap(job => job.set)]);
     } catch (error) {outcome.errs.push(error); toast(error.message); return outcome;}
     if (!batch.jobs[0].original.trim()) { outcome.errs.push(Error('选择素材或输入提示词')); return outcome; }
+    let useFree = false;
+    try {useFree = await freeGeneration?.preflight(batch.jobs.length) || false;}
+    catch (error) {outcome.errs.push(error); toast(error.message); cfgOpen(); return outcome;}
+    if (window.PoseWearAccountStorage?.owner() !== generationOwner) {outcome.errs.push(Error('账号已切换')); return outcome;}
     if (!configured()) { toast('请先配置你的 API'); cfgOpen(); outcome.nokey = true; return outcome; }
-    const invalid = configError(cfg);
+    const invalid = useFree ? '' : configError(cfg);
     if (invalid) { outcome.errs.push(Error(invalid)); cfgOpen(); msg(invalid, 1); return outcome; }
 
     const settings = { ...cfg };
@@ -1683,7 +1704,7 @@
           let result;
           const timer = setTimeout(() => { timedOut = true; request.abort(); }, window.__TMO || 180000);
           try {
-            result = await generateImage({
+            result = await (useFree ? freeGeneration.generate : generateImage)({
               images: imgs,
               prompt: job.prompt,
               signal: request.signal,
@@ -1711,8 +1732,8 @@
           const rec = {
             adult: items.some(ref => ref.adult || A.ITEMS[ref.k]?.a),
             t: Date.now() + Math.random(),
-            prov: settings.prov,
-            model: modelOf(settings),
+            prov: useFree ? 'free' : settings.prov,
+            model: useFree ? freeGeneration.snapshot().quota.model : modelOf(settings),
             prompt: job.prompt,
             orig: job.soft ? job.original : null,
             neutral: job.soft,
@@ -1764,6 +1785,7 @@
     } finally {
       W.busy = null;
       if (!opts.quick) busy(false);
+      if (useFree) await freeGeneration.refresh();
     }
     return outcome;
   }
@@ -1963,7 +1985,7 @@
       );
     }
 
-    $('#wbMeta').textContent = meta || ((PROV[r.prov] || { name: r.prov }).name + ' · ' + r.model + (r.label ? ' · ' + r.label : ''));
+    $('#wbMeta').textContent = meta || (recordProvider(r) + ' · ' + r.model + (r.label ? ' · ' + r.label : ''));
     resultFilmstrip(r, i);
     document.dispatchEvent(new Event('posewear:studio-preview'));
     const rect = $('#wbStage').getBoundingClientRect();
@@ -2114,7 +2136,7 @@
       try { await A.needKeys(refs.map(ref => ref.k).filter(Boolean)); }
       catch (error) { toast(window.PWLocale.t('历史参考素材加载失败') + ': ' + error.message); }
       W.results = [rec];
-      show(0, `${(PROV[rec.prov] || { name: rec.prov }).name} · ${rec.model} · ${new Date(rec.t).toLocaleString('zh-CN')}`);
+      show(0, `${recordProvider(rec)} · ${rec.model} · ${new Date(rec.t).toLocaleString('zh-CN')}`);
       $('#wbStage').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'nearest' });
     }
   };
@@ -2341,13 +2363,16 @@
     SV('wbBm', W.bm);
     saveDraft();
     if (!inputs) problems.push('旧记录的服装和姿势需重选');
-    if (cfg.prov !== r.prov || modelOf() !== r.model) problems.push('请核对当前服务商及模型');
+    const currentProvider = freeGeneration?.active() ? 'free' : cfg.prov;
+    const currentModel = freeGeneration?.active() ? freeGeneration.snapshot().quota?.model : modelOf();
+    if (currentProvider !== r.prov || currentModel !== r.model) problems.push('请核对当前服务商及模型');
     W.view = 'board';
     render();
     return problems;
   }
 
   window.WB = {
+    refreshProvider() {render(); dispatchEvent(new Event('pw:config-change'));},
     applyConfig,
     restrictAdult() {
       const affected = A.inputRefs(W).some(ref => ref.adult || A.ITEMS[ref.k]?.a);
@@ -2426,7 +2451,7 @@
     cfgOpen,
     exportBoardPng,
     nice,
-    busy: () => !!W.busy,
+    busy: () => !!W.busy || startingGeneration,
     stop: () => W.busy?.abort(),
     configured,
     provLabel,

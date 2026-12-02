@@ -7,7 +7,7 @@
   const p2 = n => String(n).padStart(2, '0');
   const stamp = d => `${d.getFullYear()}${p2(d.getMonth() + 1)}${p2(d.getDate())}-${p2(d.getHours())}${p2(d.getMinutes())}`;
   const PROV_NAME = { openai: 'OpenAI', gemini: 'Gemini', seedream: '豆包', custom: '自定义' };
-  const providerName = r => r.prov === 'local' ? (r.model || '本机引擎') : (PROV_NAME[r.prov] || r.prov);
+  const providerName = r => r.prov === 'free' ? '每日免费' : r.prov === 'local' ? (r.model || '本机引擎') : (PROV_NAME[r.prov] || r.prov);
   const icon = paths => `<svg viewBox="0 0 24 24" aria-hidden="true">${paths}</svg>`;
   const icons = {
     download: icon('<path d="M5 16v5h14v-5M12 3v13m-5-5 5 5 5-5"/>'),

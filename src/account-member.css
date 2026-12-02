@@ -1,8 +1,7 @@
-/* Signed-in personal center: 13-account-member.png. */
+/* Signed-in settings use the shared site surfaces and compact controls. */
 .account-member-only { display: none; }
-body.accountview.account-member { --gutter: 32px; --w: 1920px; padding-bottom: 0; }
-html:not([data-theme=dark]) body.accountview.account-member { --bg: #f6f7fb; --bg2: #fff; --tx: #161d2b; --tx2: #70798a; --mu: #969eae; --line: #eef0f6; --line2: #e3e7ef; --ac: #ff123e; }
-body.accountview.account-member #accountSec { display: grid; grid-template-columns: 232px minmax(0,1fr); align-items: start; gap: 34px; max-width: var(--w); padding: 42px 24px 64px 32px; }
+body.accountview.account-member { --gutter: 32px; padding-bottom: 0; }
+body.accountview.account-member #accountSec { display: grid; grid-template-columns: 168px minmax(0,1fr); align-items: start; gap: 24px; max-width: 1248px; padding: 32px var(--gutter) 48px; }
 body.accountview.account-member #accountSec[hidden] { display: none; }
 body.accountview.account-member :is(.account-guest-only,.account-heading,#accountIdentityTitle,#accountDataTitle,.account-data-note,.account-api-art,#accountApiStatus,.account-mobile-extras),
 body.accountview.account-member > .foot { display: none; }
@@ -11,35 +10,34 @@ body.accountview.account-member #accountTitle { position: absolute; width: 1px; 
 body.accountview.account-member .account-heading { display: block; width: 1px; height: 1px; margin: 0; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); }
 body.accountview.account-member .account-heading > :is(svg,div > p) { display: none; }
 body.accountview.account-member .account-member-only { display: block; }
-body.accountview.account-member .account-member-nav { display: grid; padding: 12px; border: 1px solid var(--line); border-radius: 20px; background: color-mix(in srgb,var(--bg2) 65%,transparent); }
-.account-member-nav button { display: flex; justify-content: flex-start; align-items: center; gap: 18px; min-height: 65px; padding: 14px; border-radius: 13px; background: transparent; color: var(--tx); font-size: 21px; line-height: 30px; text-align: left; white-space: normal; }
+body.accountview.account-member .account-member-nav { display: grid; gap: 4px; padding: 6px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg2); }
+.account-member-nav button { display: flex; justify-content: flex-start; align-items: center; gap: 10px; min-height: 42px; padding: 9px 12px; border-radius: 8px; background: transparent; color: var(--tx2); font-size: 14px; line-height: 22px; text-align: left; white-space: normal; }
 .account-member-nav button[aria-current] { color: var(--ac); background: var(--acs); }
 .account-member-nav button:hover { background: var(--sf); }
 .account-member-nav button[aria-current]:hover { background: var(--acs); }
-.account-member-nav svg { width: 27px; height: 27px; flex: none; }
+.account-member-nav svg { width: 18px; height: 18px; flex: none; }
 .account-member-nav .account-nav-user { fill: currentColor; stroke: none; }
-body.accountview.account-member .account-grid { grid-template-columns: minmax(0,.98fr) minmax(0,1.02fr); gap: 16px 12px; }
+body.accountview.account-member .account-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; }
 body.accountview.account-member .account-grid > section:nth-child(n) { grid-column: auto; grid-row: auto; display: block; }
 body.accountview.account-member .account-grid > section:is(:first-child,:nth-child(4)) { grid-column: 1 / -1; }
-body.accountview.account-member .account-card { padding: 30px 32px; border: 1px solid var(--line); border-radius: 19px; background: var(--bg2); box-shadow: 0 1px 2px rgb(29 33 41 / 2%); }
-body.accountview.account-member .account-card:hover { border-color: var(--line); box-shadow: 0 1px 2px rgb(29 33 41 / 2%); }
-body.accountview.account-member .account-grid > section:first-child { padding: 37px 32px 43px; }
-body.accountview.account-member .account-card h2 { gap: 16px; margin: 0 0 28px; font-size: 23px; line-height: 32px; font-weight: 650; }
+body.accountview.account-member .account-card { padding: 22px 24px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg2); box-shadow: none; }
+body.accountview.account-member .account-card:hover { border-color: var(--line); box-shadow: none; }
+body.accountview.account-member .account-card h2 { gap: 10px; margin: 0 0 16px; font-size: 16px; line-height: 24px; font-weight: 650; }
 body.accountview.account-member .account-card h2::before { display: none; }
-body.accountview.account-member .account-member-title { display: inline-flex; align-items: center; gap: 16px; min-width: 0; }
-body.accountview.account-member :is(.account-member-title,#accountMemberLinks h2) > svg { width: 28px; height: 28px; flex: none; color: var(--tx2); }
+body.accountview.account-member .account-member-title { display: inline-flex; align-items: center; gap: 10px; min-width: 0; }
+body.accountview.account-member :is(.account-member-title,#accountMemberLinks h2) > svg { width: 20px; height: 20px; flex: none; color: var(--mu); }
 body.accountview.account-member svg:not(.account-nav-user) { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-body.accountview.account-member #accountMember:not([hidden]) { display: grid; grid-template-columns: minmax(0,1fr) auto auto; align-items: center; gap: 0 34px; }
-body.accountview.account-member .account-identity { gap: 30px; min-width: 0; margin: 0; }
-body.accountview.account-member .account-avatar { width: 136px; height: 140px; border: 0; border-radius: 50%; background: var(--ac); color: #fff; font-size: 76px; line-height: 1; font-weight: 600; }
+body.accountview.account-member #accountMember:not([hidden]) { display: grid; grid-template-columns: minmax(0,1fr) auto auto; align-items: center; gap: 16px; }
+body.accountview.account-member .account-identity { grid-column: 1; grid-row: 1; gap: 16px; min-width: 0; margin: 0; }
+body.accountview.account-member .account-avatar { width: 56px; height: 56px; border: 1px solid color-mix(in srgb,var(--ac) 12%,var(--line)); border-radius: 50%; background: var(--acs); color: var(--ac); font-size: 24px; line-height: 1; font-weight: 600; }
 .account-member-copy { min-width: 0; }
-.account-member-name { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 22px; }
-body.accountview.account-member #accountUsername { font-size: 34px; line-height: 48px; font-weight: 650; }
-body.accountview.account-member .account-member-copy p { margin: 8px 0 0; font-size: 20px; line-height: 30px; }
-body.accountview.account-member .account-member-copy .account-created { margin-top: 14px; color: var(--mu); }
+.account-member-name { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; }
+body.accountview.account-member #accountUsername { font-size: 22px; line-height: 30px; font-weight: 650; }
+body.accountview.account-member .account-member-copy p { margin: 4px 0 0; font-size: 13px; line-height: 22px; }
+body.accountview.account-member .account-member-copy .account-created { margin-top: 2px; color: var(--mu); font-size: 12px; line-height: 20px; }
 .account-created time { margin-left: 8px; font-variant-numeric: tabular-nums; }
-#accountMemberSync { display: inline-flex; align-items: center; gap: 9px; color: #269546; font-size: 19px; line-height: 28px; white-space: nowrap; }
-#accountMemberSync::before { content: '✓'; display: grid; place-items: center; width: 17px; height: 17px; border-radius: 50%; background: #16bd75; color: #fff; font-size: 12px; line-height: 1; font-weight: 700; }
+#accountMemberSync { display: inline-flex; align-items: center; gap: 6px; color: var(--ok); font-size: 12px; line-height: 20px; white-space: nowrap; }
+#accountMemberSync::before { content: '✓'; display: grid; place-items: center; width: 14px; height: 14px; border-radius: 50%; background: var(--ok); color: #fff; font-size: 10px; line-height: 1; font-weight: 700; }
 #accountMemberSync[data-status]:not([data-status=idle]) { color: var(--tx2); }
 #accountMemberSync[data-status]:not([data-status=idle])::before { content: '…'; background: var(--mu); }
 #accountMemberSync:is([data-status=error],[data-status=conflict]) { color: var(--ac); }
@@ -47,112 +45,63 @@ body.accountview.account-member .account-member-copy .account-created { margin-t
 body.accountview.account-member #accountPasswordPanel { display: contents; }
 body.accountview.account-member #accountPasswordPanel::details-content { display: contents; }
 body.accountview.account-member #accountPasswordPanel > summary,
-body.accountview.account-member #accountSignOut { display: grid; place-items: center; min-width: 136px; min-height: 56px; padding: 12px 24px; border: 1px solid var(--line2); border-radius: 16px; background: transparent; color: var(--tx); font-size: 20px; line-height: 28px; font-weight: 600; cursor: pointer; list-style: none; }
+body.accountview.account-member #accountSignOut { display: grid; place-items: center; min-height: 38px; padding: 7px 12px; border: 1px solid var(--line2); border-radius: 8px; background: var(--bg2); color: var(--tx2); font-size: 13px; line-height: 22px; font-weight: 400; cursor: pointer; list-style: none; }
+body.accountview.account-member #accountPasswordPanel > summary { grid-column: 2; grid-row: 1; }
 body.accountview.account-member #accountPasswordPanel > summary::-webkit-details-marker { display: none; }
 body.accountview.account-member #accountPasswordPanel > summary:hover { background: var(--sf); }
-body.accountview.account-member #accountSignOut { border-color: var(--ac); background: var(--ac); color: #fff; }
-body.accountview.account-member #accountSignOut:hover { background: var(--ac2); }
+body.accountview.account-member #accountSignOut:hover { border-color: var(--ac); background: var(--acs); color: var(--ac); }
 body.accountview.account-member #accountMember > .account-actions { margin: 0; grid-column: 3; grid-row: 1; }
-body.accountview.account-member #accountPasswordForm { grid-column: 1 / -1; grid-row: 2; max-width: 680px; width: 100%; margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--line); }
+body.accountview.account-member #accountPasswordForm { grid-column: 1 / -1; grid-row: 3; max-width: 560px; width: 100%; padding-top: 16px; border-top: 1px solid var(--line); }
+body.accountview.account-member .account-oauth-security { grid-row: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0; padding-top: 14px; color: var(--tx2); }
+body.accountview.account-member .account-oauth-security strong { font-size: 13px; font-weight: 500; }
+body.accountview.account-member .account-oauth-security p { margin: 0; font-size: 12px; }
+body.accountview.account-member .account-oauth-security button { margin-left: auto; padding: 6px 12px; border: 1px solid var(--line); background: var(--bg2); color: var(--tx2); }
 body.accountview.account-member #accountPasswordPanel:not([open]) > form { display: none; }
 body.accountview.account-member #accountSync { display: none; }
 body.accountview.account-member .account-retry:has(button[hidden]) { display: none; }
 body.accountview.account-member #accountApiTitle { justify-content: space-between; gap: 12px; }
-body.accountview.account-member .account-grid > section:nth-child(2) { padding-top: 36px; padding-bottom: 24px; }
-body.accountview.account-member #accountMemberApiBadge { display: inline-flex; align-items: center; gap: 10px; min-height: 32px; padding: 0; border: 0; background: none; color: var(--tx2); font-size: 19px; line-height: 28px; font-weight: 500; text-align: right; }
-#accountMemberApiBadge::before { content: ''; width: 10px; height: 10px; flex: none; border-radius: 50%; background: currentColor; }
+body.accountview.account-member #accountMemberApiBadge { display: inline-flex; align-items: center; flex: none; gap: 6px; min-height: 28px; padding: 3px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--sf); color: var(--tx2); font-size: 12px; line-height: 20px; font-weight: 400; text-align: right; }
+#accountMemberApiBadge::before { content: ''; width: 6px; height: 6px; flex: none; border-radius: 50%; background: currentColor; }
 body.accountview.account-member #accountMemberApiBadge[data-configured=true] { color: #29933f; }
-body.accountview.account-member #accountApiHint { margin: 0 0 20px; font-size: 20px; line-height: 30px; }
+body.accountview.account-member #accountApiHint { margin: 0 0 16px; font-size: 13px; line-height: 22px; }
 body.accountview.account-member .account-api-body .account-actions { margin: 0; }
-body.accountview.account-member #accountApiOpen { display: flex; justify-content: flex-start; align-items: center; gap: 18px; width: 100%; min-height: 72px; padding: 16px 26px; border: 0; border-radius: 14px; background: var(--acs); color: var(--ac); font-size: 21px; line-height: 30px; text-align: left; }
-body.accountview.account-member #accountApiOpen::before { content: '+'; display: grid; place-items: center; width: 26px; height: 26px; flex: none; border-radius: 50%; background: var(--ac); color: #fff; font-size: 19px; line-height: 1; }
-body.accountview.account-member #accountApiOpen[data-configured=true] { background: color-mix(in srgb,#16bd75 6%,var(--bg2)); color: #229641; }
-body.accountview.account-member #accountApiOpen[data-configured=true]::before { content: '✓'; background: #16bd75; }
+body.accountview.account-member #accountApiOpen { display: inline-flex; justify-content: center; align-items: center; gap: 8px; min-height: 38px; padding: 7px 14px; border: 1px solid var(--line2); border-radius: 8px; background: var(--bg2); color: var(--tx); font-size: 13px; line-height: 22px; text-align: left; }
+body.accountview.account-member #accountApiOpen::before { content: '+'; color: var(--ac); font-size: 18px; line-height: 1; }
+body.accountview.account-member #accountApiOpen[data-configured=true]::before { content: '✓'; color: var(--ok); }
 [data-theme=dark] body.accountview.account-member :is(#accountMemberSync[data-status=idle],#accountMemberApiBadge[data-configured=true],#accountApiOpen[data-configured=true]) { color: #64d890; }
-body.accountview.account-member #accountApiOpen:hover { filter: brightness(.98); }
-body.accountview.account-member #accountPreferences > h2 { margin-bottom: 25px; }
-body.accountview.account-member .account-member-setting { display: grid; grid-template-columns: minmax(0,.6fr) minmax(0,1fr); align-items: center; gap: 16px; min-height: 81px; margin: 0; border-bottom: 1px solid var(--line); color: var(--tx); font-size: 20px; line-height: 28px; }
-body.accountview.account-member .account-member-setting:last-child { border: 0; min-height: 65px; padding-top: 14px; }
-#accountMemberThemes { display: flex; gap: 20px; }
-body.accountview.account-member #accountMemberThemes button { display: flex; justify-content: center; align-items: center; gap: 14px; min-width: 132px; min-height: 52px; padding: 10px 18px; border: 1px solid var(--line); border-radius: 14px; background: var(--sf); color: var(--tx2); font-size: 20px; line-height: 30px; }
+body.accountview.account-member #accountApiOpen:hover { background: var(--sf); border-color: var(--line2); }
+body.accountview.account-member #accountPreferences > h2 { margin-bottom: 10px; }
+body.accountview.account-member .account-member-setting { display: grid; grid-template-columns: minmax(80px,.6fr) minmax(0,1fr); align-items: center; gap: 12px; min-height: 56px; margin: 0; border-bottom: 1px solid var(--line); color: var(--tx2); font-size: 13px; line-height: 22px; }
+body.accountview.account-member .account-member-setting:last-child { border: 0; padding-top: 8px; }
+#accountMemberThemes { display: flex; gap: 6px; }
+body.accountview.account-member #accountMemberThemes button { display: flex; justify-content: center; align-items: center; flex: 1; gap: 6px; min-width: 0; min-height: 36px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 7px; background: var(--sf); color: var(--tx2); font-size: 13px; line-height: 22px; }
 body.accountview.account-member #accountMemberThemes button[aria-pressed=true] { border-color: color-mix(in srgb,var(--ac) 55%,var(--bg2)); background: var(--bg2); color: var(--ac); }
-#accountMemberThemes svg { width: 27px; height: 27px; flex: none; }
-body.accountview.account-member #accountMemberLocale { min-height: 52px; padding: 10px 20px; border-radius: 14px; background: var(--bg2); font-size: 20px; line-height: 30px; }
+#accountMemberThemes svg { width: 16px; height: 16px; flex: none; }
+body.accountview.account-member #accountMemberLocale { min-height: 36px; padding: 6px 10px; border-radius: 7px; background: var(--bg2); font-size: 13px; line-height: 22px; }
 body.accountview.account-member #accountPreferences > :is(#languageMenu,#themeMenu) { display: none; }
-body.accountview.account-member .account-grid > section:nth-child(4) { padding-top: 32px; padding-bottom: 20px; }
 body.accountview.account-member .account-links { display: none; }
-body.accountview.account-member #accountMemberLinks h2 { margin-bottom: 12px; }
-body.accountview.account-member #accountMemberLinks > p { margin: 0 0 26px; font-size: 20px; line-height: 30px; }
-.account-member-links { display: flex; flex-wrap: wrap; gap: 20px 56px; }
-.account-member-links a { display: inline-flex; align-items: center; gap: 10px; min-width: 0; color: var(--tx); text-decoration: none; font-size: 20px; line-height: 30px; }
+body.accountview.account-member #accountMemberLinks h2 { margin-bottom: 8px; }
+body.accountview.account-member #accountMemberLinks > p { margin: 0 0 14px; font-size: 13px; line-height: 22px; }
+.account-member-links { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; }
+.account-member-links a { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; color: var(--tx2); text-decoration: none; font-size: 13px; line-height: 22px; }
 .account-member-links a:hover { color: var(--ac); }
-.account-member-links i { display: grid; place-items: center; width: 52px; height: 52px; margin-right: 0; border: 1px solid var(--line); border-radius: 15px; }
-.account-member-links i svg { width: 25px; height: 25px; }
-.account-member-links .account-external { width: 16px; height: 16px; color: var(--mu); }
+.account-member-links i { display: grid; place-items: center; flex: none; width: 26px; height: 26px; margin: 0; }
+.account-member-links i svg { width: 18px; height: 18px; }
+.account-member-links .account-external { flex: none; width: 13px; height: 13px; margin-left: auto; color: var(--mu); }
 body.accountview.account-member #accountImport:not([hidden]) { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--line); }
 
-@media (min-width: 1280px) {
-  body.accountview.account-member #top { grid-template: 'brand nav context search tools' 88px / auto auto auto minmax(150px,1fr) auto; gap: 0; padding-inline: 40px; background: var(--bg2); }
-  body.accountview.account-member .brand { gap: 10px; }
-  body.accountview.account-member .mark { width: 36px; height: 36px; background: none; box-shadow: none; }
-  body.accountview.account-member .mark svg,
-  body.accountview.account-member .mark .pose-brand { display: none; }
-  body.accountview.account-member .mark .costume-brand { display: block; width: 36px; height: 36px; object-fit: contain; }
-  body.accountview.account-member .wm { display: flex; flex-direction: row; align-items: baseline; gap: 6px; }
-  body.accountview.account-member .wm b,
-  body.accountview.account-member .wm small { color: var(--tx); font-size: 18px; line-height: 26px; font-weight: 550; letter-spacing: 0; }
-  body.accountview.account-member .wm small::before { content: '/ '; }
-  body.accountview.account-member .tabs { align-self: stretch; margin-left: 80px; gap: 52px; }
-  body.accountview.account-member .tabs .shell-menu { height: 100%; }
-  body.accountview.account-member .tabs .nav-trigger { height: 100%; padding: 0; border-radius: 0; background: transparent; color: var(--tx); font-size: 20px; font-weight: 500; }
-  body.accountview.account-member .tabs .nav-trigger > svg { display: none; }
-  body.accountview.account-member .tabs .current > .nav-trigger { color: var(--ac); }
-  body.accountview.account-member .tabs .current > .nav-trigger::after { bottom: 0; width: 28px; height: 3px; border-radius: 0; }
-  body.accountview.account-member .shell-context { display: flex; align-items: center; gap: 48px; height: 30px; margin-left: 48px; padding-left: 48px; border-left: 1px solid var(--line2); font-size: 20px; white-space: nowrap; }
-  body.accountview.account-member .shell-context #shellPage { font-weight: 600; }
-  body.accountview.account-member #top .search { display: block !important; width: 400px; max-width: calc(100% - 24px); justify-self: end; }
-  body.accountview.account-member #q { min-height: 48px; padding-left: 52px; border: 1px solid var(--line2); border-radius: 999px; background: color-mix(in srgb,var(--sf) 45%,var(--bg2)); font-size: 18px; }
-  body.accountview.account-member #q::placeholder { color: var(--mu); }
-  body.accountview.account-member #top .sic { left: 20px; width: 22px; height: 22px; }
-  body.accountview.account-member .q-kbd { right: 16px; font-size: 16px; border: 0; box-shadow: none; }
-  body.accountview.account-member #top .search:has(#q:placeholder-shown) .q-kbd { display: block; }
-  body.accountview.account-member .tools { gap: 32px; margin-left: 30px; }
-  body.accountview.account-member .tools > :is(#adultSw,#languageMenu,#themeMenu) { display: flex; }
-  body.accountview.account-member .tools :is(.settings-label,#favoriteLocale,#trayFab,.recent-language-icon) { display: none; }
-  body.accountview.account-member .tools .icon { width: 40px; height: 44px; }
-  body.accountview.account-member .tools .icon svg { width: 26px; height: 26px; }
-}
-@media (min-width: 1280px) and (max-width: 1500px) {
-  body.accountview.account-member #top { padding-inline: 24px; }
-  body.accountview.account-member .tabs { margin-left: 40px; gap: 30px; }
-  body.accountview.account-member .shell-context { gap: 24px; margin-left: 28px; padding-left: 28px; }
-  body.accountview.account-member :is(.tabs .nav-trigger,.shell-context) { font-size: 17px; }
-  body.accountview.account-member .tools { gap: 16px; margin-left: 20px; }
-}
-@media (min-width: 761px) and (max-width: 1500px) {
-  body.accountview.account-member #accountSec { grid-template-columns: 200px minmax(0,1fr); gap: 24px; padding-inline: 24px; }
-  body.accountview.account-member .account-card { padding-inline: 24px; }
-  body.accountview.account-member #accountMember:not([hidden]) { gap: 20px; }
-  body.accountview.account-member .account-identity { gap: 20px; }
-  body.accountview.account-member .account-avatar { width: 100px; height: 100px; font-size: 58px; }
-  body.accountview.account-member #accountUsername { font-size: 30px; line-height: 42px; }
-  body.accountview.account-member .account-member-copy p { font-size: 16px; }
-  body.accountview.account-member :is(#accountPasswordPanel > summary,#accountSignOut) { min-width: 112px; padding-inline: 16px; font-size: 17px; }
-  body.accountview.account-member .account-member-setting { grid-template-columns: minmax(0,.45fr) minmax(0,1fr); gap: 12px; font-size: 17px; }
-  body.accountview.account-member #accountMemberThemes { gap: 12px; }
-  body.accountview.account-member #accountMemberThemes button { min-width: 0; gap: 8px; padding-inline: 14px; font-size: 17px; }
-}
-@media (max-width: 1100px) {
-  body.accountview.account-member .account-grid { grid-template-columns: minmax(0,1fr); }
-  body.accountview.account-member #accountMember:not([hidden]) { grid-template-columns: 1fr 1fr; }
-  body.accountview.account-member .account-identity { grid-column: 1 / -1; }
-  body.accountview.account-member #accountMember > .account-actions { grid-column: 2; grid-row: 2; }
-  body.accountview.account-member #accountPasswordPanel > summary { grid-column: 1; grid-row: 2; }
-  body.accountview.account-member #accountPasswordForm { grid-row: 3; }
+@media (min-width: 1024px) and (max-width: 1279px) {
+  body.accountview.account-member #accountSec { grid-template-columns: 152px minmax(0,1fr); gap: 20px; padding-inline: 24px; }
+  body.accountview.account-member .account-card { padding: 20px; }
+  body.accountview.account-member .account-member-setting { grid-template-columns: minmax(72px,.55fr) minmax(0,1fr); }
 }
 @media (max-width: 1279px) {
   body.accountview.account-member #accountPreferences > .account-row { display: flex; margin-top: 14px; }
   body.accountview.account-member #accountPreferences > details { display: block; }
+}
+@media (max-width: 1023px) {
+  body.accountview.account-member #accountMember:not([hidden]) { display: block; }
+  .account-member-links { display: flex; flex-wrap: wrap; }
 }
 @media (max-width: 760px) {
   body.accountview.account-member #accountSec { grid-template-columns: minmax(0,1fr); gap: 18px; padding: 20px 16px 40px; }
@@ -187,9 +136,4 @@ body.accountview.account-member #accountImport:not([hidden]) { margin-top: 24px;
   .account-member-links { gap: 14px 24px; }
   .account-member-links a { gap: 8px; font-size: 15px; line-height: 24px; }
   .account-member-links i { width: 42px; height: 42px; border-radius: 12px; }
-}
-@media (min-width: 1280px) {
-  html:not(:lang(zh-CN)) body.accountview.account-member .tabs { margin-left: 36px; gap: 26px; }
-  html:not(:lang(zh-CN)) body.accountview.account-member .shell-context { margin-left: 24px; padding-left: 24px; gap: 24px; }
-  html:not(:lang(zh-CN)) body.accountview.account-member :is(.tabs .nav-trigger,.shell-context) { font-size: 16px; }
 }

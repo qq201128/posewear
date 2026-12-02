@@ -44,6 +44,7 @@
   "/src/view/layout/tabs/index.vue": "HistoryComponent",
   "/src/view/login/index.vue": "Login",
   "/src/view/person/person.vue": "Person",
+  "/src/view/posewear/free-generation.vue": "FreeGeneration",
   "/src/view/posewear/login-settings.vue": "LoginSettings",
   "/src/view/posewear/materials.vue": "Materials",
   "/src/view/posewear/members.vue": "Members",

@@ -580,6 +580,11 @@
         <button class="icon" id="cfgX" aria-label="关闭">✕</button>
       </div>
       <div class="cfg-b">
+        <div id="cfGenerationSource" hidden>
+          <label class="fld">生图服务<select id="cfGenerationMode"><option value="free">每日免费</option><option value="own">自有服务</option></select></label>
+          <div id="cfFreeSummary"><p class="fine" id="cfFreeStatus" role="status"></p><p class="fine">北京时间每天零点重置，成功一张扣一次</p></div>
+        </div>
+        <div id="cfOwnSettings">
         <div class="grp">服务商</div>
         <div class="prov" role="radiogroup" aria-label="服务商">
           <label><input type="radio" name="prov" value="openai"><span><b>OpenAI</b></span></label>
@@ -625,6 +630,7 @@
           <input type="checkbox" id="cfProxy">
           <span><b>代理</b><small>开启后，将通过本站代理进行 API 请求</small></span>
         </label>
+        </div>
         <p class="fine" id="cfMsg" aria-live="polite"></p>
       </div>
       <div class="cfg-f">
@@ -978,7 +984,7 @@
     </div>
     <main id="histGrid" class="grid hist-grid" aria-live="polite"></main>
     <div id="histEmpty" hidden aria-labelledby="histEmptyT">
-      <img class="hist-empty-art" src="history-empty-art.png" alt="" width="400" height="224">
+      <svg class="hist-empty-art" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H5a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h6M14 2l6 6h-6V2M7 11h5m-5 4h2"/><circle cx="17" cy="17" r="5"/><path d="M17 14v3l2 1"/></svg>
       <h2 id="histEmptyT">还没有生成记录</h2>
       <p>快去工作台生成你的第一个作品吧</p>
       <button type="button" class="pri" data-go="studio"><span>打开工作台</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button>
@@ -1154,6 +1160,7 @@
   <script src="zip.js" defer></script>
   <script src="extras.js" defer></script>
   <script src="image-providers.js" defer></script>
+  <script src="free-generation.js" defer></script>
   <script src="board-export.js" defer></script>
   <script src="studio.js" defer></script>
   <script src="studio-panels.js" defer></script>

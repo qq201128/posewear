@@ -56,6 +56,7 @@
     stateRevision = configRevision = 0;
     conflict = null;
     project();
+    window.PoseWearFreeGeneration?.identity(next);
   }
   async function loadAccount(turn) {
     const [cloud, metadata, secret] = await Promise.all([
@@ -288,5 +289,6 @@
       if (status === 'error') return refresh(); await flush(); if (error) throw new Error(error);
     }, resolveConflict, importLocal, saveConfig, requestAdultAccess, setAdultEnabled, verifyAdultAccess,
     invalidateAdultAccess() {adultEnabled = false; emit();}, ready: null};
+  window.PoseWearFreeGeneration?.bind(window.PoseWearAccount);
   window.PoseWearAccount.ready = refresh();
 })();

@@ -233,6 +233,7 @@
       "zip.js",
       "extras.js",
       "image-providers.js",
+      "free-generation.js",
       "board-export.js",
       "studio.js",
       "studio-panels.js",

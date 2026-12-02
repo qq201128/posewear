@@ -27,6 +27,7 @@ async function fixture(page) {
     }
     if (pathname === '/api/app/me/api-config') return route.fulfill({json:{code:0,data:{revision:1,config:{prov:'openai',base:'',model:'',field:'image[]',proto:'edits',proxy:false,hasKey:configured}}}});
     if (pathname === '/api/app/me/api-key') return route.fulfill({json:{code:0,data:{key:configured?'member-ui-fixture-key':''}}});
+    if (pathname === '/api/app/me/free-generation') return route.fulfill({json:{code:0,data:{enabled:false,model:'',dailyLimit:0,used:0,reserved:0,remaining:0,resetsAt:'2026-12-03T00:00:00+08:00'}}});
     if (pathname === '/api/app/auth/password' || pathname === '/api/app/auth/logout') {
       user = null; return route.fulfill({json:{code:0,data:{}}});
     }
@@ -43,6 +44,11 @@ async function geometry(page,width,locale) {
     return r.left < -1 || r.right > innerWidth+1 || el.scrollWidth>el.clientWidth+2 ? [{name:el.id||el.className||el.textContent,x:r.x,right:r.right,scroll:el.scrollWidth,width:el.clientWidth}] : [];
   }));
   assert.deepEqual(issues,[],`content overflow ${width}/${locale}`);
+  if (width<=1023) {
+    const identity=await page.locator('.account-identity').boundingBox();
+    const password=await page.locator('#accountPasswordPanel > summary').boundingBox();
+    assert.ok(password.y>=identity.y+identity.height,'Mobile password action stays below account details');
+  }
   if (width>=1280) {
     assert.equal(await page.locator('#languageMenu').evaluate(el=>el.parentElement.className),'tools');
     for (const selector of ['.brand','.tabs','.shell-context','#top .search','#languageMenu','#themeMenu']) {
@@ -54,9 +60,11 @@ async function geometry(page,width,locale) {
     const cards=await page.locator('.account-grid > section').evaluateAll(elements=>elements.map(el=>{
       const r=el.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height};
     }));
-    const personalNavHeight=(await page.locator('#personalNav').boundingBox()).height;
-    assert.ok(Math.abs(cards[0].x-298)<2 && Math.abs(cards[0].y-120-personalNavHeight)<2,JSON.stringify(cards));
-    assert.ok(Math.abs(cards[0].height-222)<3 && Math.abs(cards[1].y-358-personalNavHeight)<4,JSON.stringify(cards));
+    const section=await page.locator('#accountSec').boundingBox();
+    assert.ok(section.width<=1248 && Math.abs(section.x-(width-section.width)/2)<2,'Settings stay centered at a readable width');
+    assert.ok(cards[0].height<=160,'Identity card stays compact');
+    const avatar=await page.locator('#accountAvatar').boundingBox();
+    assert.ok(avatar.width<=64 && avatar.height<=64,'Avatar does not dominate account details');
     assert.ok(Math.abs(cards[1].y-cards[2].y)<1 && cards[3].y>cards[2].y+cards[2].height,JSON.stringify(cards));
   }
 }
@@ -140,6 +148,7 @@ async function layout(browser,width,height) {
     }
     await page.evaluate(()=>PWLocale.select('zh'));
     if ([1672,390].includes(width)) {
+      await page.evaluate(()=>document.querySelector('#accountContentAccess').open=false);
       if (width <= 1023) await page.locator('#mobileAccountSettings > summary').click();
       await page.evaluate(()=>{document.activeElement.blur();scrollTo(0,0);});
       await page.screenshot({path:path.join(output,`${preview?'preview-':''}${width}.png`),fullPage:true});

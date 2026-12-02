@@ -172,66 +172,24 @@ body[data-tab=history] #histEmpty { margin-top: 30px; }
   .hist-menu-panel button { min-height: 44px; }
 }
 
-/* Empty history follows 11-history-empty.png without affecting saved records. */
-html:not([data-theme=dark]) body[data-tab=history].history-empty { --bg: #f6f7fa; --tx: #303540; --mu: #7d8596; }
-body[data-tab=history].history-empty #histSec { display: grid; place-items: center; min-height: calc(100dvh - var(--hdr) - var(--personal-nav-height,0px)); padding: 32px var(--gutter) 73px; }
-body[data-tab=history].history-empty :is(.hist-heading,#histGrid) { display: none; }
+/* Empty history uses the compact personal-page layout and shared header. */
+body[data-tab=history].history-empty #histSec { max-width: 1280px; padding: 32px var(--gutter) 48px; }
+body[data-tab=history].history-empty .history-title { font-size: 26px; line-height: 36px; font-weight: 650; }
+body[data-tab=history].history-empty .hist-description { margin-top: 6px; font-size: 13px; line-height: 22px; }
+body[data-tab=history].history-empty #histGrid { display: none; }
 body[data-tab=history].history-empty > .foot { display: none; }
-body[data-tab=history].history-empty #histEmpty { display: flex; flex-direction: column; align-items: center; width: 100%; max-width: 720px; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
-.hist-empty-art { display: block; width: 400px; max-width: 100%; height: auto; margin: 0 0 22px; }
-body[data-tab=history] #histEmpty h2 { margin: 0; color: var(--tx); font-size: 32px; line-height: 48px; font-weight: 600; letter-spacing: 0; }
-body[data-tab=history] #histEmpty p { max-width: 100%; margin: 8px 0 26px; color: var(--mu); font-size: 24px; line-height: 36px; }
-body[data-tab=history] #histEmpty > button { display: inline-flex; align-items: center; justify-content: center; gap: 16px; min-width: 220px; min-height: 62px; padding: 12px 30px; border: 0; border-radius: 20px; background: #ff173d; color: #fff; font-size: 24px; line-height: 36px; font-weight: 400; box-shadow: none; }
+body[data-tab=history].history-empty #histEmpty { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; max-width: none; min-height: 280px; margin: 24px 0 0; padding: 40px 24px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg2); box-shadow: none; }
+.hist-empty-art { display: block; flex: none; width: 40px; height: 40px; margin: 0 0 16px; color: var(--mu); fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+body[data-tab=history] #histEmpty h2 { margin: 0; color: var(--tx); font-size: 20px; line-height: 28px; font-weight: 600; letter-spacing: 0; }
+body[data-tab=history] #histEmpty p { max-width: min(100%,420px); margin: 8px 0 20px; color: var(--tx2); font-size: 14px; line-height: 23px; }
+body[data-tab=history] #histEmpty > button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 8px 16px; border: 1px solid var(--ac); border-radius: 8px; background: var(--ac); color: #fff; font-size: 13px; line-height: 22px; font-weight: 500; box-shadow: none; }
 body[data-tab=history] #histEmpty > button:hover { background: var(--ac2); }
-body[data-tab=history] #histEmpty > button svg { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-[data-theme=dark] .hist-empty-art { mix-blend-mode: screen; filter: contrast(1.1) invert(1) hue-rotate(180deg); opacity: .9; }
+body[data-tab=history] #histEmpty > button svg { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
-@media (min-width: 1280px) {
-  body[data-tab=history].history-empty #top { grid-template-rows: 85px; padding-inline: 36px; }
-  body[data-tab=history].history-empty .brand { gap: 10px; }
-  body[data-tab=history].history-empty .mark,
-  body[data-tab=history].history-empty .mark .costume-brand { width: 36px; height: 36px; }
-  body[data-tab=history].history-empty .mark .pose-brand { display: none; }
-  body[data-tab=history].history-empty .wm { display: flex; flex-direction: row; align-items: baseline; gap: 6px; }
-  body[data-tab=history].history-empty .wm b,
-  body[data-tab=history].history-empty .wm small { color: var(--tx); font-size: 18px; line-height: 26px; font-weight: 550; letter-spacing: 0; }
-  body[data-tab=history].history-empty .wm small::before { content: '/ '; }
-  body[data-tab=history].history-empty .tabs { margin-left: 63px; gap: 37px; }
-  body[data-tab=history].history-empty .tabs .nav-trigger { font-size: 20px; color: var(--tx); }
-  body[data-tab=history].history-empty .tabs [data-tab=studio]::after { content: ''; position: absolute; left: 50%; bottom: 0; width: 58px; height: 3px; border-radius: 999px; background: var(--ac); transform: translateX(-50%); }
-  body[data-tab=history].history-empty .shell-context { height: 32px; margin-left: 41px; padding-left: 40px; gap: 24px; font-size: 20px; }
-  body[data-tab=history].history-empty #creativeSpaceMenu summary { display: flex; align-items: center; gap: 8px; color: var(--mu); }
-  body[data-tab=history].history-empty #creativeSpaceMenu summary > svg { display: block; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; }
-  body[data-tab=history].history-empty #creativeSpaceMenu summary::after { content: none; }
-  body[data-tab=history].history-empty #historyPageMenu { padding-left: 22px; border-left: 1px solid var(--line2); }
-  body[data-tab=history].history-empty #historyPageMenu summary > svg { display: none; }
-  body[data-tab=history].history-empty #top .search { width: 390px; }
-  body[data-tab=history].history-empty #q { height: 48px; padding-left: 52px; font-size: 16px; }
-  body[data-tab=history].history-empty #q:not(:focus)::placeholder { color: var(--mu); }
-  body[data-tab=history].history-empty .q-kbd { left: auto; right: 16px; padding: 5px 7px; border-radius: 6px; background: var(--sf); }
-  body[data-tab=history].history-empty .hist-quick-search { display: none; }
-  body[data-tab=history].history-empty .tools { margin-left: 48px; gap: 26px; }
-  body[data-tab=history].history-empty .tools > :is(#languageMenu,#themeMenu) { padding-left: 18px; }
-  body[data-tab=history].history-empty .asw { height: 40px; padding: 0; gap: 10px; border: 0; font-size: 18px; }
-  body[data-tab=history].history-empty .asw .trk { width: 44px; height: 26px; }
-  body[data-tab=history].history-empty .asw .kn { width: 20px; height: 20px; top: 3px; left: 3px; }
-  body[data-tab=history].history-empty .asw[aria-checked=true] .kn { transform: translateX(18px); }
-}
-@media (min-width: 1280px) and (max-width: 1500px) {
-  body[data-tab=history].history-empty .tabs { margin-left: 32px; gap: 28px; }
-  body[data-tab=history].history-empty .shell-context { margin-left: 28px; padding-left: 24px; gap: 18px; }
-  body[data-tab=history].history-empty :is(.tabs .nav-trigger,.shell-context) { font-size: 17px; }
-  body[data-tab=history].history-empty .tools { margin-left: 24px; gap: 20px; }
-  body[data-tab=history].history-empty .tools > :is(#languageMenu,#themeMenu) { padding-left: 20px; }
-}
-@media (min-width: 1280px) {
-  html:not(:lang(zh-CN)) body[data-tab=history].history-empty .tabs { margin-left: 32px; gap: 24px; }
-  html:not(:lang(zh-CN)) body[data-tab=history].history-empty :is(.tabs .nav-trigger,.shell-context) { font-size: 15px; }
-}
 @media (max-width: 600px) {
-  body[data-tab=history].history-empty #histSec { padding: 24px 16px 48px; }
-  .hist-empty-art { width: 300px; margin-bottom: 16px; }
-  body[data-tab=history] #histEmpty h2 { font-size: 25px; line-height: 38px; }
-  body[data-tab=history] #histEmpty p { max-width: 340px; margin: 8px 0 24px; font-size: 16px; line-height: 26px; }
-  body[data-tab=history] #histEmpty > button { min-width: 180px; min-height: 52px; padding: 10px 24px; gap: 12px; border-radius: 16px; font-size: 18px; line-height: 30px; }
+  body[data-tab=history].history-empty #histSec { padding: 24px 16px 32px; }
+  body[data-tab=history].history-empty #histEmpty { margin-top: 20px; padding: 32px 18px; }
+  .hist-empty-art { margin-bottom: 12px; }
+  body[data-tab=history] #histEmpty p { margin-bottom: 16px; font-size: 13px; line-height: 22px; }
+  body[data-tab=history] #histEmpty > button { min-height: 44px; }
 }

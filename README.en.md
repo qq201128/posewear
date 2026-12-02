@@ -6,6 +6,8 @@
 
 # YIXU
 
+Admin “Free generation” configures an OpenAI-compatible URL, encrypted API key, model and daily allowance per account. Signed-in users default to free generation and can switch to their own service. Credits reset at midnight Beijing time; each successful image costs one credit, failed requests release reservations. See [self-hosting](docs/self-hosting.md) for migration and setup.
+
 Automatic prompts assign pose and camera angle to pose references, identity to person photos and clothing to outfit references. Neutral wording no longer adds a relaxed-pose instruction. Depth maps remain ordinary image references for general models, without guaranteed skeletal control. Verify: `node tests/pose-guidance-regressions.js`.
 
 Generation reads references from the configured image CDN, including depth maps, through the site's media route without changing R2 CORS. External hotlinks keep their original URLs; download failures are reported explicitly. See [self-hosting](docs/self-hosting.md). Verify: `node tests/material-download-regressions.js`.
@@ -17,6 +19,8 @@ Studio prompts have a dedicated full-width row with wrapping, automatic height a
 Accounts support username/password registration and sign-in, plus optional Linux DO sign-in and account linking. Administrators configure credentials in Login settings; run database migrations before upgrading. See [account documentation](docs/accounts.md). Unsupported Google and Apple buttons are omitted.
 
 The guest account page uses a centered compact desktop layout: sign-in/registration on the left, API, content preferences and personal links stacked on the right, with visible field labels and smaller artwork/switches. Check: `node tests/account-guest-regressions.js`.
+
+The signed-in account uses a centered settings layout capped at 1248px, a 168px sidebar, a 56px avatar and compact typography, cards and actions. Linux DO success and authorization errors have distinct statuses. Check: `node tests/account-member-regressions.js` and `node tests/account-oauth-regressions.js`.
 
 “My” now opens the personal center directly. Favorites, recent views and generation history remain visible as local navigation throughout the personal area, with localized mobile, keyboard and browser-history support. Check: `node tests/personal-navigation-regressions.js`.
 
@@ -91,7 +95,7 @@ Main flow: pick references in the library, collect them in the basket, then choo
 
 ---
 
-Generation history at `#history` follows `10-history.png` with five landscape columns, real local statistics and batch actions. Filtering, downloads, copying, details, regeneration and undo remain available, with the existing 200-record limit, four languages, themes and two mobile columns. Empty history follows `11-history-empty.png` with the original artwork, centered copy and an Open studio action; list controls are hidden, while storage failures show an error and retry. Run `node tests/history-regressions.js` for eight widths and interactions; `--preview` captures isolated test records for design comparison.
+Generation history at `#history` follows `10-history.png` with five landscape columns, real local statistics and batch actions. Filtering, downloads, copying, details, regeneration and undo remain available, with the existing 200-record limit, four languages, themes and two mobile columns. Empty history uses the same centered bounded layout as Favorites, a page heading and a compact card with an outline icon, standard text and an Open studio action. Batch controls stay hidden; Studio no longer has a false active underline. Storage failures show an error and retry. Run `node tests/history-regressions.js` for eight widths and interactions; `--preview` captures isolated local test records.
 
 ## Highlights
 
@@ -204,7 +208,7 @@ npm start
 Open `http://127.0.0.1:8787/`. Browsing, favorites, and copying require no account or API key; catalogs load from the public site on first open and images load on demand.
 
 - **Optional accounts**: register and sign in with username and password, or sign in and explicitly link a Linux DO identity. Linux DO credentials are configured in the admin console; no email required. Guest features remain available.
-- **Account settings**: the guest page follows mockup 12; the signed-in page follows mockup 13 with a sidebar, real account details and sync status, API status, shared theme/language preferences and personal links. Password changes, sign-out, imports and sync-error retries remain available. Configured API status does not claim verified connectivity. Signed-in favorites, references and preferences sync; API keys are encrypted. Google/Apple sign-in remains explicitly disabled until supported.
+- **Account settings**: the guest page provides authentication, API, content preferences and personal content; signed-in settings use a compact centered sidebar layout with real account details and sync status, API status, shared theme/language preferences and personal links. Password changes, sign-out, imports and sync-error retries remain available. Configured API status does not claim verified connectivity. Signed-in favorites, references and preferences sync; API keys are encrypted. Google/Apple sign-in is not integrated.
 - **Local images**: browsing history, generated images and uploads stay on the current device, separated by account. Clearing browser data does not delete cloud account data.
 
 Configure MySQL, Redis and environment secrets before running migrations and initializing the administrator. See [self-hosting](docs/self-hosting.md) and [account APIs](docs/accounts.md).

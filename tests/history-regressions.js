@@ -42,30 +42,32 @@ async function seed(page) {
 
 async function emptyGeometry(page,width,height,language) {
   await page.locator('#histEmpty').waitFor();
-  await page.locator('.hist-empty-art').evaluate(image=>image.decode());
-  assert.ok(await page.locator('.hist-heading').isHidden(),'Empty history omits list heading');
+  assert.ok(await page.locator('.hist-heading').isVisible(),'Empty history retains the page heading');
   assert.ok(await page.locator('#histBar').isHidden(),'Empty history omits batch actions');
   const layout=await page.evaluate(()=>{
     const rect=selector=>document.querySelector(selector).getBoundingClientRect().toJSON();
     return {overflow:document.documentElement.scrollWidth>innerWidth,
       top:rect('#top'),art:rect('.hist-empty-art'),title:rect('#histEmptyT'),button:rect('#histEmpty > button'),
+      panel:rect('#histEmpty'),section:rect('#histSec'),
+      studioUnderline:getComputedStyle(document.querySelector('#top .tabs [data-tab=studio]'),'::after').content,
       nav:['.brand','.tabs','.shell-context','.search','.tools'].map(rect).filter(r=>r.width),
       empty:document.querySelector('#histEmpty').scrollWidth};
   });
   assert.equal(layout.overflow,false,`${width}px ${language}: empty page fits`);
   assert.ok(layout.empty<=width,`${width}px ${language}: empty copy fits`);
   assert.ok(Math.abs(layout.art.x+layout.art.width/2-width/2)<1,'Artwork is centered');
+  assert.ok(layout.art.width<=48&&layout.title.height<=56,'Empty state uses a compact icon and text');
+  assert.ok(layout.button.height<=44,'Empty action uses the standard control size');
+  assert.ok(['none','normal'].includes(layout.studioUnderline),'History must not mark Studio as active');
   assert.ok(layout.art.y>=layout.top.bottom&&layout.button.bottom<=height,'Empty content fits viewport');
   if(width>=1280) layout.nav.forEach((r,i,all)=>{
     assert.ok(r.right<=width,`${width}px ${language}: empty header fits`);
     if(i) assert.ok(r.x>=all[i-1].right-1,`${width}px ${language}: empty header does not overlap`);
   });
   if(width===1672&&language==='zh') {
-    const navigationOffset=(await page.locator('#personalNav').boundingBox()).height/2;
     assert.equal(layout.top.height,78);
-    assert.ok(Math.abs(layout.art.y-276-navigationOffset)<2,'Artwork centers below the header and personal navigation');
-    assert.ok(Math.abs(layout.title.y-522-navigationOffset)<2,'Empty title centers below personal navigation');
-    assert.ok(Math.abs(layout.button.y-640-navigationOffset)<2,'Empty action centers below personal navigation');
+    assert.ok(layout.section.width<=1280&&Math.abs(layout.section.x-(width-layout.section.width)/2)<1,'Empty page has a centered readable width');
+    assert.ok(layout.panel.height<=360,'Empty card stays compact');
   }
 }
 

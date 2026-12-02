@@ -18,6 +18,7 @@ async function fixture(page) {
     else if (pathname === '/api/app/me/state') data = {revision:0,state:{favorites:[],references:[],preferences:{theme:'system',uiLocale:'zh',lang:'zh',tl:'zh',copyRefs:true,adult:false}}};
     else if (pathname === '/api/app/me/api-config') data = {revision:0,config:{prov:'openai',base:'',model:'',field:'image[]',proto:'edits',proxy:false,hasKey:false}};
     else if (pathname === '/api/app/me/api-key') data = {key:''};
+    else if (pathname === '/api/app/me/free-generation') data = {enabled:false,model:'',dailyLimit:0,used:0,reserved:0,remaining:0,resetsAt:'2026-12-03T00:00:00+08:00'};
     else if (pathname.endsWith('/linuxdo/start')) {
       starts.push(pathname);
       data = {authorizeUrl:'https://connect.linux.do/oauth2/authorize?client_id=fixture-client&state=fixture-state'};
@@ -42,6 +43,7 @@ async function run() {
       await page.evaluate(()=>PoseWearAccount.ready);
       assert.ok(!page.url().includes('linuxdo='),'callback result remains in address bar');
       assert.equal(await page.locator('#accountOAuthMessage').textContent(),'已取消 Linux DO 授权');
+      assert.equal(await page.locator('#accountOAuthMessage').getAttribute('data-status'),'info');
       if (width < 1024) await page.locator('#accountMobileLogin').click();
       await page.locator('#accountLinuxDOLogin').waitFor();
       const labels={zh:'使用 Linux DO 登录',en:'Sign in with Linux DO',ja:'Linux DOでログイン',vi:'Đăng nhập bằng Linux DO'};
@@ -64,13 +66,18 @@ async function run() {
       await page.locator('#accountLinuxDOBind').click();
       await page.waitForURL('https://connect.linux.do/**');
       assert.equal(api.starts.at(-1),'/api/app/me/auth/linuxdo/start');
-      api.setMember({id:'oauth-member',username:'ld_fixture',name:'Remote',hasPassword:false,linuxdo:{bound:true,username:'linuxdo_user'}});
+      api.setMember({id:'oauth-member',username:'ld_fixture',name:'Remote',createdAt:'2026-12-02T00:00:00Z',hasPassword:false,linuxdo:{bound:true,username:'linuxdo_user'}});
       await page.goto(origin+'/?linuxdo=bound#account');
       await page.evaluate(()=>PoseWearAccount.ready);
       assert.equal(await page.locator('#accountPasswordPanel').isVisible(),false);
       assert.equal(await page.locator('#accountLinuxDOBind').isVisible(),false);
       assert.equal(await page.locator('#accountLinuxDOUsername').textContent(),'linuxdo_user');
       assert.equal(await page.locator('#accountOAuthMessage').textContent(),'Linux DO 绑定成功');
+      assert.equal(await page.locator('#accountOAuthMessage').getAttribute('data-status'),'success');
+      if (width>=1024) {
+        const identity=await page.locator('.account-grid > section:first-child').boundingBox();
+        assert.ok(identity.height<=240,'Passwordless OAuth identity and callback stay compact');
+      }
       await page.screenshot({path:path.join(output,`member-${width}.png`),fullPage:true});
       api.setMember(null); api.setEnabled(false);
       await page.goto(origin+'/#account'); await page.evaluate(()=>PoseWearAccount.ready);

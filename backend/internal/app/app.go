@@ -153,7 +153,10 @@ func Run(ctx context.Context, args []string) error {
 		if e = r.Catalog.Migrate(ctx); e != nil {
 			return e
 		}
-		return r.migrateLoginSettingsAdmin(ctx)
+		if e = r.migrateLoginSettingsAdmin(ctx); e != nil {
+			return e
+		}
+		return r.migrateFreeGenerationAdmin(ctx)
 	case "bootstrap-admin":
 		return r.Bootstrap(ctx)
 	case "catalog-import":

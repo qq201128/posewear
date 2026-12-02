@@ -118,6 +118,9 @@ body.accountview { padding-bottom: 32px; background: var(--bg); }
 #accountUsername { overflow-wrap: anywhere; min-width: 0; font-size: 16px; }
 .account-message { min-height: 20px; color: var(--ac) !important; }
 .account-message:empty { display: none; }
+#accountOAuthMessage[data-status=success] { color: var(--ok) !important; }
+#accountOAuthMessage[data-status=info] { color: var(--tx2) !important; }
+[data-theme=dark] #accountOAuthMessage[data-status=success] { color: #64d890 !important; }
 .account-sync {
   display: flex; align-items: center; gap: 8px;
   font-size: 12px; color: var(--tx2);

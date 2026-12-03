@@ -6,6 +6,8 @@
 
 # YIXU
 
+Đã sửa lỗi cú pháp MySQL `OFFSET` khi đồng bộ lịch sử, vẫn giữ 200 bản ghi mới nhất. Trang tài khoản hiển thị cả lỗi đồng bộ lịch sử, giữ hàng đợi cục bộ và cho phép thử lại. Hệ thống đã có đồng bộ lịch sử chỉ cần cập nhật API và giao diện, không cần migration bổ sung; xem [tài khoản](docs/accounts.md) để kiểm tra.
+
 Mục “免费生图” trong quản trị cho phép cấu hình URL tương thích OpenAI, API key mã hóa, mô hình và số lượt miễn phí mỗi ngày cho từng tài khoản. Người đăng nhập mặc định dùng miễn phí và có thể chuyển sang dịch vụ riêng. Hạn mức đặt lại lúc 00:00 giờ Bắc Kinh; mỗi ảnh thành công trừ một lượt, yêu cầu thất bại hoàn lại lượt giữ chỗ. Xem [tự lưu trữ](docs/self-hosting.md) để nâng cấp và cấu hình.
 
 Mô tả tự động lấy tư thế và góc máy từ ảnh tư thế, nhận dạng từ ảnh người và trang phục từ ảnh quần áo. Chế độ giảm chặn nhầm không còn thêm yêu cầu tư thế thư giãn. Bản đồ độ sâu vẫn là ảnh tham chiếu cho mô hình thông thường, không bảo đảm điều khiển bộ xương chính xác. Kiểm tra: `node tests/pose-guidance-regressions.js`.

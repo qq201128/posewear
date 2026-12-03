@@ -17,6 +17,7 @@ async function fixture(page) {
     if (pathname === '/api/app/auth/providers') return route.fulfill({json:{code:0,data:{linuxdo:{enabled:false}}}});
     if (request.method() !== 'GET') requests.push({pathname,body:request.postDataJSON()});
     if (pathname === '/api/app/me') return route.fulfill({json:{code:0,data:{user}}});
+    if (pathname === '/api/app/me/history') return route.fulfill({json:{code:0,data:{list:[],next:''}}});
     if (pathname === '/api/app/me/adult-access') {user.adultAccess={status:'pending'};return route.fulfill({json:{code:0,data:{user,enabled:false}}});}
     if (pathname === '/api/app/me/state') {
       if (request.method() === 'PUT') {
@@ -160,6 +161,7 @@ async function layout(browser,width,height) {
     const api=await fixture(page);
     await page.goto((preview?'http://127.0.0.1:8792':origin)+'/#account');
     await page.waitForFunction(()=>window.PoseWearAccount?.getSnapshot().status==='ready');
+    await page.waitForFunction(()=>PoseWearHistorySync.getSnapshot().status==='synced');
     assert.equal(api.materialLoads(),0,'Overview must not load the materials page');
     if (width===1672) await interactions(page,api);
     for (const locale of ['zh','en','ja','vi']) {

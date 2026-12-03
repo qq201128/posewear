@@ -15,6 +15,7 @@
     "admin:build": "npm --prefix admin run build",
     "test:go": "go -C backend test -tags nodynamic -timeout 60s ./internal/...",
     "test:integration": "go -C backend test -tags nodynamic,integration -timeout 60s ./internal/integration",
+    "test:history:mysql": "go -C backend test -tags nodynamic,integration -timeout 60s ./internal/generationhistory -run TestMySQLHistory",
     "test:admin": "node tests/admin-browser-regressions.mjs",
     "test:backup": "node tests/backup-restore.mjs",
     "mcp": "node mcp/server.mjs",

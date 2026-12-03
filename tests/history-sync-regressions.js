@@ -5,7 +5,7 @@ const {chromium}=require('playwright');
 const {origin,serveSite}=require('./fixtures/site');
 const image=fs.readFileSync(path.join(__dirname,'fixtures/mk1.png'));
 const cloud=new Map();
-let offline=false,dropNextUploadReply=false,mediaDownloads=0;
+let offline=false,dropNextUploadReply=false,uploadError='',mediaDownloads=0;
 const preference={theme:'light',uiLocale:'zh',lang:'zh',tl:'zh',copyRefs:true,adult:false,ageConfirmedAt:null};
 
 async function setup(browser,initial='alice') {
@@ -32,6 +32,7 @@ async function setup(browser,initial='alice') {
       if(offline||disconnected)return route.abort('internetdisconnected');
       const rows=cloud.get(owner)||new Map();cloud.set(owner,rows);
       if(p==='/api/app/me/history')return reply({list:[...rows.values()].map(({files,...row})=>row),next:''});
+      if(method==='PUT'&&uploadError)return route.fulfill({status:503,json:{code:503,msg:uploadError}});
       const match=p.match(/^\/api\/app\/me\/history\/([^/]+)(?:\/media\/(image\d+))?$/);
       if(!match)return reply(null,404);
       const [,id,name]=match,previous=rows.get(id);
@@ -107,6 +108,28 @@ async function record(page,t=1234567890.25){
     assert.ok(committed,'server committed before connection dropped');
     await p.evaluate(()=>PoseWearHistorySync.sync());await settled(p);
     assert.equal([...cloud.get('alice').values()].find(r=>r.t===2500).revision,1,'lost upload response retry is idempotent');
+    uploadError="Error 1064 (42000): SQL syntax near 'OFFSET ?' at line 1";
+    await record(p,2600);
+    await p.waitForFunction(()=>PoseWearHistorySync.getSnapshot().status==='error');
+    await p.evaluate(()=>APP.setTab('account'));
+    assert.equal(await p.locator('#accountMemberSync').getAttribute('data-status'),'error','history failure cannot show a healthy account badge');
+    assert.equal(await p.locator('#accountSync').textContent(),'生成记录同步失败');
+    assert.equal(await p.locator('#accountServiceError').textContent(),uploadError,'server error stays visible');
+    assert.equal(await p.locator('#accountRetry').isVisible(),true);
+    assert.equal(await p.evaluate(async()=>(await WB.db.hist()).some(r=>r.t===2600)),true,'failed SQL upload keeps local history');
+    assert.equal([...cloud.get('alice').values()].some(r=>r.t===2600),false);
+    for(const width of [1440,390,320])for(const locale of ['zh','en','ja','vi']) {
+      await p.setViewportSize({width,height:1000});await p.evaluate(locale=>PWLocale.select(locale),locale);
+      assert.equal(await p.locator('#accountSync').textContent(),await p.evaluate(()=>PWLocale.t('生成记录同步失败')));
+      assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,`account sync error overflow ${width}/${locale}`);
+    }
+    await p.setViewportSize({width:1440,height:1000});await p.evaluate(()=>PWLocale.select('zh'));
+    uploadError='';await p.locator('#accountRetry').click();await settled(p);
+    await p.waitForFunction(()=>document.querySelector('#accountMemberSync').dataset.status==='idle');
+    assert.equal(await p.locator('#accountServiceError').textContent(),'');
+    assert.equal(await p.locator('#accountRetry').isHidden(),true);
+    assert.equal([...cloud.get('alice').values()].some(r=>r.t===2600&&!r.deleted),true,'account retry uploads preserved history');
+    await p.evaluate(()=>APP.setTab('history'));
     offline=true;await record(p,2000);await p.evaluate(()=>PoseWearHistorySync.sync());
     await p.waitForFunction(()=>PoseWearHistorySync.getSnapshot().status==='error');
     assert.equal(await p.evaluate(async()=>(await WB.db.hist()).some(r=>r.t===2000)),true,'offline record stays local');
@@ -116,7 +139,7 @@ async function record(page,t=1234567890.25){
     await p2.evaluate(()=>WB.db.clear());await settled(p2);await p.evaluate(()=>PoseWearHistorySync.sync());await settled(p);
     // The other device had not downloaded the just-created offline record before
     // clearing, so it clears only records it actually knew about.
-    assert.deepEqual((await p.evaluate(async()=>(await WB.db.hist()).map(r=>r.t))).sort(),[2000,2500]);
+    assert.deepEqual((await p.evaluate(async()=>(await WB.db.hist()).map(r=>r.t))).sort(),[2000,2500,2600]);
     await p.evaluate(async()=>{await PoseWearAccount.signOut();await PoseWearAccount.signIn({username:'bob',password:'fixture'});});await settled(p);
     assert.equal(await p.evaluate(async()=>(await WB.db.hist()).length),0,'account cache isolated');
     assert.equal(cloud.get('bob').size,0,'no old account records uploaded to next account');

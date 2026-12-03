@@ -107,8 +107,8 @@ func (s *Service) mutate(ctx context.Context, who accounts.Member, next Record, 
 			return err
 		}
 		if !next.Deleted {
-			var overflow []Record
-			if err := tx.Where("owner_id = ? AND deleted = ?", who.ID, false).Order("t DESC,id DESC").Offset(recordLimit).Find(&overflow).Error; err != nil {
+			overflow, err := historyOverflow(tx, who.ID)
+			if err != nil {
 				return err
 			}
 			for _, old := range overflow {
@@ -121,4 +121,20 @@ func (s *Service) mutate(ctx context.Context, who accounts.Member, next Record, 
 		return tx.First(&saved, "owner_id = ? AND id = ?", who.ID, next.ID).Error
 	})
 	return saved, retired, err
+}
+
+func historyOverflow(tx *gorm.DB, owner string) ([]Record, error) {
+	var boundary Record
+	// MySQL requires LIMIT with OFFSET. Use the last retained record as a
+	// boundary so all older records, including timestamp ties, can be retired.
+	result := tx.Select("id", "t").Where("owner_id = ? AND deleted = ?", owner, false).
+		Order("t DESC,id DESC").Limit(1).Offset(recordLimit - 1).Find(&boundary)
+	if result.Error != nil || result.RowsAffected == 0 {
+		return nil, result.Error
+	}
+	var overflow []Record
+	err := tx.Where("owner_id = ? AND deleted = ?", owner, false).
+		Where("t < ? OR (t = ? AND id < ?)", boundary.T, boundary.T, boundary.ID).
+		Order("t DESC,id DESC").Find(&overflow).Error
+	return overflow, err
 }

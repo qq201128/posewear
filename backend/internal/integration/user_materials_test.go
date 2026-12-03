@@ -46,7 +46,7 @@ func TestPrivateMaterialsRealMemberSessions(t *testing.T) {
 			t.Fatal(err)
 		}
 		clients[i] = &http.Client{Jar: jar}
-		body, _ := json.Marshal(map[string]string{"username": "private_" + uuid.NewString()[:12], "password": "fixture-password-123"})
+		body, _ := json.Marshal(map[string]string{"username": "private_" + uuid.NewString()[:8], "password": "fixture-password-123"})
 		req, _ := http.NewRequest("POST", site+"/api/app/auth/register", bytes.NewReader(body))
 		req.Header.Set("Origin", site)
 		req.Header.Set("Content-Type", "application/json")

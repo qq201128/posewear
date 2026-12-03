@@ -116,7 +116,7 @@ body.accountview { padding-bottom: 32px; background: var(--bg); }
   border: 1px solid color-mix(in srgb, var(--ac) 20%, var(--line));
 }
 #accountUsername { overflow-wrap: anywhere; min-width: 0; font-size: 16px; }
-.account-message { min-height: 20px; color: var(--ac) !important; }
+.account-message { min-height: 20px; color: var(--ac) !important; overflow-wrap: anywhere; }
 .account-message:empty { display: none; }
 #accountOAuthMessage[data-status=success] { color: var(--ok) !important; }
 #accountOAuthMessage[data-status=info] { color: var(--tx2) !important; }
@@ -131,6 +131,8 @@ body.accountview { padding-bottom: 32px; background: var(--bg); }
   content: ''; width: 6px; height: 6px; border-radius: 50%;
   background: var(--ok, #21a366); flex: none;
 }
+.account-sync:is([data-status=error],[data-status=conflict])::before { background: var(--ac); }
+.account-sync:is([data-status=pending],[data-status=syncing])::before { background: var(--mu); }
 .account-card .account-check { display: flex; align-items: center; gap: 8px; margin: 12px 0 0; font-size: 12px; }
 .account-row {
   display: flex; justify-content: space-between; align-items: center; gap: 16px;

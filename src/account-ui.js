@@ -85,6 +85,13 @@
     try {await run(); message(success);} catch (error) {message(error.message);}
     finally {busy = false; render();}
   }
+  function synchronization(state) {
+    const history = window.PoseWearHistorySync.getSnapshot();
+    const accountStatus = state.status === 'error' ? 'error' : state.status === 'loading' ? 'syncing' : state.syncStatus;
+    const historyLabels = {error: '生成记录同步失败', pending: '生成记录等待同步', syncing: '正在同步生成记录…'};
+    const historyStatus = state.user && !['error', 'conflict'].includes(accountStatus) && historyLabels[history.status] ? history.status : null;
+    return {status: historyStatus || accountStatus, label: historyLabels[historyStatus], error: state.error || (state.user && history.status === 'error' ? history.error : '')};
+  }
   function renderMember(state) {
     const user = state.user, configured = window.WB.configured();
     if (memberId !== (user?.id ?? null)) {
@@ -102,7 +109,7 @@
     $('#accountCreated').hidden = !validDate;
     $('#accountCreatedDate').textContent = validDate ? `${created.getFullYear()}-${String(created.getMonth() + 1).padStart(2, '0')}-${String(created.getDate()).padStart(2, '0')}` : '';
     $('#accountCreatedDate').dateTime = validDate ? user.createdAt : '';
-    const syncState = state.status === 'error' ? 'error' : state.status === 'loading' ? 'syncing' : state.syncStatus;
+    const syncState = synchronization(state).status;
     const labels = {idle: '同步正常', pending: '待同步', syncing: '正在同步…', error: '同步失败', conflict: '云端数据已更新'};
     $('#accountMemberSync').dataset.status = syncState;
     $('#accountMemberSync').textContent = labels[syncState];
@@ -123,6 +130,7 @@
   }
   function render() {
     const state = A.getSnapshot(), user = state.user;
+    const sync = synchronization(state);
     document.body.classList.toggle('account-guest', !user);
     $('#accountGuest').dataset.mode = mode;
     $('#accountSync').hidden = !user && state.status === 'guest';
@@ -140,11 +148,12 @@
     $('#accountPassword').autocomplete = mode === 'signup' ? 'new-password' : 'current-password';
     $('#accountSubmit').textContent = mode === 'signup' ? '注册账号' : '登录';
     for (const button of document.querySelectorAll('[data-account-mode]')) button.setAttribute('aria-selected', String(button.dataset.accountMode === mode));
-    $('#accountRetry').hidden = !['error', 'pending'].includes(state.syncStatus) && state.status !== 'error';
+    $('#accountRetry').hidden = !['error', 'pending'].includes(sync.status);
     $('#accountConflict').hidden = state.syncStatus !== 'conflict';
     const labels = {idle: '已同步', pending: '待同步', syncing: '正在同步…', error: '同步失败', conflict: '云端数据已更新'};
-    $('#accountSync').textContent = state.status === 'loading' ? '正在连接账号…' : !user ? '游客数据仅保存在本机' : labels[state.syncStatus];
-    $('#accountServiceError').textContent = state.error || '';
+    $('#accountSync').textContent = state.status === 'loading' ? '正在连接账号…' : !user ? '游客数据仅保存在本机' : sync.label || labels[state.syncStatus];
+    $('#accountSync').dataset.status = sync.status;
+    $('#accountServiceError').textContent = sync.error || '';
     const configured = window.WB.configured();
     $('#accountApiStatus').textContent = configured ? window.WB.provLabel() : user ? '未配置 API' : '未配置';
     $('#accountApiHint').textContent = user ? 'API Key 加密保存在账号中，登录其他设备后可继续使用。' : configured ? '游客 API Key 保存在当前浏览器，登录后可选择导入账号。' : '配置后可使用生图 API 进行创作';
@@ -204,12 +213,13 @@
   $('#accountSignOut').onclick = () => action(() => A.signOut());
   $('#accountMobileSignOut')?.addEventListener('click', () => action(() => A.signOut()));
   $('#accountMobileApiOpen')?.addEventListener('click', () => window.WB.cfgOpen());
-  $('#accountRetry').onclick = () => action(() => A.retry());
+  $('#accountRetry').onclick = () => action(async () => {await A.retry(); await window.PoseWearHistorySync.sync();});
   $('#accountUseCloud').onclick = () => action(() => A.resolveConflict('cloud'));
   $('#accountUseLocal').onclick = () => action(() => A.resolveConflict('local'));
   $('#accountImportButton').onclick = () => action(() => A.importLocal({includeKey: $('#accountImportKey').checked}), '本机数据已导入账号');
   $('#accountApiOpen').onclick = () => window.WB.cfgOpen();
   $('#accountMemberApiBadge').onclick = () => window.WB.cfgOpen();
   A.subscribe(render);
+  window.PoseWearHistorySync.subscribe(render);
   addEventListener('pw:config-change', render);
 })();

@@ -95,6 +95,8 @@ Go 同时返回同版本 HTML 和 CSP，Nginx 保留响应头，切换不依赖 
 
 2026-12-03升级增加私有姿势上传及账号生成记录同步。先备份，再执行`migrate`新增`pw_generation_history`，更新API和前台；姿势无需额外表。生成图片和参考图在同一site-data卷中的`history-media`，与MySQL一同备份/恢复，多实例共享且禁止静态映射。备份校验已涵盖此目录；不要只备份`private-media`。删除/淘汰生成记录留墓碑并清理图片；崩溃或文件清理失败可能遗留不可访问目录，停止同步并核对数据库后维护，不删除墓碑。恢复旧备份会恢复当时记录，应把数据库和媒体作为同一恢复点。生产需验证真实MySQL并发、跨设备同步与备份恢复。
 
+若生成记录报MySQL 1064、错误位于`OFFSET ?`，更新包含保留查询修复的API和前台即可，已有生成记录表不需额外迁移。浏览器保留本机记录和待同步队列，更新后点击个人中心或生成记录的重试；不要清除浏览器数据。此错误与Linux DO绑定属于独立问题，同显示名称不能证明属于同一成员，应核对成员ID及原账号的Linux DO绑定字段。
+
 备份 MySQL、site-data 卷、部署配置、TLS 私钥及 API 加密主密钥，分别加密保存到服务器外。Redis 丢失会使用户退出，不删除 MySQL 数据。
 
     docker compose --env-file deploy/.env -f deploy/compose.yaml exec -T mysql sh -c 'exec mysqldump -uroot -p"$MYSQL_ROOT_PASSWORD" --single-transaction --routines posewear' > posewear.sql

@@ -11,6 +11,7 @@
     "生成记录等待同步": ["Generation history waiting to sync","生成履歴の同期待ち","Lịch sử tạo ảnh đang chờ đồng bộ"],
     "正在同步生成记录…": ["Syncing generation history…","生成履歴を同期中…","Đang đồng bộ lịch sử tạo ảnh…"],
     "生成记录已同步": ["Generation history synced","生成履歴を同期しました","Đã đồng bộ lịch sử tạo ảnh"],
+    "生成记录同步失败": ["Generation history sync failed","生成履歴の同期に失敗しました","Đồng bộ lịch sử tạo ảnh thất bại"],
     "生成记录同步失败，本机记录和待同步操作已保留": ["History sync failed. Local records and pending changes are saved.","履歴の同期に失敗しました。端末の履歴と未同期の操作は保持しています。","Đồng bộ thất bại. Bản ghi cục bộ và thao tác đang chờ được giữ lại."],
     "账号已切换，无法撤销": ["Account changed; undo is unavailable","アカウントが変わったため取り消せません","Đã đổi tài khoản, không thể hoàn tác"],
     "· 保留最近 200 条，登录后跨设备同步": ["· Latest 200 records; sync across devices when signed in","· 最新200件を保存、ログイン後は端末間で同期","· Giữ 200 bản ghi mới nhất, đồng bộ khi đăng nhập"],

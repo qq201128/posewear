@@ -6,6 +6,8 @@
 
 # YIXU
 
+History sync fixes MySQL's invalid standalone `OFFSET` while keeping the latest 200 records. Account status includes history failures, preserves pending local changes and offers retry. Existing history-sync installations need updated API and frontend builds, with no additional migration; see [accounts](docs/accounts.md) for verification.
+
 Admin “Free generation” configures an OpenAI-compatible URL, encrypted API key, model and daily allowance per account. Signed-in users default to free generation and can switch to their own service. Credits reset at midnight Beijing time; each successful image costs one credit, failed requests release reservations. See [self-hosting](docs/self-hosting.md) for migration and setup.
 
 Automatic prompts assign pose and camera angle to pose references, identity to person photos and clothing to outfit references. Neutral wording no longer adds a relaxed-pose instruction. Depth maps remain ordinary image references for general models, without guaranteed skeletal control. Verify: `node tests/pose-guidance-regressions.js`.

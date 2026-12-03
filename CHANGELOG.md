@@ -1,5 +1,12 @@
 # 衣序 YIXU · 版本记录 · Release notes · 更新履歴
 
+## 2026-12-03 · MySQL 生成记录同步修复（未发布）
+
+- 中文：修复保留查询只有 OFFSET 导致 MySQL 1064、生成记录上传回滚的问题；按时间和ID边界保留最近200条。个人中心同步状态纳入生成记录，错误与重试可见；增加真实MySQL上传、幂等、淘汰和隔离回归，以及浏览器错误恢复验证。
+- English: fix MySQL 1064 and rolled-back history uploads caused by OFFSET without LIMIT; retain the latest 200 using a time/ID boundary. Account status includes history failures and retry. Add real MySQL upload, idempotency, retention and isolation tests plus browser recovery checks.
+- 日本語：LIMIT のない OFFSET による MySQL 1064 と履歴保存のロールバックを修正。時刻・ID境界で最新200件を保持し、マイページに履歴同期エラーと再試行を反映。実MySQLとブラウザーの回帰検証を追加。
+- Tiếng Việt: sửa MySQL 1064 và rollback tải lịch sử do OFFSET thiếu LIMIT; giữ 200 bản ghi mới nhất theo thời gian/ID. Trạng thái tài khoản phản ánh lỗi lịch sử và thử lại. Thêm kiểm thử MySQL thật và khôi phục trên trình duyệt.
+
 ## 2026-12-03 · 私有姿势与生成记录同步（未发布）
 
 - 中文：登录用户可上传并复用私有姿势，后台统一转换和留存管理；账号生成图片、参考图和参数跨设备同步，原账号本机记录迁移，删除/撤销、离线队列、重试与账号隔离。游客记录留在本机，新增数据库迁移、媒体备份与同步状态说明。
